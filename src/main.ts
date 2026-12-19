@@ -53,6 +53,7 @@ const plotGroup = new THREE.Group();
 scene.add(plotGroup);
 
 const plots: THREE.Mesh[] = [];
+const plotSelectionOutlines: THREE.LineSegments[] = [];
 const plotPositions = [
   new THREE.Vector3(-2.15, 0.08, 0.25),
   new THREE.Vector3(2.15, 0.08, -0.25),
@@ -113,6 +114,15 @@ function createPlot(position: THREE.Vector3, index: number): THREE.Mesh {
   );
   marker.position.set(-1.25, 0.28, -0.92);
   group.add(marker);
+
+  const selectionOutline = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(3.34, 0.3, 2.64)),
+    new THREE.LineBasicMaterial({ color: '#f0d477', transparent: true, opacity: 0.95 }),
+  );
+  selectionOutline.position.y = 0.2;
+  selectionOutline.visible = false;
+  group.add(selectionOutline);
+  plotSelectionOutlines.push(selectionOutline);
 
   const hitArea = new THREE.Mesh(
     new THREE.BoxGeometry(3.2, 0.5, 2.5),
@@ -187,8 +197,15 @@ resize();
 
 function setSelectedPlot(plotIndex: number): void {
   selectedPlot = plotIndex;
+
+  // Keep the 3D world and the bottom-panel cards in the same selection state.
+  plotSelectionOutlines.forEach((outline, index) => {
+    outline.visible = index + 1 === selectedPlot;
+  });
+
   document.querySelectorAll<HTMLButtonElement>('.plot-button').forEach((button) => {
     button.classList.toggle('is-selected', Number(button.dataset.plot) === selectedPlot);
+    button.setAttribute('aria-pressed', String(Number(button.dataset.plot) === selectedPlot));
   });
 }
 
