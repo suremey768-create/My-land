@@ -28,7 +28,7 @@ renderer.toneMappingExposure = WORLD_CONFIG.renderer.exposure;
 container.appendChild(renderer.domElement);
 
 const aspect = () => container.clientWidth / Math.max(container.clientHeight, 1);
-const frustumSize = 13;
+const frustumSize = WORLD_CONFIG.camera.frustumSize;
 const camera = new THREE.OrthographicCamera(
   (-frustumSize * aspect()) / 2,
   (frustumSize * aspect()) / 2,
@@ -118,7 +118,7 @@ function createPlot(position: THREE.Vector3, index: number): THREE.Mesh {
 
   const selectionOutline = new THREE.LineSegments(
     new THREE.EdgesGeometry(new THREE.BoxGeometry(3.34, 0.3, 2.64)),
-    new THREE.LineBasicMaterial({ color: '#f0d477', transparent: true, opacity: 0.95 }),
+    new THREE.LineBasicMaterial({ color: WORLD_PALETTE.selection, transparent: true, opacity: 0.95 }),
   );
   selectionOutline.position.y = 0.2;
   selectionOutline.visible = false;
@@ -268,7 +268,7 @@ renderer.domElement.addEventListener('pointerup', pointerUp);
 renderer.domElement.addEventListener('pointercancel', () => { dragging = false; });
 renderer.domElement.addEventListener('wheel', (event) => {
   event.preventDefault();
-  zoom = THREE.MathUtils.clamp(zoom * (event.deltaY > 0 ? 0.92 : 1.08), 0.72, 1.8);
+  zoom = THREE.MathUtils.clamp(zoom * (event.deltaY > 0 ? 0.92 : 1.08), WORLD_CONFIG.camera.minZoom, WORLD_CONFIG.camera.maxZoom);
 }, { passive: false });
 
 renderer.domElement.addEventListener('touchstart', (event) => {
@@ -286,7 +286,7 @@ renderer.domElement.addEventListener('touchmove', (event) => {
     event.touches[0].clientX - event.touches[1].clientX,
     event.touches[0].clientY - event.touches[1].clientY,
   );
-  zoom = THREE.MathUtils.clamp(zoom * (nextDistance / pinchDistance), 0.72, 1.8);
+  zoom = THREE.MathUtils.clamp(zoom * (nextDistance / pinchDistance), WORLD_CONFIG.camera.minZoom, WORLD_CONFIG.camera.maxZoom);
   pinchDistance = nextDistance;
 }, { passive: true });
 renderer.domElement.addEventListener('touchend', (event) => {
