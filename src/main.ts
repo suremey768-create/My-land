@@ -159,6 +159,7 @@ let lastY = 0;
 let pinchDistance = 0;
 let isPinching = false;
 let zoom = 1;
+let selectedPlot: number | null = null;
 const targetPan = new THREE.Vector3();
 const currentPan = new THREE.Vector3();
 
@@ -184,6 +185,13 @@ function resize(): void {
 new ResizeObserver(resize).observe(container);
 resize();
 
+function setSelectedPlot(plotIndex: number): void {
+  selectedPlot = plotIndex;
+  document.querySelectorAll<HTMLButtonElement>('.plot-button').forEach((button) => {
+    button.classList.toggle('is-selected', Number(button.dataset.plot) === selectedPlot);
+  });
+}
+
 function selectPlot(clientX: number, clientY: number): void {
   const rect = renderer.domElement.getBoundingClientRect();
   pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
@@ -191,9 +199,8 @@ function selectPlot(clientX: number, clientY: number): void {
   raycaster.setFromCamera(pointer, camera);
   const hit = raycaster.intersectObjects(plots, false)[0];
   if (!hit) return;
-  document.querySelectorAll<HTMLButtonElement>('.plot-button').forEach((button) => {
-    button.classList.toggle('is-selected', Number(button.dataset.plot) === selectedPlot);
-  });
+  const plotIndex = Number(hit.object.userData.plotIndex);
+  if (Number.isFinite(plotIndex)) setSelectedPlot(plotIndex);
 }
 
 function pointerDown(event: PointerEvent): void {
@@ -260,9 +267,8 @@ renderer.domElement.addEventListener('touchend', (event) => {
 
 document.querySelectorAll<HTMLButtonElement>('.plot-button').forEach((button) => {
   button.addEventListener('click', () => {
-    document.querySelectorAll('.plot-button').forEach((item) => {
-      item.classList.toggle('is-selected', item === button);
-    });
+    const plotIndex = Number(button.dataset.plot);
+    if (Number.isFinite(plotIndex)) setSelectedPlot(plotIndex);
   });
 });
 
