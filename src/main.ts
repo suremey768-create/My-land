@@ -1,20 +1,30 @@
 import * as THREE from 'three';
+import { WORLD_CONFIG } from './core/WorldConfig';
+import { WORLD_PALETTE } from './core/WorldPalette';
+import { addWorldLighting } from './world/Lighting';
 import './style.css';
 
 const container = document.querySelector<HTMLDivElement>('#game-container');
 if (!container) throw new Error('Missing #game-container');
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#a9c7a2');
-scene.fog = new THREE.Fog('#a9c7a2', 22, 48);
+scene.background = new THREE.Color(WORLD_PALETTE.atmosphere);
+scene.fog = new THREE.Fog(
+  WORLD_PALETTE.atmosphere,
+  WORLD_CONFIG.fog.near,
+  WORLD_CONFIG.fog.far,
+);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
-renderer.shadowMap.enabled = true;
+const renderer = new THREE.WebGLRenderer({
+  antialias: WORLD_CONFIG.renderer.antialias,
+  alpha: false,
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, WORLD_CONFIG.renderer.maxPixelRatio));
+renderer.shadowMap.enabled = WORLD_CONFIG.renderer.shadows;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = WORLD_CONFIG.renderer.exposure;
 container.appendChild(renderer.domElement);
 
 const aspect = () => container.clientWidth / Math.max(container.clientHeight, 1);
@@ -32,18 +42,9 @@ const cameraOffset = new THREE.Vector3(10, 12, 10);
 camera.position.copy(cameraTarget).add(cameraOffset);
 camera.lookAt(cameraTarget);
 
-scene.add(new THREE.HemisphereLight('#f4ffe9', '#637b58', 2.0));
-const sun = new THREE.DirectionalLight('#fff1d2', 2.4);
-sun.position.set(-7, 14, 8);
-sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024);
-sun.shadow.camera.left = -14;
-sun.shadow.camera.right = 14;
-sun.shadow.camera.top = 14;
-sun.shadow.camera.bottom = -14;
-scene.add(sun);
+addWorldLighting(scene);
 
-const groundMaterial = new THREE.MeshStandardMaterial({ color: '#78a968', roughness: 1 });
+const groundMaterial = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.grass, roughness: 1 });
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), groundMaterial);
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
@@ -66,7 +67,7 @@ function createPlot(position: THREE.Vector3, index: number): THREE.Mesh {
 
   const base = new THREE.Mesh(
     new THREE.BoxGeometry(3.2, 0.22, 2.5),
-    new THREE.MeshStandardMaterial({ color: '#806044', roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.plotBase, roughness: 1 }),
   );
   base.position.y = 0;
   base.castShadow = true;
@@ -75,7 +76,7 @@ function createPlot(position: THREE.Vector3, index: number): THREE.Mesh {
 
   const soil = new THREE.Mesh(
     new THREE.BoxGeometry(3.02, 0.08, 2.32),
-    new THREE.MeshStandardMaterial({ color: '#9a7049', roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.soil, roughness: 1 }),
   );
   soil.position.y = 0.15;
   soil.receiveShadow = true;
@@ -85,13 +86,13 @@ function createPlot(position: THREE.Vector3, index: number): THREE.Mesh {
   for (let row = 0; row < rows; row += 1) {
     const furrow = new THREE.Mesh(
       new THREE.BoxGeometry(2.72, 0.025, 0.035),
-      new THREE.MeshStandardMaterial({ color: '#725036', roughness: 1 }),
+      new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.furrow, roughness: 1 }),
     );
     furrow.position.set(0, 0.205, -0.72 + row * 0.72);
     group.add(furrow);
   }
 
-  const borderMaterial = new THREE.MeshStandardMaterial({ color: '#c49a68', roughness: 0.9 });
+  const borderMaterial = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.wood, roughness: 0.9 });
   const borderPieces = [
     { size: [3.2, 0.12, 0.12] as const, pos: [0, 0.17, -1.25] as const },
     { size: [3.2, 0.12, 0.12] as const, pos: [0, 0.17, 1.25] as const },
@@ -144,7 +145,7 @@ const decorativeTrees = [
 for (const [x, z] of decorativeTrees) {
   const trunk = new THREE.Mesh(
     new THREE.CylinderGeometry(0.13, 0.2, 1.0, 7),
-    new THREE.MeshStandardMaterial({ color: '#765139' }),
+    new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.treeBark }),
   );
   trunk.position.set(x, 0.5, z);
   trunk.castShadow = true;
@@ -152,7 +153,7 @@ for (const [x, z] of decorativeTrees) {
 
   const crown = new THREE.Mesh(
     new THREE.IcosahedronGeometry(0.85, 1),
-    new THREE.MeshStandardMaterial({ color: '#477e4c', roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.treeLeaves, roughness: 1 }),
   );
   crown.position.set(x, 1.45, z);
   crown.scale.set(1, 1.15, 1);
