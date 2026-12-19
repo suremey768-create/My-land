@@ -216,9 +216,22 @@ function pointerMove(event: PointerEvent): void {
   const dy = event.clientY - lastY;
   if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
   if (moved) {
-    const scale = (frustumSize / zoom) / Math.max(container.clientHeight, 1);
-    targetPan.x -= dx * scale * 0.72;
-    targetPan.z += dy * scale * 0.72;
+    // Convert screen-space mouse movement into the camera's ground-plane axes.
+    // This keeps dragging aligned with the isometric view instead of world X/Z.
+    camera.updateMatrixWorld();
+
+    const cameraRight = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+    const cameraUpOnGround = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+    cameraUpOnGround.y = 0;
+
+    const worldUnitsPerPixel = (frustumSize / zoom) / Math.max(container.clientHeight, 1);
+
+    // Move the camera opposite to the pointer so the world follows the drag.
+    targetPan.addScaledVector(cameraRight, -dx * worldUnitsPerPixel);
+    targetPan.addScaledVector(
+      cameraUpOnGround,
+      (dy * worldUnitsPerPixel) / Math.max(cameraUpOnGround.lengthSq(), 0.001),
+    );
   }
   lastX = event.clientX;
   lastY = event.clientY;
@@ -276,7 +289,8 @@ const clock = new THREE.Clock();
 function animate(): void {
   requestAnimationFrame(animate);
   const delta = Math.min(clock.getDelta(), 0.05);
-  currentPan.lerp(targetPan, 1 - Math.exp(-8 * delta));
+  // Keep the camera directly under pointer control; avoid visible drag lag.
+  currentPan.copy(targetPan);
   updateCamera();
   renderer.render(scene, camera);
 }
