@@ -303,10 +303,8 @@ document.querySelectorAll<HTMLButtonElement>('.plot-button').forEach((button) =>
   });
 });
 
-const clock = new THREE.Clock();
 function animate(): void {
   requestAnimationFrame(animate);
-  const delta = Math.min(clock.getDelta(), 0.05);
   // Keep the camera directly under pointer control; avoid visible drag lag.
   currentPan.copy(targetPan);
   updateCamera();
