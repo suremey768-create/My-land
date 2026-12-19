@@ -1,0 +1,276 @@
+import * as THREE from 'three';
+import './style.css';
+
+const container = document.querySelector<HTMLDivElement>('#game-container');
+if (!container) throw new Error('Missing #game-container');
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#a9c7a2');
+scene.fog = new THREE.Fog('#a9c7a2', 22, 48);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+container.appendChild(renderer.domElement);
+
+const aspect = () => container.clientWidth / Math.max(container.clientHeight, 1);
+const frustumSize = 13;
+const camera = new THREE.OrthographicCamera(
+  (-frustumSize * aspect()) / 2,
+  (frustumSize * aspect()) / 2,
+  frustumSize / 2,
+  -frustumSize / 2,
+  0.1,
+  100,
+);
+const cameraTarget = new THREE.Vector3(0, 0, 0);
+const cameraOffset = new THREE.Vector3(10, 12, 10);
+camera.position.copy(cameraTarget).add(cameraOffset);
+camera.lookAt(cameraTarget);
+
+scene.add(new THREE.HemisphereLight('#f4ffe9', '#637b58', 2.0));
+const sun = new THREE.DirectionalLight('#fff1d2', 2.4);
+sun.position.set(-7, 14, 8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = -14;
+sun.shadow.camera.right = 14;
+sun.shadow.camera.top = 14;
+sun.shadow.camera.bottom = -14;
+scene.add(sun);
+
+const groundMaterial = new THREE.MeshStandardMaterial({ color: '#78a968', roughness: 1 });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), groundMaterial);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+const plotGroup = new THREE.Group();
+scene.add(plotGroup);
+
+const plots: THREE.Mesh[] = [];
+const plotPositions = [
+  new THREE.Vector3(-2.15, 0.08, 0.25),
+  new THREE.Vector3(2.15, 0.08, -0.25),
+];
+
+function createPlot(position: THREE.Vector3, index: number): THREE.Mesh {
+  const group = new THREE.Group();
+  group.position.copy(position);
+  plotGroup.add(group);
+
+  const base = new THREE.Mesh(
+    new THREE.BoxGeometry(3.2, 0.22, 2.5),
+    new THREE.MeshStandardMaterial({ color: '#806044', roughness: 1 }),
+  );
+  base.position.y = 0;
+  base.castShadow = true;
+  base.receiveShadow = true;
+  group.add(base);
+
+  const soil = new THREE.Mesh(
+    new THREE.BoxGeometry(3.02, 0.08, 2.32),
+    new THREE.MeshStandardMaterial({ color: '#9a7049', roughness: 1 }),
+  );
+  soil.position.y = 0.15;
+  soil.receiveShadow = true;
+  group.add(soil);
+
+  const rows = 3;
+  for (let row = 0; row < rows; row += 1) {
+    const furrow = new THREE.Mesh(
+      new THREE.BoxGeometry(2.72, 0.025, 0.035),
+      new THREE.MeshStandardMaterial({ color: '#725036', roughness: 1 }),
+    );
+    furrow.position.set(0, 0.205, -0.72 + row * 0.72);
+    group.add(furrow);
+  }
+
+  const borderMaterial = new THREE.MeshStandardMaterial({ color: '#c49a68', roughness: 0.9 });
+  const borderPieces = [
+    { size: [3.2, 0.12, 0.12] as const, pos: [0, 0.17, -1.25] as const },
+    { size: [3.2, 0.12, 0.12] as const, pos: [0, 0.17, 1.25] as const },
+    { size: [0.12, 0.12, 2.5] as const, pos: [-1.6, 0.17, 0] as const },
+    { size: [0.12, 0.12, 2.5] as const, pos: [1.6, 0.17, 0] as const },
+  ];
+  for (const piece of borderPieces) {
+    const border = new THREE.Mesh(
+      new THREE.BoxGeometry(...piece.size),
+      borderMaterial,
+    );
+    border.position.set(...piece.pos);
+    border.castShadow = true;
+    group.add(border);
+  }
+
+  const marker = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.12, 0.12, 0.12, 12),
+    new THREE.MeshStandardMaterial({ color: index === 1 ? '#e5c46b' : '#d6e0a1' }),
+  );
+  marker.position.set(-1.25, 0.28, -0.92);
+  group.add(marker);
+
+  const hitArea = new THREE.Mesh(
+    new THREE.BoxGeometry(3.2, 0.5, 2.5),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+  );
+  hitArea.position.y = 0.1;
+  hitArea.userData.plotIndex = index;
+  group.add(hitArea);
+  plots.push(hitArea);
+  return hitArea;
+}
+
+plotPositions.forEach((position, index) => createPlot(position, index + 1));
+
+const decorativeTrees = [
+  [-5.5, -2.7], [-5.1, 2.8], [5.4, 2.7], [5.8, -2.5], [0, -5.2],
+] as const;
+
+for (const [x, z] of decorativeTrees) {
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.13, 0.2, 1.0, 7),
+    new THREE.MeshStandardMaterial({ color: '#765139' }),
+  );
+  trunk.position.set(x, 0.5, z);
+  trunk.castShadow = true;
+  scene.add(trunk);
+
+  const crown = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.85, 1),
+    new THREE.MeshStandardMaterial({ color: '#477e4c', roughness: 1 }),
+  );
+  crown.position.set(x, 1.45, z);
+  crown.scale.set(1, 1.15, 1);
+  crown.castShadow = true;
+  scene.add(crown);
+}
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let selectedPlot = 0;
+let dragging = false;
+let moved = false;
+let lastX = 0;
+let lastY = 0;
+let pinchDistance = 0;
+let zoom = 1;
+const targetPan = new THREE.Vector3();
+const currentPan = new THREE.Vector3();
+
+function updateCamera(): void {
+  const target = cameraTarget.clone().add(currentPan);
+  camera.position.copy(target).add(cameraOffset.clone().multiplyScalar(1 / zoom));
+  camera.lookAt(target);
+  camera.updateProjectionMatrix();
+}
+
+function resize(): void {
+  const width = Math.max(container.clientWidth, 1);
+  const height = Math.max(container.clientHeight, 1);
+  renderer.setSize(width, height, false);
+  const ratio = width / height;
+  camera.left = (-frustumSize * ratio) / 2;
+  camera.right = (frustumSize * ratio) / 2;
+  camera.top = frustumSize / 2;
+  camera.bottom = -frustumSize / 2;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(container);
+resize();
+
+function selectPlot(clientX: number, clientY: number): void {
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hit = raycaster.intersectObjects(plots, false)[0];
+  if (!hit) return;
+  selectedPlot = Number(hit.object.userData.plotIndex);
+  document.querySelectorAll<HTMLButtonElement>('.plot-button').forEach((button) => {
+    button.classList.toggle('is-selected', Number(button.dataset.plot) === selectedPlot);
+  });
+}
+
+function pointerDown(event: PointerEvent): void {
+  dragging = true;
+  moved = false;
+  lastX = event.clientX;
+  lastY = event.clientY;
+  renderer.domElement.setPointerCapture(event.pointerId);
+}
+function pointerMove(event: PointerEvent): void {
+  if (!dragging) return;
+  const dx = event.clientX - lastX;
+  const dy = event.clientY - lastY;
+  if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+  if (moved) {
+    const scale = (frustumSize / zoom) / Math.max(container.clientHeight, 1);
+    targetPan.x -= dx * scale * 0.72;
+    targetPan.z += dy * scale * 0.72;
+  }
+  lastX = event.clientX;
+  lastY = event.clientY;
+}
+function pointerUp(event: PointerEvent): void {
+  if (!moved) selectPlot(event.clientX, event.clientY);
+  dragging = false;
+  if (renderer.domElement.hasPointerCapture(event.pointerId)) {
+    renderer.domElement.releasePointerCapture(event.pointerId);
+  }
+}
+
+renderer.domElement.addEventListener('pointerdown', pointerDown);
+renderer.domElement.addEventListener('pointermove', pointerMove);
+renderer.domElement.addEventListener('pointerup', pointerUp);
+renderer.domElement.addEventListener('pointercancel', () => { dragging = false; });
+renderer.domElement.addEventListener('wheel', (event) => {
+  event.preventDefault();
+  zoom = THREE.MathUtils.clamp(zoom * (event.deltaY > 0 ? 0.92 : 1.08), 0.72, 1.8);
+}, { passive: false });
+
+renderer.domElement.addEventListener('touchstart', (event) => {
+  if (event.touches.length === 2) {
+    pinchDistance = Math.hypot(
+      event.touches[0].clientX - event.touches[1].clientX,
+      event.touches[0].clientY - event.touches[1].clientY,
+    );
+  }
+}, { passive: true });
+renderer.domElement.addEventListener('touchmove', (event) => {
+  if (event.touches.length !== 2 || pinchDistance === 0) return;
+  const nextDistance = Math.hypot(
+    event.touches[0].clientX - event.touches[1].clientX,
+    event.touches[0].clientY - event.touches[1].clientY,
+  );
+  zoom = THREE.MathUtils.clamp(zoom * (nextDistance / pinchDistance), 0.72, 1.8);
+  pinchDistance = nextDistance;
+}, { passive: true });
+renderer.domElement.addEventListener('touchend', () => { pinchDistance = 0; });
+
+document.querySelectorAll<HTMLButtonElement>('.plot-button').forEach((button) => {
+  button.addEventListener('click', () => {
+    selectedPlot = Number(button.dataset.plot);
+    document.querySelectorAll('.plot-button').forEach((item) => {
+      item.classList.toggle('is-selected', item === button);
+    });
+  });
+});
+
+const clock = new THREE.Clock();
+function animate(): void {
+  requestAnimationFrame(animate);
+  const delta = Math.min(clock.getDelta(), 0.05);
+  currentPan.lerp(targetPan, 1 - Math.exp(-8 * delta));
+  updateCamera();
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('beforeunload', () => {
+  renderer.dispose();
+});
