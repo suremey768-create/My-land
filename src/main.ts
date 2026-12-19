@@ -152,19 +152,20 @@ for (const [x, z] of decorativeTrees) {
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
-let selectedPlot = 0;
 let dragging = false;
 let moved = false;
 let lastX = 0;
 let lastY = 0;
 let pinchDistance = 0;
+let isPinching = false;
 let zoom = 1;
 const targetPan = new THREE.Vector3();
 const currentPan = new THREE.Vector3();
 
 function updateCamera(): void {
   const target = cameraTarget.clone().add(currentPan);
-  camera.position.copy(target).add(cameraOffset.clone().multiplyScalar(1 / zoom));
+  camera.position.copy(target).add(cameraOffset);
+  camera.zoom = zoom;
   camera.lookAt(target);
   camera.updateProjectionMatrix();
 }
@@ -190,7 +191,6 @@ function selectPlot(clientX: number, clientY: number): void {
   raycaster.setFromCamera(pointer, camera);
   const hit = raycaster.intersectObjects(plots, false)[0];
   if (!hit) return;
-  selectedPlot = Number(hit.object.userData.plotIndex);
   document.querySelectorAll<HTMLButtonElement>('.plot-button').forEach((button) => {
     button.classList.toggle('is-selected', Number(button.dataset.plot) === selectedPlot);
   });
@@ -204,7 +204,7 @@ function pointerDown(event: PointerEvent): void {
   renderer.domElement.setPointerCapture(event.pointerId);
 }
 function pointerMove(event: PointerEvent): void {
-  if (!dragging) return;
+  if (!dragging || isPinching) return;
   const dx = event.clientX - lastX;
   const dy = event.clientY - lastY;
   if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
@@ -235,6 +235,7 @@ renderer.domElement.addEventListener('wheel', (event) => {
 
 renderer.domElement.addEventListener('touchstart', (event) => {
   if (event.touches.length === 2) {
+    isPinching = true;
     pinchDistance = Math.hypot(
       event.touches[0].clientX - event.touches[1].clientX,
       event.touches[0].clientY - event.touches[1].clientY,
@@ -250,11 +251,15 @@ renderer.domElement.addEventListener('touchmove', (event) => {
   zoom = THREE.MathUtils.clamp(zoom * (nextDistance / pinchDistance), 0.72, 1.8);
   pinchDistance = nextDistance;
 }, { passive: true });
-renderer.domElement.addEventListener('touchend', () => { pinchDistance = 0; });
+renderer.domElement.addEventListener('touchend', (event) => {
+  if (event.touches.length < 2) {
+    pinchDistance = 0;
+    isPinching = false;
+  }
+});
 
 document.querySelectorAll<HTMLButtonElement>('.plot-button').forEach((button) => {
   button.addEventListener('click', () => {
-    selectedPlot = Number(button.dataset.plot);
     document.querySelectorAll('.plot-button').forEach((item) => {
       item.classList.toggle('is-selected', item === button);
     });
