@@ -1,0 +1,58 @@
+import * as THREE from 'three';
+import { GRID_CONFIG } from '../core/GridSystem';
+
+/**
+ * Shared placement/build grid. Minor cells show fine positioning;
+ * stronger lines mark every 4x4 plot-sized block.
+ */
+export function createPlacementGrid(scene: THREE.Scene) {
+  const group = new THREE.Group();
+  group.visible = false;
+  group.renderOrder = 2;
+  scene.add(group);
+
+  const tile = GRID_CONFIG.tileSize;
+  const minX = -16;
+  const maxX = 24;
+  const minZ = -12;
+  const maxZ = 20;
+  const y = 0.035;
+  const minor: THREE.Vector3[] = [];
+  const major: THREE.Vector3[] = [];
+
+  for (let x = minX; x <= maxX; x += 1) {
+    const target = x % 4 === 0 ? major : minor;
+    const worldX = (x - 4) * tile;
+    target.push(new THREE.Vector3(worldX, y, (minZ - 2) * tile));
+    target.push(new THREE.Vector3(worldX, y, (maxZ - 2) * tile));
+  }
+  for (let z = minZ; z <= maxZ; z += 1) {
+    const target = z % 4 === 0 ? major : minor;
+    const worldZ = (z - 2) * tile;
+    target.push(new THREE.Vector3((minX - 4) * tile, y, worldZ));
+    target.push(new THREE.Vector3((maxX - 4) * tile, y, worldZ));
+  }
+
+  const minorGeometry = new THREE.BufferGeometry().setFromPoints(minor);
+  const majorGeometry = new THREE.BufferGeometry().setFromPoints(major);
+  const minorLines = new THREE.LineSegments(minorGeometry, new THREE.LineBasicMaterial({
+    color: 0xd8e2c9, transparent: true, opacity: 0.24, depthWrite: false,
+  }));
+  const majorLines = new THREE.LineSegments(majorGeometry, new THREE.LineBasicMaterial({
+    color: 0xe7d39b, transparent: true, opacity: 0.62, depthWrite: false,
+  }));
+  minorLines.renderOrder = 2;
+  majorLines.renderOrder = 3;
+  group.add(minorLines, majorLines);
+
+  return {
+    setVisible(visible: boolean) { group.visible = visible; },
+    dispose() {
+      scene.remove(group);
+      minorGeometry.dispose();
+      majorGeometry.dispose();
+      (minorLines.material as THREE.Material).dispose();
+      (majorLines.material as THREE.Material).dispose();
+    },
+  };
+}
