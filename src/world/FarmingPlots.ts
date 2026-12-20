@@ -165,7 +165,7 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
     ];
     crumbs.forEach(([x, z, size], i) => {
       const crumb = new THREE.Mesh(new THREE.DodecahedronGeometry(size, 0), i % 3 === 0 ? soilAccent : soilClod);
-      crumb.position.set(x * innerW, 0.165, z * innerD);
+      crumb.position.set(x * innerW, 0.201, z * innerD);
       crumb.scale.set(1.5, 0.45, 0.8);
       crumb.rotation.y = i * 0.73;
       crumb.castShadow = true;
