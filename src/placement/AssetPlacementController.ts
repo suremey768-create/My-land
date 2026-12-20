@@ -75,6 +75,15 @@ export function createAssetPlacementController(options: Options) {
     const asset = selectedAsset();
     if (!asset) { setActive(false); return; }
     makePreview(asset);
+    if (asset.location.type === 'world') {
+      const origin = asset.location.gridPosition;
+      preview!.position.set(
+        (origin.x + asset.footprint.width / 2 - 2) * GRID_CONFIG.tileSize,
+        0.2,
+        (origin.z + asset.footprint.depth / 2 - 1) * GRID_CONFIG.tileSize,
+      );
+      (preview!.material as THREE.LineBasicMaterial).color.setHex(0xd7bd77);
+    }
     feedback.textContent = '';
   }
 
