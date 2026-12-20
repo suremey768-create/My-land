@@ -1,0 +1,181 @@
+import * as THREE from 'three';
+import type { GridPosition } from '../core/GridSystem';
+import { GRID_CONFIG } from '../core/GridSystem';
+import { moveWorldAsset, type AssetState, type WorldAsset } from '../core/AssetSystem';
+
+interface Options {
+  canvas: HTMLCanvasElement;
+  camera: THREE.Camera;
+  scene: THREE.Scene;
+  getState: () => AssetState;
+  setState: (state: AssetState) => void;
+  getSelectedAssetId: () => string | null;
+  getAssetIdAt: (x: number, y: number) => string | null;
+  selectAsset: (id: string) => void;
+  moveVisual: (id: string, position: GridPosition) => void;
+  isWithinBounds?: (position: GridPosition, footprint: WorldAsset['footprint']) => boolean;
+}
+
+export function createAssetPlacementController(options: Options) {
+  const { canvas, camera, scene, getState, setState, getSelectedAssetId, getAssetIdAt, selectAsset, moveVisual } = options;
+  const withinBounds = options.isWithinBounds ?? (() => true);
+  const confirm = document.querySelector<HTMLButtonElement>('#confirm-move');
+  const cancel = document.querySelector<HTMLButtonElement>('#cancel-move');
+  const status = document.querySelector<HTMLDivElement>('#move-status');
+  const statusMessage = status?.querySelector<HTMLElement>('.status-message');
+  const dialog = document.querySelector<HTMLDivElement>('#move-dialog');
+  const feedback = document.querySelector<HTMLParagraphElement>('#move-feedback');
+  const hold = document.querySelector<HTMLDivElement>('#hold-feedback');
+  const assetName = document.querySelector<HTMLElement>('#move-plot-name');
+  const shell = document.querySelector<HTMLElement>('.game-shell');
+  if (!confirm || !cancel || !status || !statusMessage || !dialog || !feedback || !hold || !assetName || !shell) {
+    throw new Error('Missing asset placement controls');
+  }
+
+  let active = false;
+  let candidate: GridPosition | null = null;
+  let valid = false;
+  let timer: number | null = null;
+  let holdStart: { x: number; y: number; id: string } | null = null;
+  let ignoreNextTap = false;
+  let preview: THREE.LineSegments | null = null;
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+
+  const selectedAsset = () => {
+    const id = getSelectedAssetId();
+    return id ? getState().assets.find((item) => item.id === id) : undefined;
+  };
+  const setStatus = (message: string, state: 'idle' | 'valid' | 'invalid' = 'idle') => {
+    statusMessage.textContent = message;
+    status.dataset.state = state;
+  };
+  function makePreview(asset: WorldAsset) {
+    if (preview) {
+      scene.remove(preview);
+      preview.geometry.dispose();
+      (preview.material as THREE.Material).dispose();
+    }
+    const w = asset.footprint.width * GRID_CONFIG.tileSize - GRID_CONFIG.visualGap;
+    const d = asset.footprint.depth * GRID_CONFIG.tileSize - GRID_CONFIG.visualGap;
+    preview = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(w, 0.18, d)),
+      new THREE.LineBasicMaterial({ color: 0x78d68b, transparent: true, opacity: 0.95 }),
+    );
+    preview.position.y = 0.2;
+    scene.add(preview);
+  }
+  function setActive(value: boolean) {
+    active = value;
+    candidate = null;
+    valid = false;
+    confirm.disabled = true;
+    dialog.hidden = !value;
+    if (preview) preview.visible = value;
+    if (!value) return;
+    const asset = selectedAsset();
+    if (!asset) { setActive(false); return; }
+    makePreview(asset);
+    feedback.textContent = '';
+    assetName.textContent = asset.kind === 'plot' ? 'پلات' : asset.kind === 'building' ? 'ساختمان' : 'تزئینات';
+    setStatus('محل جدید را روی زمین انتخاب کن؛ سپس تأیید را بزن.');
+  }
+  function startMove(id: string) {
+    selectAsset(id);
+    if (getSelectedAssetId() === id) setActive(true);
+  }
+  function gridAt(x: number, y: number): GridPosition | null {
+    const rect = canvas.getBoundingClientRect();
+    pointer.set(((x - rect.left) / rect.width) * 2 - 1, -((y - rect.top) / rect.height) * 2 + 1);
+    raycaster.setFromCamera(pointer, camera);
+    const point = new THREE.Vector3();
+    if (!raycaster.ray.intersectPlane(ground, point)) return null;
+    return { x: Math.round(point.x / GRID_CONFIG.tileSize) + 1, z: Math.round(point.z / GRID_CONFIG.tileSize) };
+  }
+  function updatePreview(x: number, y: number) {
+    if (!active || !preview) return;
+    const asset = selectedAsset();
+    const destination = gridAt(x, y);
+    if (!asset || !destination) return;
+    const inBounds = withinBounds(destination, asset.footprint);
+    const result = inBounds ? moveWorldAsset(getState(), asset.id, destination) : { ok: false as const, reason: 'invalid-position' as const };
+    candidate = destination;
+    valid = result.ok;
+    preview.position.set(
+      (destination.x + asset.footprint.width / 2 - 2) * GRID_CONFIG.tileSize,
+      0.2,
+      (destination.z + asset.footprint.depth / 2 - 1) * GRID_CONFIG.tileSize,
+    );
+    (preview.material as THREE.LineBasicMaterial).color.setHex(valid ? 0x8bd47b : 0xe8756c);
+    confirm.disabled = !valid;
+    setStatus(valid ? 'این محل آزاد است و می‌توانی دارایی را اینجا قرار بدهی.' : inBounds ? 'این محل با دارایی دیگری تداخل دارد.' : 'این محل خارج از محدوده مجاز زمین است.', valid ? 'valid' : 'invalid');
+  }
+  function hideHold() { hold.hidden = true; hold.classList.remove('is-holding'); }
+  function clearHold() {
+    if (timer !== null) window.clearTimeout(timer);
+    timer = null;
+    holdStart = null;
+    hideHold();
+  }
+
+  canvas.addEventListener('pointerdown', (event) => {
+    if (active || event.button !== 0) return;
+    const id = getAssetIdAt(event.clientX, event.clientY);
+    if (!id) return;
+    clearHold();
+    holdStart = { x: event.clientX, y: event.clientY, id };
+    const rect = shell.getBoundingClientRect();
+    hold.style.left = `${event.clientX - rect.left}px`;
+    hold.style.top = `${event.clientY - rect.top}px`;
+    hold.hidden = false;
+    hold.classList.add('is-holding');
+    timer = window.setTimeout(() => {
+      if (!holdStart) return;
+      const heldId = holdStart.id;
+      holdStart = null;
+      ignoreNextTap = true;
+      timer = null;
+      hideHold();
+      startMove(heldId);
+    }, 550);
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (holdStart && !active && Math.hypot(event.clientX - holdStart.x, event.clientY - holdStart.y) > 8) clearHold();
+    updatePreview(event.clientX, event.clientY);
+  });
+  canvas.addEventListener('pointerup', clearHold);
+  canvas.addEventListener('pointercancel', clearHold);
+
+  function handleTap(x: number, y: number) {
+    if (ignoreNextTap) { ignoreNextTap = false; return true; }
+    if (!active) return false;
+    updatePreview(x, y);
+    return true;
+  }
+  document.querySelectorAll<HTMLButtonElement>('[data-move-asset]').forEach((button) => {
+    button.addEventListener('click', () => { if (button.dataset.moveAsset) startMove(button.dataset.moveAsset); });
+  });
+  cancel.addEventListener('click', () => setActive(false));
+  confirm.addEventListener('click', () => {
+    const id = getSelectedAssetId();
+    if (!active || !id || !candidate || !valid) return;
+    const result = moveWorldAsset(getState(), id, candidate);
+    if (!result.ok) {
+      valid = false;
+      confirm.disabled = true;
+      setStatus('این محل دیگر قابل استفاده نیست؛ محل دیگری انتخاب کن.', 'invalid');
+      return;
+    }
+    setState(result.state);
+    moveVisual(id, candidate);
+    setActive(false);
+    feedback.textContent = 'دارایی با موفقیت جابه‌جا شد.';
+  });
+  window.addEventListener('keydown', (event) => {
+    if (!active) return;
+    if (event.key === 'Escape') setActive(false);
+    if (event.key === 'Enter' && !confirm.disabled) confirm.click();
+  });
+  return { handleTap, isActive: () => active, startMove };
+}
