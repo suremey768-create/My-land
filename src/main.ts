@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { WORLD_CONFIG } from './core/WorldConfig';
 import { createCameraController } from './camera/CameraController';
+import { createPlotSelection } from './selection/PlotSelection';
 import { createWorld } from './world/World';
 import './style.css';
 
@@ -25,9 +26,8 @@ container.appendChild(renderer.domElement);
 const farmingPlots = createWorld(scene);
 const cameraController = createCameraController(container, renderer.domElement, selectPlot);
 const { camera } = cameraController;
+const { selectPlot } = createPlotSelection(renderer.domElement, camera, farmingPlots);
 
-const raycaster = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
 function resize(): void {
   const width = Math.max(container.clientWidth, 1);
   const height = Math.max(container.clientHeight, 1);
@@ -36,35 +36,6 @@ function resize(): void {
 }
 new ResizeObserver(resize).observe(container);
 resize();
-
-function setSelectedPlot(plotIndex: number): void {
-  farmingPlots.setSelectedPlot(plotIndex);
-
-  // Keep the 3D world and the bottom-panel cards in the same selection state.
-  document.querySelectorAll<HTMLButtonElement>('.plot-button').forEach((button) => {
-    const isSelected = Number(button.dataset.plot) === plotIndex;
-    button.classList.toggle('is-selected', isSelected);
-    button.setAttribute('aria-pressed', String(isSelected));
-  });
-}
-
-function selectPlot(clientX: number, clientY: number): void {
-  const rect = renderer.domElement.getBoundingClientRect();
-  pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-  pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-  raycaster.setFromCamera(pointer, camera);
-  const hit = raycaster.intersectObjects(farmingPlots.hitAreas, false)[0];
-  if (!hit) return;
-  const plotIndex = Number(hit.object.userData.plotIndex);
-  if (Number.isFinite(plotIndex)) setSelectedPlot(plotIndex);
-}
-
-document.querySelectorAll<HTMLButtonElement>('.plot-button').forEach((button) => {
-  button.addEventListener('click', () => {
-    const plotIndex = Number(button.dataset.plot);
-    if (Number.isFinite(plotIndex)) setSelectedPlot(plotIndex);
-  });
-});
 
 function animate(): void {
   requestAnimationFrame(animate);
