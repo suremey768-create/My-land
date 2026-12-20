@@ -4,8 +4,9 @@ import { WORLD_PALETTE } from './core/WorldPalette';
 import { addWorldLighting } from './world/Lighting';
 import './style.css';
 
-const container = document.querySelector<HTMLDivElement>('#game-container');
-if (!container) throw new Error('Missing #game-container');
+const containerElement = document.querySelector<HTMLDivElement>('#game-container');
+if (!containerElement) throw new Error('Missing #game-container');
+const container: HTMLDivElement = containerElement;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(WORLD_PALETTE.atmosphere);
@@ -104,7 +105,7 @@ function createPlot(position: THREE.Vector3, index: number): THREE.Mesh {
       new THREE.BoxGeometry(...piece.size),
       borderMaterial,
     );
-    border.position.set(...piece.pos);
+    border.position.set(piece.pos[0], piece.pos[1], piece.pos[2]);
     border.castShadow = true;
     group.add(border);
   }
