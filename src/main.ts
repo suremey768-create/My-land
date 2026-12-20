@@ -8,6 +8,44 @@ import { createAssetPlacementController } from './placement/AssetPlacementContro
 import { createWorld } from './world/World';
 import './style.css';
 
+const inventoryScreen = document.querySelector<HTMLElement>('#inventory-screen');
+const openInventory = document.querySelector<HTMLButtonElement>('#open-inventory');
+const closeInventory = document.querySelector<HTMLButtonElement>('#close-inventory');
+const inventoryTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-inventory-tab]'));
+const inventoryPanels = {
+  seeds: document.querySelector<HTMLElement>('#seeds-panel'),
+  fertilizers: document.querySelector<HTMLElement>('#fertilizers-panel'),
+};
+
+function showInventory(): void {
+  if (!inventoryScreen) return;
+  inventoryScreen.hidden = false;
+  document.body.style.overflow = 'hidden';
+  closeInventory?.focus();
+}
+function hideInventory(): void {
+  if (!inventoryScreen) return;
+  inventoryScreen.hidden = true;
+  document.body.style.overflow = '';
+  openInventory?.focus();
+}
+openInventory?.addEventListener('click', showInventory);
+closeInventory?.addEventListener('click', hideInventory);
+inventoryTabs.forEach((tab) => tab.addEventListener('click', () => {
+  const selected = tab.dataset.inventoryTab as keyof typeof inventoryPanels;
+  inventoryTabs.forEach((item) => {
+    const active = item === tab;
+    item.classList.toggle('is-active', active);
+    item.setAttribute('aria-selected', String(active));
+  });
+  Object.entries(inventoryPanels).forEach(([key, panel]) => {
+    if (panel) panel.hidden = key !== selected;
+  });
+}));
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && inventoryScreen && !inventoryScreen.hidden) hideInventory();
+}));
+
 const containerElement = document.querySelector<HTMLDivElement>('#game-container');
 if (!containerElement) throw new Error('Missing #game-container');
 const container: HTMLDivElement = containerElement;
