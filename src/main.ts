@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { WORLD_CONFIG } from './core/WorldConfig';
+import { INITIAL_PLOTS } from './core/PlotDefinitions';
+import type { AssetState } from './core/AssetSystem';
 import { createCameraController } from './camera/CameraController';
 import { createPlotSelection } from './selection/PlotSelection';
+import { createAssetPlacementController } from './placement/AssetPlacementController';
 import { createWorld } from './world/World';
-import { createPlotMovement } from './selection/PlotMovement';
 import './style.css';
 
 const containerElement = document.querySelector<HTMLDivElement>('#game-container');
@@ -20,19 +22,42 @@ renderer.toneMappingExposure = WORLD_CONFIG.renderer.exposure;
 container.appendChild(renderer.domElement);
 
 const farmingPlots = createWorld(scene);
-const cameraController = createCameraController(container, renderer.domElement, (x, y) => {
-  if (!movement.handleTap(x, y)) selection.selectPlot(x, y);
-});
+let placement: ReturnType<typeof createAssetPlacementController> | undefined;
+const cameraController = createCameraController(
+  container,
+  renderer.domElement,
+  (x, y) => {
+    if (!placement?.handleTap(x, y)) selection.selectPlot(x, y);
+  },
+  () => !placement?.isActive(),
+);
 const { camera } = cameraController;
 const selection = createPlotSelection(renderer.domElement, camera, farmingPlots);
-const movement = createPlotMovement(
-  renderer.domElement,
+
+let assetState: AssetState = {
+  assets: INITIAL_PLOTS.map((plot) => ({
+    id: `plot-${plot.id}`,
+    kind: 'plot',
+    footprint: plot.footprint,
+    location: { type: 'world', gridPosition: plot.gridPosition },
+  })),
+  inventory: { seeds: {} },
+};
+
+placement = createAssetPlacementController({
+  canvas: renderer.domElement,
   camera,
   scene,
-  farmingPlots,
-  selection.getSelectedPlot,
-  selection.setSelectedPlot,
-);
+  getState: () => assetState,
+  setState: (nextState) => { assetState = nextState; },
+  getSelectedAssetId: selection.getSelectedAssetId,
+  getAssetIdAt: selection.getAssetIdAt,
+  selectAsset: selection.selectAsset,
+  moveVisual: (assetId, position) => {
+    const match = /^plot-(\\d+)$/.exec(assetId);
+    if (match) farmingPlots.setPlotGridPosition(Number(match[1]), position);
+  },
+});
 
 function resize(): void {
   const width = Math.max(container.clientWidth, 1);
