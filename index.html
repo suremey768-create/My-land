@@ -37,23 +37,9 @@
             </div>
           </div>
         </section>
-        <div id="move-dialog" class="move-toolbar" hidden>
-          <div class="move-toolbar-top">
-            <span class="move-mode-icon" aria-hidden="true">↗</span>
-            <div class="move-toolbar-title">
-              <strong>جابه‌جایی <span id="move-asset-name">پلات</span></strong>
-              <small>محل جدید را روی زمین انتخاب کن</small>
-            </div>
-            <span class="live-indicator"><i></i> فعال</span>
-          </div>
-          <div id="move-status" class="move-status" data-state="idle" role="status" aria-live="polite">
-            <span class="status-symbol" aria-hidden="true"></span>
-            <span class="status-message">نشانگر را روی محل دلخواه ببر.</span>
-          </div>
-          <div class="move-toolbar-actions">
-            <button id="cancel-move" type="button" class="dialog-cancel">انصراف</button>
-            <button id="confirm-move" type="button" class="dialog-confirm" disabled><span aria-hidden="true">✓</span> ثبت جابه‌جایی</button>
-          </div>
+        <div id="placement-actions" class="placement-actions" hidden role="group" aria-label="تأیید یا لغو جابه‌جایی">
+          <button id="cancel-move" class="placement-cancel" type="button" aria-label="لغو جابه‌جایی" title="لغو">×</button>
+          <button id="confirm-move" class="placement-confirm" type="button" aria-label="تأیید محل جدید" title="تأیید" disabled>✓</button>
         </div>
       </main>
     </div>
