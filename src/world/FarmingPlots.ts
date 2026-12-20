@@ -100,9 +100,10 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
         const value = 0.52 + (broad - 0.5) * 0.24 + (medium - 0.5) * 0.18 +
           (fine - 0.5) * 0.16 - furrow * 0.055;
         const p = i * 4;
-        image.data[p] = Math.round(145 + value * 24);
-        image.data[p + 1] = Math.round(98 + value * 22);
-        image.data[p + 2] = Math.round(61 + value * 18);
+        const grain = Math.round(220 + value * 28);
+        image.data[p] = grain;
+        image.data[p + 1] = grain;
+        image.data[p + 2] = grain;
         image.data[p + 3] = 255;
       }
     }
@@ -116,12 +117,12 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
   const woodTexture = makeWoodTexture();
   const earthTexture = makeEarthTexture();
   const wood = new THREE.MeshStandardMaterial({
-    color: WORLD_PALETTE.wood,
+    color: '#ffffff',
     map: woodTexture,
     roughness: 0.88,
   });
   const woodTop = new THREE.MeshStandardMaterial({
-    color: '#c99b68',
+    color: '#ffffff',
     map: woodTexture,
     roughness: 0.82,
   });
