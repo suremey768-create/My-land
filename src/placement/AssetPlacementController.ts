@@ -19,16 +19,13 @@ interface Options {
 export function createAssetPlacementController(options: Options) {
   const { canvas, camera, scene, getState, setState, getSelectedAssetId, getAssetIdAt, selectAsset, moveVisual } = options;
   const withinBounds = options.isWithinBounds ?? (() => true);
+  const actions = document.querySelector<HTMLDivElement>('#placement-actions');
   const confirm = document.querySelector<HTMLButtonElement>('#confirm-move');
   const cancel = document.querySelector<HTMLButtonElement>('#cancel-move');
-  const status = document.querySelector<HTMLDivElement>('#move-status');
-  const statusMessage = status?.querySelector<HTMLElement>('.status-message');
-  const dialog = document.querySelector<HTMLDivElement>('#move-dialog');
   const feedback = document.querySelector<HTMLParagraphElement>('#move-feedback');
   const hold = document.querySelector<HTMLDivElement>('#hold-feedback');
-  const assetName = document.querySelector<HTMLElement>('#move-asset-name');
   const shell = document.querySelector<HTMLElement>('.game-shell');
-  if (!confirm || !cancel || !status || !statusMessage || !dialog || !feedback || !hold || !assetName || !shell) {
+  if (!actions || !confirm || !cancel || !feedback || !hold || !shell) {
     throw new Error('Missing asset placement controls');
   }
 
@@ -43,50 +40,49 @@ export function createAssetPlacementController(options: Options) {
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const projected = new THREE.Vector3();
 
   const selectedAsset = () => {
     const id = activeAssetId ?? getSelectedAssetId();
     return id ? getState().assets.find((item) => item.id === id) : undefined;
   };
-  const setStatus = (message: string, state: 'idle' | 'valid' | 'invalid' = 'idle') => {
-    statusMessage.textContent = message;
-    status.dataset.state = state;
-  };
+
   function makePreview(asset: WorldAsset) {
     if (preview) {
       scene.remove(preview);
       preview.geometry.dispose();
       (preview.material as THREE.Material).dispose();
     }
-    const w = asset.footprint.width * GRID_CONFIG.tileSize - GRID_CONFIG.visualGap;
-    const d = asset.footprint.depth * GRID_CONFIG.tileSize - GRID_CONFIG.visualGap;
+    const width = asset.footprint.width * GRID_CONFIG.tileSize - GRID_CONFIG.visualGap;
+    const depth = asset.footprint.depth * GRID_CONFIG.tileSize - GRID_CONFIG.visualGap;
     preview = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(w, 0.18, d)),
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(width, 0.18, depth)),
       new THREE.LineBasicMaterial({ color: 0x78d68b, transparent: true, opacity: 0.95 }),
     );
     preview.position.y = 0.2;
     scene.add(preview);
   }
+
   function setActive(value: boolean) {
     active = value;
     activeAssetId = value ? getSelectedAssetId() : null;
     candidate = null;
     valid = false;
-    confirm!.disabled = true;
-    dialog!.hidden = !value;
+    confirm.disabled = true;
+    actions.hidden = !value;
     if (preview) preview.visible = value;
     if (!value) return;
     const asset = selectedAsset();
     if (!asset) { setActive(false); return; }
     makePreview(asset);
-    feedback!.textContent = '';
-    assetName!.textContent = asset.kind === 'plot' ? 'پلات' : asset.kind === 'building' ? 'ساختمان' : 'تزئینات';
-    setStatus('محل جدید را روی زمین انتخاب کن؛ سپس تأیید را بزن.');
+    feedback.textContent = '';
   }
+
   function startMove(id: string) {
     selectAsset(id);
     if (getSelectedAssetId() === id) setActive(true);
   }
+
   function gridAt(x: number, y: number): GridPosition | null {
     const rect = canvas.getBoundingClientRect();
     pointer.set(((x - rect.left) / rect.width) * 2 - 1, -((y - rect.top) / rect.height) * 2 + 1);
@@ -95,6 +91,7 @@ export function createAssetPlacementController(options: Options) {
     if (!raycaster.ray.intersectPlane(ground, point)) return null;
     return { x: Math.round(point.x / GRID_CONFIG.tileSize) + 1, z: Math.round(point.z / GRID_CONFIG.tileSize) };
   }
+
   function updatePreview(x: number, y: number) {
     if (!active || !preview) return;
     const asset = selectedAsset();
@@ -110,10 +107,42 @@ export function createAssetPlacementController(options: Options) {
       (destination.z + asset.footprint.depth / 2 - 1) * GRID_CONFIG.tileSize,
     );
     (preview.material as THREE.LineBasicMaterial).color.setHex(valid ? 0x8bd47b : 0xe8756c);
-    confirm!.disabled = !valid;
-    setStatus(valid ? 'این محل آزاد است و می‌توانی دارایی را اینجا قرار بدهی.' : inBounds ? 'این محل با دارایی دیگری تداخل دارد.' : 'این محل خارج از محدوده مجاز زمین است.', valid ? 'valid' : 'invalid');
+    confirm.disabled = !valid;
+    confirm.setAttribute('aria-label', valid ? 'تأیید محل جدید' : 'محل انتخاب‌شده نامعتبر است');
   }
-  function hideHold() { hold!.hidden = true; hold!.classList.remove('is-holding'); }
+
+  // Keep the controls attached to the preview in screen space, even as the
+  // preview moves across the 3D grid. They remain outside the canvas hit area.
+  function update() {
+    if (!active || !preview) return;
+    const asset = selectedAsset();
+    if (!asset) return;
+    const shellRect = shell.getBoundingClientRect();
+    const halfWidth = asset.footprint.width * GRID_CONFIG.tileSize / 2;
+    const halfDepth = asset.footprint.depth * GRID_CONFIG.tileSize / 2;
+    const corners = [
+      [-halfWidth, 0.28, -halfDepth],
+      [halfWidth, 0.28, -halfDepth],
+      [-halfWidth, 0.28, halfDepth],
+      [halfWidth, 0.28, halfDepth],
+    ];
+    let top = Number.POSITIVE_INFINITY;
+    let centerX = 0;
+    projected.set(preview.position.x, 0.28, preview.position.z).project(camera);
+    centerX = (projected.x * 0.5 + 0.5) * canvas.clientWidth + canvas.getBoundingClientRect().left - shellRect.left;
+    for (const [dx, dy, dz] of corners) {
+      projected.set(preview.position.x + dx, dy, preview.position.z + dz).project(camera);
+      const screenY = (1 - (projected.y * 0.5 + 0.5)) * canvas.clientHeight + canvas.getBoundingClientRect().top - shellRect.top;
+      top = Math.min(top, screenY);
+    }
+    const controlsWidth = 116;
+    const left = Math.max(controlsWidth / 2 + 8, Math.min(shellRect.width - controlsWidth / 2 - 8, centerX));
+    const topPosition = Math.max(10, Math.min(shellRect.height - 62, top - 58));
+    actions.style.left = `${left}px`;
+    actions.style.top = `${topPosition}px`;
+  }
+
+  function hideHold() { hold.hidden = true; hold.classList.remove('is-holding'); }
   function clearHold() {
     if (timer !== null) window.clearTimeout(timer);
     timer = null;
@@ -130,8 +159,8 @@ export function createAssetPlacementController(options: Options) {
     const rect = shell.getBoundingClientRect();
     hold.style.left = `${event.clientX - rect.left}px`;
     hold.style.top = `${event.clientY - rect.top}px`;
-    hold!.hidden = false;
-    hold!.classList.add('is-holding');
+    hold.hidden = false;
+    hold.classList.add('is-holding');
     timer = window.setTimeout(() => {
       if (!holdStart) return;
       const heldId = holdStart.id;
@@ -142,6 +171,7 @@ export function createAssetPlacementController(options: Options) {
       startMove(heldId);
     }, 550);
   });
+
   canvas.addEventListener('pointermove', (event) => {
     if (holdStart && !active && Math.hypot(event.clientX - holdStart.x, event.clientY - holdStart.y) > 8) clearHold();
     updatePreview(event.clientX, event.clientY);
@@ -155,6 +185,7 @@ export function createAssetPlacementController(options: Options) {
     updatePreview(x, y);
     return true;
   }
+
   document.querySelectorAll<HTMLButtonElement>('[data-move-asset]').forEach((button) => {
     button.addEventListener('click', () => { if (button.dataset.moveAsset) startMove(button.dataset.moveAsset); });
   });
@@ -165,19 +196,20 @@ export function createAssetPlacementController(options: Options) {
     const result = moveWorldAsset(getState(), id, candidate);
     if (!result.ok) {
       valid = false;
-      confirm!.disabled = true;
-      setStatus('این محل دیگر قابل استفاده نیست؛ محل دیگری انتخاب کن.', 'invalid');
+      confirm.disabled = true;
+      (preview?.material as THREE.LineBasicMaterial | undefined)?.color.setHex(0xe8756c);
       return;
     }
     setState(result.state);
     moveVisual(id, candidate);
     setActive(false);
-    feedback!.textContent = 'دارایی با موفقیت جابه‌جا شد.';
+    feedback.textContent = 'دارایی با موفقیت جابه‌جا شد.';
   });
   window.addEventListener('keydown', (event) => {
     if (!active) return;
     if (event.key === 'Escape') setActive(false);
-    if (event.key === 'Enter' && !confirm!.disabled) confirm.click();
+    if (event.key === 'Enter' && !confirm.disabled) confirm.click();
   });
-  return { handleTap, isActive: () => active, isHolding: () => holdStart !== null, startMove };
+
+  return { handleTap, isActive: () => active, isHolding: () => holdStart !== null, startMove, update };
 }
