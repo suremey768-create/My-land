@@ -3,18 +3,14 @@ import { WORLD_CONFIG } from './core/WorldConfig';
 import { createCameraController } from './camera/CameraController';
 import { createPlotSelection } from './selection/PlotSelection';
 import { createWorld } from './world/World';
+import { createPlotMovement } from './selection/PlotMovement';
 import './style.css';
 
 const containerElement = document.querySelector<HTMLDivElement>('#game-container');
 if (!containerElement) throw new Error('Missing #game-container');
 const container: HTMLDivElement = containerElement;
-
 const scene = new THREE.Scene();
-
-const renderer = new THREE.WebGLRenderer({
-  antialias: WORLD_CONFIG.renderer.antialias,
-  alpha: false,
-});
+const renderer = new THREE.WebGLRenderer({ antialias: WORLD_CONFIG.renderer.antialias, alpha: false });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, WORLD_CONFIG.renderer.maxPixelRatio));
 renderer.shadowMap.enabled = WORLD_CONFIG.renderer.shadows;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -24,9 +20,12 @@ renderer.toneMappingExposure = WORLD_CONFIG.renderer.exposure;
 container.appendChild(renderer.domElement);
 
 const farmingPlots = createWorld(scene);
-const cameraController = createCameraController(container, renderer.domElement, (x, y) => selectPlot(x, y));
+const cameraController = createCameraController(container, renderer.domElement, (x, y) => {
+  if (!movement.handleTap(x, y)) selection.selectPlot(x, y);
+});
 const { camera } = cameraController;
-const { selectPlot } = createPlotSelection(renderer.domElement, camera, farmingPlots);
+const selection = createPlotSelection(renderer.domElement, camera, farmingPlots);
+const movement = createPlotMovement(renderer.domElement, camera, farmingPlots, selection.getSelectedPlot);
 
 function resize(): void {
   const width = Math.max(container.clientWidth, 1);
@@ -39,12 +38,9 @@ resize();
 
 function animate(): void {
   requestAnimationFrame(animate);
-  // Keep the camera directly under pointer control; avoid visible drag lag.
   cameraController.update();
   renderer.render(scene, camera);
 }
 animate();
 
-window.addEventListener('beforeunload', () => {
-  renderer.dispose();
-});
+window.addEventListener('beforeunload', () => renderer.dispose());
