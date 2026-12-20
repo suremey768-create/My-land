@@ -29,7 +29,7 @@ const cameraController = createCameraController(
   (x, y) => {
     if (!placement?.handleTap(x, y)) selection.selectPlot(x, y);
   },
-  () => !placement?.isActive(),
+  () => !placement?.isActive() && !placement?.isHolding(),
 );
 const { camera } = cameraController;
 const selection = createPlotSelection(renderer.domElement, camera, farmingPlots);
