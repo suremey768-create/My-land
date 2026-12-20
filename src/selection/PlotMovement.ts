@@ -14,17 +14,25 @@ export function createPlotMovement(
 ) {
   const confirmButton = document.querySelector<HTMLButtonElement>('#confirm-move');
   const cancelButton = document.querySelector<HTMLButtonElement>('#cancel-move');
-  const status = document.querySelector<HTMLParagraphElement>('#move-status');
+  const status = document.querySelector<HTMLDivElement>('#move-status');
+  const statusMessage = status?.querySelector<HTMLElement>('.status-message');
   const dialog = document.querySelector<HTMLDivElement>('#move-dialog');
   const feedback = document.querySelector<HTMLParagraphElement>('#move-feedback');
-  if (!confirmButton || !cancelButton || !status || !dialog || !feedback) {
-    throw new Error('Missing plot movement dialog controls');
+  const holdFeedback = document.querySelector<HTMLDivElement>('#hold-feedback');
+  const plotName = document.querySelector<HTMLElement>('#move-plot-name');
+  const shell = document.querySelector<HTMLElement>('.game-shell');
+  if (!confirmButton || !cancelButton || !status || !statusMessage || !dialog || !feedback || !holdFeedback || !plotName || !shell) {
+    throw new Error('Missing plot movement controls');
   }
   const confirmControl = confirmButton;
   const cancelControl = cancelButton;
-  const statusText = status;
+  const statusElement = status;
+  const statusText = statusMessage;
   const dialogElement = dialog;
   const feedbackText = feedback;
+  const holdElement = holdFeedback;
+  const plotNameElement = plotName;
+  const shellElement = shell;
 
   let state: AssetState = {
     assets: INITIAL_PLOTS.map((plot) => ({
@@ -55,8 +63,9 @@ export function createPlotMovement(
   preview.position.y = 0.2;
   scene.add(preview);
 
-  function setStatus(message: string): void {
+  function setStatus(message: string, stateName: 'idle' | 'valid' | 'invalid' = 'idle'): void {
     statusText.textContent = message;
+    statusElement.dataset.state = stateName;
   }
 
   function setActive(value: boolean): void {
@@ -68,7 +77,9 @@ export function createPlotMovement(
     dialogElement.hidden = !value;
     if (value) {
       feedbackText.textContent = '';
-      setStatus('محل جدید پلات را روی زمین انتخاب کن.');
+      const selected = getSelectedPlot();
+      plotNameElement.textContent = selected === null ? 'پلات' : `پلات ${selected === 1 ? 'اول' : selected === 2 ? 'دوم' : selected}`;
+      setStatus('نشانگر را روی محل دلخواه ببر؛ سپس تأیید را بزن.', 'idle');
     }
   }
 
@@ -109,17 +120,24 @@ export function createPlotMovement(
       0.2,
       destination.z * GRID_CONFIG.tileSize,
     );
-    (preview.material as THREE.LineBasicMaterial).color.setHex(candidateValid ? 0x78d68b : 0xe36b62);
+    (preview.material as THREE.LineBasicMaterial).color.setHex(candidateValid ? 0x8bd47b : 0xe8756c);
     confirmControl.disabled = !candidateValid;
-    setStatus(candidateValid
-      ? 'محل مناسب است؛ برای ثبت جابه‌جایی تأیید کن.'
-      : 'این محل با دارایی دیگری تداخل دارد.');
+    setStatus(
+      candidateValid ? 'این محل آزاد است و می‌توانی پلات را اینجا قرار بدهی.' : 'این محل با پلات یا دارایی دیگری تداخل دارد.',
+      candidateValid ? 'valid' : 'invalid',
+    );
+  }
+
+  function hideHoldFeedback(): void {
+    holdElement.hidden = true;
+    holdElement.classList.remove('is-holding');
   }
 
   function clearHold(): void {
     if (holdTimer !== null) window.clearTimeout(holdTimer);
     holdTimer = null;
     holdStart = null;
+    hideHoldFeedback();
   }
 
   canvas.addEventListener('pointerdown', (event) => {
@@ -128,11 +146,19 @@ export function createPlotMovement(
     if (plotIndex === null) return;
     clearHold();
     holdStart = { x: event.clientX, y: event.clientY, plotIndex };
+    const shellRect = shellElement.getBoundingClientRect();
+    holdElement.style.left = `${event.clientX - shellRect.left}px`;
+    holdElement.style.top = `${event.clientY - shellRect.top}px`;
+    holdElement.hidden = false;
+    holdElement.classList.add('is-holding');
     holdTimer = window.setTimeout(() => {
       if (!holdStart) return;
-      setSelectedPlot(holdStart.plotIndex);
-      setActive(true);
+      const heldPlot = holdStart.plotIndex;
+      holdStart = null;
       holdTimer = null;
+      hideHoldFeedback();
+      setSelectedPlot(heldPlot);
+      setActive(true);
     }, 550);
   });
 
@@ -158,7 +184,7 @@ export function createPlotMovement(
     if (!active || plotId === null || !candidate || !candidateValid) return;
     const result = moveWorldAsset(state, `plot-${plotId}`, candidate);
     if (!result.ok) {
-      setStatus('جابه‌جایی ممکن نیست؛ محل دیگری انتخاب کن.');
+      setStatus('این محل دیگر قابل استفاده نیست؛ محل دیگری انتخاب کن.', 'invalid');
       return;
     }
     state = result.state;
