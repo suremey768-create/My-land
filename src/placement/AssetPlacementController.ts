@@ -26,7 +26,7 @@ export function createAssetPlacementController(options: Options) {
   const dialog = document.querySelector<HTMLDivElement>('#move-dialog');
   const feedback = document.querySelector<HTMLParagraphElement>('#move-feedback');
   const hold = document.querySelector<HTMLDivElement>('#hold-feedback');
-  const assetName = document.querySelector<HTMLElement>('#move-plot-name');
+  const assetName = document.querySelector<HTMLElement>('#move-asset-name');
   const shell = document.querySelector<HTMLElement>('.game-shell');
   if (!confirm || !cancel || !status || !statusMessage || !dialog || !feedback || !hold || !assetName || !shell) {
     throw new Error('Missing asset placement controls');
