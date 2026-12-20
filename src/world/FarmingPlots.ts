@@ -15,35 +15,39 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
   const hitAreas: THREE.Mesh[] = [];
   const selectionOutlines = new Map<number, THREE.LineSegments>();
   const plotGroups = new Map<number, THREE.Group>();
-  const footprintSize = 4 * GRID_CONFIG.tileSize;
-  const visibleSize = footprintSize - GRID_CONFIG.visualGap;
-  const halfVisibleSize = visibleSize / 2;
-  const soilSize = visibleSize - 0.18;
   const borderThickness = 0.12;
 
-  function createPlot(position: THREE.Vector3, index: number): void {
+  function createPlot(position: THREE.Vector3, index: number, footprint: { width: number; depth: number }): void {
+    const footprintWidth = footprint.width * GRID_CONFIG.tileSize;
+    const footprintDepth = footprint.depth * GRID_CONFIG.tileSize;
+    const visibleWidth = footprintWidth - GRID_CONFIG.visualGap;
+    const visibleDepth = footprintDepth - GRID_CONFIG.visualGap;
+    const halfVisibleWidth = visibleWidth / 2;
+    const halfVisibleDepth = visibleDepth / 2;
+    const soilWidth = visibleWidth - 0.18;
+    const soilDepth = visibleDepth - 0.18;
     const group = new THREE.Group();
     group.position.copy(position);
     plotGroup.add(group);
     plotGroups.set(index, group);
 
-    const base = new THREE.Mesh(new THREE.BoxGeometry(visibleSize, 0.22, visibleSize), new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.plotBase, roughness: 1 }));
+    const base = new THREE.Mesh(new THREE.BoxGeometry(visibleWidth, 0.22, visibleDepth), new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.plotBase, roughness: 1 }));
     base.position.y = 0;
     base.castShadow = true;
     base.receiveShadow = true;
     group.add(base);
 
-    const soil = new THREE.Mesh(new THREE.BoxGeometry(soilSize, 0.08, soilSize), new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.soil, roughness: 1 }));
+    const soil = new THREE.Mesh(new THREE.BoxGeometry(soilWidth, 0.08, soilDepth), new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.soil, roughness: 1 }));
     soil.position.y = 0.15;
     soil.receiveShadow = true;
     group.add(soil);
 
     const borderMaterial = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.wood, roughness: 0.9 });
     const borderPieces = [
-      { size: [visibleSize, borderThickness, borderThickness] as const, pos: [0, 0.17, -halfVisibleSize] as const },
-      { size: [visibleSize, borderThickness, borderThickness] as const, pos: [0, 0.17, halfVisibleSize] as const },
-      { size: [borderThickness, borderThickness, visibleSize] as const, pos: [-halfVisibleSize, 0.17, 0] as const },
-      { size: [borderThickness, borderThickness, visibleSize] as const, pos: [halfVisibleSize, 0.17, 0] as const },
+      { size: [visibleWidth, borderThickness, borderThickness] as const, pos: [0, 0.17, -halfVisibleDepth] as const },
+      { size: [visibleWidth, borderThickness, borderThickness] as const, pos: [0, 0.17, halfVisibleDepth] as const },
+      { size: [borderThickness, borderThickness, visibleDepth] as const, pos: [-halfVisibleWidth, 0.17, 0] as const },
+      { size: [borderThickness, borderThickness, visibleDepth] as const, pos: [halfVisibleWidth, 0.17, 0] as const },
     ];
     for (const piece of borderPieces) {
       const border = new THREE.Mesh(new THREE.BoxGeometry(...piece.size), borderMaterial);
@@ -53,7 +57,7 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
     }
 
     const selectionOutline = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(visibleSize + 0.08, 0.3, visibleSize + 0.08)),
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(visibleWidth + 0.08, 0.3, visibleDepth + 0.08)),
       new THREE.LineBasicMaterial({ color: WORLD_PALETTE.selection, transparent: true, opacity: 0.95 }),
     );
     selectionOutline.position.y = 0.2;
@@ -61,14 +65,14 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
     group.add(selectionOutline);
     selectionOutlines.set(index, selectionOutline);
 
-    const hitArea = new THREE.Mesh(new THREE.BoxGeometry(footprintSize, 0.5, footprintSize), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+    const hitArea = new THREE.Mesh(new THREE.BoxGeometry(footprintWidth, 0.5, footprintDepth), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
     hitArea.position.y = 0.1;
     hitArea.userData.plotIndex = index;
     group.add(hitArea);
     hitAreas.push(hitArea);
   }
 
-  INITIAL_PLOTS.forEach(({ position, id }) => createPlot(new THREE.Vector3(...position), id));
+  INITIAL_PLOTS.forEach(({ position, id, footprint }) => createPlot(new THREE.Vector3(...position), id, footprint));
 
   function setSelectedPlot(plotIndex: number | null): void {
     selectionOutlines.forEach((outline, id) => { outline.visible = id === plotIndex; });
