@@ -177,5 +177,5 @@ export function createAssetPlacementController(options: Options) {
     if (event.key === 'Escape') setActive(false);
     if (event.key === 'Enter' && !confirm.disabled) confirm.click();
   });
-  return { handleTap, isActive: () => active, startMove };
+  return { handleTap, isActive: () => active, isHolding: () => holdStart !== null, startMove };
 }
