@@ -8,11 +8,11 @@ export function createPlotSelection(canvas: HTMLCanvasElement, camera: THREE.Cam
   const pointer = new THREE.Vector2();
   let selectedPlot: number | null = null;
 
-  function setSelectedPlot(plotIndex: number): void {
+  function setSelectedPlot(plotIndex: number | null): void {
     selectedPlot = plotIndex;
     farmingPlots.setSelectedPlot(plotIndex);
     document.querySelectorAll<HTMLButtonElement>('.plot-button').forEach((button) => {
-      const isSelected = Number(button.dataset.plot) === plotIndex;
+      const isSelected = plotIndex !== null && Number(button.dataset.plot) === plotIndex;
       button.classList.toggle('is-selected', isSelected);
       button.setAttribute('aria-pressed', String(isSelected));
     });
@@ -38,7 +38,11 @@ export function createPlotSelection(canvas: HTMLCanvasElement, camera: THREE.Cam
 
   function selectPlot(clientX: number, clientY: number): void {
     const assetId = getAssetIdAt(clientX, clientY);
-    if (assetId) selectAsset(assetId);
+    if (assetId) {
+      selectAsset(assetId);
+      return;
+    }
+    setSelectedPlot(null);
   }
 
   document.querySelectorAll<HTMLButtonElement>('.plot-button').forEach((button) => {
