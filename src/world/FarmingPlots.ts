@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GRID_CONFIG } from '../core/GridSystem';
 import { INITIAL_PLOTS } from '../core/PlotDefinitions';
 import { WORLD_PALETTE } from '../core/WorldPalette';
 
@@ -8,8 +9,9 @@ export interface FarmingPlots {
 }
 
 /**
- * Builds the initial square farming plots and owns their 3D selection outlines.
- * Each plot is a single planting unit; crop growth models will be added separately.
+ * Builds the initial square farming plots.
+ * Logical hit areas occupy the full 2x2 grid footprint; visible geometry is
+ * inset slightly so adjacent assets have a small, consistent visual gap.
  */
 export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
   const plotGroup = new THREE.Group();
@@ -18,13 +20,19 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
   const hitAreas: THREE.Mesh[] = [];
   const selectionOutlines = new Map<number, THREE.LineSegments>();
 
+  const footprintSize = 2 * GRID_CONFIG.tileSize;
+  const visibleSize = footprintSize - GRID_CONFIG.visualGap;
+  const halfVisibleSize = visibleSize / 2;
+  const soilSize = visibleSize - 0.18;
+  const borderThickness = 0.12;
+
   function createPlot(position: THREE.Vector3, index: number): THREE.Mesh {
     const group = new THREE.Group();
     group.position.copy(position);
     plotGroup.add(group);
 
     const base = new THREE.Mesh(
-      new THREE.BoxGeometry(3.2, 0.22, 3.2),
+      new THREE.BoxGeometry(visibleSize, 0.22, visibleSize),
       new THREE.MeshStandardMaterial({
         color: WORLD_PALETTE.plotBase,
         roughness: 1,
@@ -36,7 +44,7 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
     group.add(base);
 
     const soil = new THREE.Mesh(
-      new THREE.BoxGeometry(3.02, 0.08, 3.02),
+      new THREE.BoxGeometry(soilSize, 0.08, soilSize),
       new THREE.MeshStandardMaterial({
         color: WORLD_PALETTE.soil,
         roughness: 1,
@@ -51,11 +59,24 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
       roughness: 0.9,
     });
     const borderPieces = [
-      { size: [3.2, 0.12, 0.12] as const, pos: [0, 0.17, -1.6] as const },
-      { size: [3.2, 0.12, 0.12] as const, pos: [0, 0.17, 1.6] as const },
-      { size: [0.12, 0.12, 3.2] as const, pos: [-1.6, 0.17, 0] as const },
-      { size: [0.12, 0.12, 3.2] as const, pos: [1.6, 0.17, 0] as const },
+      {
+        size: [visibleSize, borderThickness, borderThickness] as const,
+        pos: [0, 0.17, -halfVisibleSize] as const,
+      },
+      {
+        size: [visibleSize, borderThickness, borderThickness] as const,
+        pos: [0, 0.17, halfVisibleSize] as const,
+      },
+      {
+        size: [borderThickness, borderThickness, visibleSize] as const,
+        pos: [-halfVisibleSize, 0.17, 0] as const,
+      },
+      {
+        size: [borderThickness, borderThickness, visibleSize] as const,
+        pos: [halfVisibleSize, 0.17, 0] as const,
+      },
     ];
+
     for (const piece of borderPieces) {
       const border = new THREE.Mesh(
         new THREE.BoxGeometry(...piece.size),
@@ -67,7 +88,9 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
     }
 
     const selectionOutline = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(3.34, 0.3, 3.34)),
+      new THREE.EdgesGeometry(
+        new THREE.BoxGeometry(visibleSize + 0.08, 0.3, visibleSize + 0.08),
+      ),
       new THREE.LineBasicMaterial({
         color: WORLD_PALETTE.selection,
         transparent: true,
@@ -79,8 +102,9 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
     group.add(selectionOutline);
     selectionOutlines.set(index, selectionOutline);
 
+    // The invisible hit area covers the complete logical 2x2 footprint.
     const hitArea = new THREE.Mesh(
-      new THREE.BoxGeometry(3.2, 0.5, 3.2),
+      new THREE.BoxGeometry(footprintSize, 0.5, footprintSize),
       new THREE.MeshBasicMaterial({
         transparent: true,
         opacity: 0,
