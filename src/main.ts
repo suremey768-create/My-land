@@ -73,6 +73,7 @@ resize();
 function animate(): void {
   requestAnimationFrame(animate);
   cameraController.update();
+  placement?.update();
   renderer.render(scene, camera);
 }
 animate();
