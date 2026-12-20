@@ -3,7 +3,7 @@ import { GRID_CONFIG } from '../core/GridSystem';
 
 /**
  * Shared placement/build grid. Minor cells show fine positioning;
- * stronger lines mark every 4x4 plot-sized block.
+ * stronger lines mark every 2x2 plot-sized block.
  */
 export function createPlacementGrid(scene: THREE.Scene) {
   const group = new THREE.Group();
@@ -21,13 +21,13 @@ export function createPlacementGrid(scene: THREE.Scene) {
   const major: THREE.Vector3[] = [];
 
   for (let x = minX; x <= maxX; x += 1) {
-    const target = x % 4 === 0 ? major : minor;
+    const target = x % 2 === 0 ? major : minor;
     const worldX = (x - GRID_CONFIG.originCellX) * tile;
     target.push(new THREE.Vector3(worldX, y, (minZ - GRID_CONFIG.originCellZ) * tile));
     target.push(new THREE.Vector3(worldX, y, (maxZ - GRID_CONFIG.originCellZ) * tile));
   }
   for (let z = minZ; z <= maxZ; z += 1) {
-    const target = z % 4 === 0 ? major : minor;
+    const target = z % 2 === 0 ? major : minor;
     const worldZ = (z - GRID_CONFIG.originCellZ) * tile;
     target.push(new THREE.Vector3((minX - GRID_CONFIG.originCellX) * tile, y, worldZ));
     target.push(new THREE.Vector3((maxX - GRID_CONFIG.originCellX) * tile, y, worldZ));
