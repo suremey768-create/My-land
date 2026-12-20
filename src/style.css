@@ -19,30 +19,49 @@ button { font: inherit; }
 .scene-hint { position: absolute; z-index: 1; bottom: 260px; left: 50%; width: max-content; max-width: calc(100% - 24px); transform: translateX(-50%); padding: 7px 11px; border-radius: 99px; color: #f5f4e9; background: #1b3026b8; font-size: 10px; pointer-events: none; }
 .bottom-panel { position: absolute; z-index: 2; right: 0; bottom: 0; left: 0; padding: 15px 16px max(14px, env(safe-area-inset-bottom)); border-top: 1px solid #ffffff20; border-radius: 22px 22px 0 0; background: #1a2a21f2; backdrop-filter: blur(16px); }
 .panel-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; }
-.eyebrow { color: #b6c59e; font-size: 10px; }
+.eyebrow { color: #b6c59e; font-size: 10px; letter-spacing: .2px; }
 .panel-heading h1 { margin: 4px 0 0; font-size: 17px; }
 .plot-count { padding: 6px 10px; border: 1px solid #ffffff20; border-radius: 99px; color: #d8c68f; font-size: 11px; }
 .plot-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-.plot-button { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 10px 9px; border: 1px solid #ffffff20; border-radius: 13px; color: #f5f2e7; background: #293d2e; text-align: right; cursor: pointer; }
-.plot-button.is-selected { border-color: #dfc477; background: #394a31; }
-.plot-icon { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; background: #ffffff12; font-size: 17px; }
+.plot-button { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 10px 9px; border: 1px solid #ffffff20; border-radius: 13px; color: #f5f2e7; background: #293d2e; text-align: right; cursor: pointer; transition: border-color .16s, background .16s, transform .16s; }
+.plot-button:active { transform: scale(.985); }
+.plot-button.is-selected { border-color: #dfc477; background: #394a31; box-shadow: inset 0 0 0 1px #dfc47735; }
+.plot-icon { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px; background: #ffffff12; font-size: 17px; }
 .plot-button strong, .plot-button small { display: block; }
 .plot-button strong { font-size: 11px; }
-.plot-button small { margin-top: 4px; color: #b6c2b1; font-size: 9px; white-space: nowrap; }
+.plot-button small { margin-top: 4px; color: #b6c2b1; font-size: 9px; line-height: 1.5; white-space: normal; }
 .chevron { margin-right: auto; color: #cdbb80; font-size: 20px; }
 .move-feedback { position: absolute; z-index: 3; right: 16px; bottom: 205px; left: 16px; margin: 0; color: #f4e7b9; text-align: center; font-size: 11px; pointer-events: none; text-shadow: 0 1px 5px #17251d; }
-.dialog-backdrop { position: absolute; z-index: 10; inset: 0; display: flex; align-items: flex-start; justify-content: center; padding: max(12px, env(safe-area-inset-top)) 12px 12px; pointer-events: none; }
-.dialog-backdrop[hidden] { display: none; }
-.move-dialog { width: min(100%, 360px); padding: 13px 15px; border: 1px solid #ffffff30; border-radius: 16px; background: #203328f2; box-shadow: 0 8px 28px #0006; pointer-events: auto; animation: dialog-enter .18s ease-out; }
-.dialog-heading { display: flex; justify-content: space-between; align-items: center; }
-.hold-indicator { color: #a8d58f; font-size: 10px; }
-.move-dialog h2 { margin: 6px 0 5px; font-size: 15px; }
-.dialog-description { margin: 0; color: #c1cdbd; font-size: 10px; line-height: 1.8; }
-#move-status { min-height: 30px; margin: 8px 0; padding: 7px 9px; border: 1px solid #ffffff18; border-radius: 9px; color: #e9d99f; background: #ffffff08; font-size: 10px; line-height: 1.6; }
-.dialog-actions { display: flex; gap: 8px; }
-.dialog-actions button { min-height: 36px; border-radius: 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
-.dialog-cancel { flex: .8; border: 1px solid #ffffff30; color: #f5f2e7; background: #ffffff0c; }
-.dialog-confirm { flex: 1.5; border: 0; color: #18251c; background: #d7bd77; }
-.dialog-confirm:disabled { opacity: .38; cursor: default; }
-@keyframes dialog-enter { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+.hold-feedback { position: absolute; z-index: 8; pointer-events: none; transform: translate(-50%, -125%); }
+.hold-feedback[hidden] { display: none; }
+.hold-ring { display: grid; place-items: center; width: 66px; height: 66px; padding: 4px; border-radius: 50%; background: conic-gradient(#d7bd77 0deg, #d7bd77 0deg, #ffffff35 0deg); animation: hold-progress .55s linear forwards; box-shadow: 0 4px 18px #0008; }
+.hold-ring > span { display: grid; place-items: center; width: 100%; height: 100%; border: 1px solid #ffffff24; border-radius: 50%; color: #fff8df; background: #17251df2; font-size: 10px; }
+@keyframes hold-progress { to { background: conic-gradient(#d7bd77 360deg, #ffffff35 360deg); } }
+.move-toolbar { position: absolute; z-index: 9; top: max(12px, env(safe-area-inset-top)); left: 50%; width: min(390px, calc(100% - 24px)); padding: 12px; border: 1px solid #ffffff27; border-radius: 17px; background: linear-gradient(145deg, #263d30f5, #17291ff5); box-shadow: 0 10px 34px #0007, inset 0 1px #ffffff12; backdrop-filter: blur(14px); transform: translateX(-50%); animation: toolbar-enter .2s ease-out; }
+.move-toolbar[hidden] { display: none; }
+.move-toolbar-top { display: flex; align-items: center; gap: 10px; }
+.move-mode-icon { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; border: 1px solid #d7bd7740; border-radius: 11px; color: #e8cf86; background: #d7bd7715; font-size: 19px; }
+.move-toolbar-title { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
+.move-toolbar-title strong { color: #fff8e9; font-size: 12px; }
+.move-toolbar-title small { color: #b8c6b5; font-size: 9px; }
+.live-indicator { display: flex; align-items: center; gap: 5px; padding: 5px 8px; border: 1px solid #8fc77d30; border-radius: 99px; color: #b5df9e; background: #8fc77d12; font-size: 9px; white-space: nowrap; }
+.live-indicator i { width: 6px; height: 6px; border-radius: 50%; background: #9bd47f; box-shadow: 0 0 8px #9bd47f90; }
+.move-status { display: flex; align-items: center; gap: 8px; min-height: 34px; margin: 10px 0; padding: 7px 10px; border: 1px solid #ffffff12; border-radius: 10px; color: #d8d1b3; background: #ffffff08; font-size: 10px; line-height: 1.6; transition: color .15s, background .15s, border-color .15s; }
+.status-symbol { display: grid; place-items: center; width: 19px; height: 19px; flex: 0 0 19px; border-radius: 50%; color: #d7bd77; background: #d7bd7718; font-size: 11px; }
+.move-status[data-state="valid"] { border-color: #8bc77a55; color: #d8f0cd; background: #79b96a16; }
+.move-status[data-state="valid"] .status-symbol { color: #b9e8a7; background: #79b96a2b; }
+.move-status[data-state="valid"] .status-symbol::before { content: "✓"; }
+.move-status[data-state="invalid"] { border-color: #df796d55; color: #f1c1b9; background: #df796d12; }
+.move-status[data-state="invalid"] .status-symbol { color: #ffaaa0; background: #df796d24; }
+.move-status[data-state="invalid"] .status-symbol::before { content: "!"; }
+.move-status[data-state="idle"] .status-symbol::before { content: "⌖"; }
+.move-toolbar-actions { display: flex; gap: 8px; }
+.move-toolbar-actions button { min-height: 39px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; transition: transform .12s, opacity .12s; }
+.move-toolbar-actions button:active:not(:disabled) { transform: scale(.98); }
+.dialog-cancel { flex: .85; border: 1px solid #ffffff26; color: #e6e9df; background: #ffffff0a; }
+.dialog-confirm { display: flex; align-items: center; justify-content: center; gap: 7px; flex: 1.5; border: 1px solid #f1d68c; color: #202b20; background: linear-gradient(135deg, #e8d18c, #c9aa60); box-shadow: 0 3px 12px #c9aa6030; }
+.dialog-confirm:disabled { border-color: #ffffff15; color: #aab3a4; background: #ffffff12; box-shadow: none; opacity: .7; cursor: default; }
+@keyframes toolbar-enter { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @media (min-width: 600px) { #app { border-right: 1px solid #ffffff12; border-left: 1px solid #ffffff12; } .bottom-panel { padding-right: 22px; padding-left: 22px; } .scene-hint { bottom: 250px; } }
+@media (max-width: 380px) { .plot-button { padding: 9px 7px; gap: 6px; } .plot-button small { font-size: 8px; } .move-toolbar { padding: 10px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
