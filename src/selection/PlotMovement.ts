@@ -15,15 +15,17 @@ export function createPlotMovement(
   const confirmButton = document.querySelector<HTMLButtonElement>('#confirm-move');
   const cancelButton = document.querySelector<HTMLButtonElement>('#cancel-move');
   const status = document.querySelector<HTMLParagraphElement>('#move-status');
-  if (!moveButton || !confirmButton || !cancelButton || !status) {
-    throw new Error('Missing plot movement controls');
+  const dialog = document.querySelector<HTMLDivElement>('#move-dialog');
+  const feedback = document.querySelector<HTMLParagraphElement>('#move-feedback');
+  if (!moveButton || !confirmButton || !cancelButton || !status || !dialog || !feedback) {
+    throw new Error('Missing plot movement dialog controls');
   }
-  // Keep non-null aliases for callbacks; TypeScript does not preserve the
-  // querySelector narrowing when the original variables are captured.
   const moveControl = moveButton;
   const confirmControl = confirmButton;
   const cancelControl = cancelButton;
   const statusText = status;
+  const dialogElement = dialog;
+  const feedbackText = feedback;
 
   let state: AssetState = {
     assets: INITIAL_PLOTS.map((plot) => ({
@@ -62,9 +64,13 @@ export function createPlotMovement(
     candidateValid = false;
     preview.visible = value;
     confirmControl.disabled = true;
+    dialogElement.hidden = !value;
     cancelControl.disabled = !value;
     moveControl.disabled = value;
-    setStatus(value ? 'محل جدید پلات را روی زمین انتخاب کن.' : 'ابتدا یک پلات را انتخاب کن.');
+    if (value) {
+      feedbackText.textContent = '';
+      setStatus('محل جدید پلات را روی زمین انتخاب کن.');
+    }
   }
 
   function getGridPosition(clientX: number, clientY: number): GridPosition | null {
@@ -109,7 +115,7 @@ export function createPlotMovement(
   canvas.addEventListener('pointermove', (event) => updatePreview(event.clientX, event.clientY));
   moveControl.addEventListener('click', () => {
     if (getSelectedPlot() === null) {
-      setStatus('اول یکی از پلات‌ها را انتخاب کن.');
+      feedbackText.textContent = 'برای جابه‌جایی، ابتدا یکی از پلات‌ها را انتخاب کن.';
       return;
     }
     setActive(true);
@@ -126,7 +132,7 @@ export function createPlotMovement(
     state = result.state;
     farmingPlots.setPlotGridPosition(plotId, candidate);
     setActive(false);
-    setStatus('پلات با موفقیت جابه‌جا شد.');
+    feedbackText.textContent = 'پلات با موفقیت جابه‌جا شد.';
   });
 
   return { handleTap };
