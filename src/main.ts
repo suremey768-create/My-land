@@ -23,12 +23,11 @@ container.appendChild(renderer.domElement);
 
 const farmingPlots = createWorld(scene);
 let placement: ReturnType<typeof createAssetPlacementController> | undefined;
+let onCanvasTap = (_x: number, _y: number): void => {};
 const cameraController = createCameraController(
   container,
   renderer.domElement,
-  (x, y) => {
-    if (!placement?.handleTap(x, y)) selection.selectPlot(x, y);
-  },
+  (x, y) => onCanvasTap(x, y),
   () => !placement?.isActive() && !placement?.isHolding(),
 );
 const { camera } = cameraController;
@@ -58,6 +57,9 @@ placement = createAssetPlacementController({
     if (match) farmingPlots.setPlotGridPosition(Number(match[1]), position);
   },
 });
+onCanvasTap = (x, y) => {
+  if (!placement?.handleTap(x, y)) selection.selectPlot(x, y);
+};
 
 function resize(): void {
   const width = Math.max(container.clientWidth, 1);
