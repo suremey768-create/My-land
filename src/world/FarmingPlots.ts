@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GRID_CONFIG, type GridPosition } from '../core/GridSystem';
 import { INITIAL_PLOTS } from '../core/PlotDefinitions';
@@ -22,7 +23,24 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
   const woodDarkMaterial = new THREE.MeshStandardMaterial({ color: '#946b45', roughness: 0.95 });
   const baseMaterial = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.plotBase, roughness: 1 });
   const soilMaterial = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.soil, roughness: 1 });
-  const soilRidgeMaterial = new THREE.MeshStandardMaterial({ color: '#b4875a', roughness: 1 });
+  // Shared deterministic soil texture.
+  const textureSize = 64;
+  const pixels = new Uint8Array(textureSize * textureSize * 4);
+  let seed = 193;
+  for (let i = 0; i < textureSize * textureSize; i += 1) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    const shade = 224 + (seed >>> 27);
+    pixels.set([shade, shade, shade, 255], i * 4);
+  }
+  const soilTexture = new THREE.DataTexture(pixels, textureSize, textureSize, THREE.RGBAFormat);
+  soilTexture.colorSpace = THREE.SRGBColorSpace;
+  soilTexture.wrapS = soilTexture.wrapT = THREE.RepeatWrapping;
+  soilTexture.magFilter = THREE.LinearFilter;
+  soilTexture.minFilter = THREE.LinearMipMapLinearFilter;
+  soilTexture.generateMipmaps = true;
+  soilTexture.needsUpdate = true;
+  soilMaterial.map = soilTexture;
+  const soilRidgeMaterial = new THREE.MeshStandardMaterial({ color: '#b4875a', map: soilTexture, roughness: 1 });
   const furrowMaterial = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.furrow, roughness: 1 });
   const detailMaterial = new THREE.MeshStandardMaterial({ color: '#c49767', roughness: 1 });
 
@@ -139,6 +157,28 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
       clump.castShadow = true;
       group.add(clump);
     });
+
+    // Batch static meshes by material; picking and selection stay independent.
+    const batches = new Map<THREE.Material, THREE.BufferGeometry[]>();
+    for (const child of [...group.children]) {
+      if (!(child instanceof THREE.Mesh) || Array.isArray(child.material)) continue;
+      child.updateMatrix();
+      const geometry = child.geometry.index ? child.geometry.toNonIndexed() : child.geometry.clone();
+      geometry.applyMatrix4(child.matrix);
+      const batch = batches.get(child.material) ?? [];
+      batch.push(geometry);
+      batches.set(child.material, batch);
+      group.remove(child);
+    }
+    for (const [material, geometries] of batches) {
+      const merged = mergeGeometries(geometries, false);
+      if (!merged) throw new Error('Unable to merge plot geometry');
+      const mesh = new THREE.Mesh(merged, material);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+      geometries.forEach((geometry) => geometry.dispose());
+    }
 
     const selectionOutline = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(visibleWidth + 0.08, 0.3, visibleDepth + 0.08)),
