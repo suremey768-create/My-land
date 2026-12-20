@@ -24,7 +24,7 @@ renderer.toneMappingExposure = WORLD_CONFIG.renderer.exposure;
 container.appendChild(renderer.domElement);
 
 const farmingPlots = createWorld(scene);
-const cameraController = createCameraController(container, renderer.domElement, selectPlot);
+const cameraController = createCameraController(container, renderer.domElement, (x, y) => selectPlot(x, y));
 const { camera } = cameraController;
 const { selectPlot } = createPlotSelection(renderer.domElement, camera, farmingPlots);
 
