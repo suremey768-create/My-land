@@ -27,20 +27,16 @@
             <button class="plot-button" type="button" data-plot="1"><span class="plot-icon">🌱</span><span><strong>پلات اول</strong><small>برای شروع انتخاب کن</small></span><span class="chevron">‹</span></button>
             <button class="plot-button" type="button" data-plot="2"><span class="plot-icon">🌾</span><span><strong>پلات دوم</strong><small>برای شروع انتخاب کن</small></span><span class="chevron">‹</span></button>
           </div>
-          <div class="move-controls">
-            <button id="move-plot" type="button">جابه‌جایی پلات</button>
-          </div>
         </section>
         <div id="move-dialog" class="dialog-backdrop" hidden>
-          <section class="move-dialog" role="dialog" aria-modal="true" aria-labelledby="move-dialog-title" aria-describedby="move-status">
-            <div class="dialog-handle" aria-hidden="true"></div>
-            <span class="eyebrow">مدیریت زمین</span>
-            <h2 id="move-dialog-title">جابه‌جایی پلات</h2>
-            <p class="dialog-description">روی محل جدید در زمین بزن. کادر سبز یعنی محل قابل استفاده و کادر قرمز یعنی تداخل با دارایی دیگر.</p>
+          <section class="move-dialog" role="dialog" aria-modal="false" aria-labelledby="move-dialog-title" aria-describedby="move-status">
+            <div class="dialog-heading"><span class="eyebrow">حالت جابه‌جایی</span><span class="hold-indicator">● فعال</span></div>
+            <h2 id="move-dialog-title">انتخاب محل جدید</h2>
+            <p class="dialog-description">روی محل دلخواه زمین بزن. سبز = آزاد · قرمز = دارای تداخل</p>
             <p id="move-status" role="status" aria-live="polite">محل جدید پلات را روی زمین انتخاب کن.</p>
             <div class="dialog-actions">
               <button id="cancel-move" type="button" class="dialog-cancel">لغو</button>
-              <button id="confirm-move" type="button" class="dialog-confirm" disabled>تأیید جابه‌جایی</button>
+              <button id="confirm-move" type="button" class="dialog-confirm" disabled>تأیید</button>
             </div>
           </section>
         </div>
