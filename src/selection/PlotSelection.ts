@@ -18,15 +18,27 @@ export function createPlotSelection(canvas: HTMLCanvasElement, camera: THREE.Cam
     });
   }
 
-  function selectPlot(clientX: number, clientY: number): void {
+  function getAssetIdAt(clientX: number, clientY: number): string | null {
     const rect = canvas.getBoundingClientRect();
     pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointer, camera);
     const hit = raycaster.intersectObjects(farmingPlots.hitAreas, false)[0];
-    if (!hit) return;
+    if (!hit) return null;
     const plotIndex = Number(hit.object.userData.plotIndex);
+    return Number.isFinite(plotIndex) ? `plot-${plotIndex}` : null;
+  }
+
+  function selectAsset(assetId: string): void {
+    const match = /^plot-(\\d+)$/.exec(assetId);
+    if (!match) return;
+    const plotIndex = Number(match[1]);
     if (Number.isFinite(plotIndex)) setSelectedPlot(plotIndex);
+  }
+
+  function selectPlot(clientX: number, clientY: number): void {
+    const assetId = getAssetIdAt(clientX, clientY);
+    if (assetId) selectAsset(assetId);
   }
 
   document.querySelectorAll<HTMLButtonElement>('.plot-button').forEach((button) => {
@@ -36,5 +48,12 @@ export function createPlotSelection(canvas: HTMLCanvasElement, camera: THREE.Cam
     });
   });
 
-  return { selectPlot, setSelectedPlot, getSelectedPlot: () => selectedPlot };
+  return {
+    selectPlot,
+    setSelectedPlot,
+    getSelectedPlot: () => selectedPlot,
+    getSelectedAssetId: () => selectedPlot === null ? null : `plot-${selectedPlot}`,
+    getAssetIdAt,
+    selectAsset,
+  };
 }
