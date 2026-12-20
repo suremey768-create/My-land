@@ -16,6 +16,9 @@
       <main class="game-shell">
         <div class="scene-label"><span class="status-dot"></span><span>زمین من</span></div>
         <div id="game-container" aria-label="محیط سه‌بعدی بازی"></div>
+        <div id="hold-feedback" class="hold-feedback" hidden aria-hidden="true">
+          <span class="hold-ring"><span>نگه‌دار</span></span>
+        </div>
         <div class="scene-hint" id="scene-hint">برای حرکت، بکشید · برای زوم، دو انگشت</div>
         <p id="move-feedback" class="move-feedback" role="status" aria-live="polite"></p>
         <section class="bottom-panel" aria-label="اطلاعات زمین">
@@ -24,21 +27,27 @@
             <span class="plot-count">۲ پلات</span>
           </div>
           <div class="plot-actions">
-            <button class="plot-button" type="button" data-plot="1"><span class="plot-icon">🌱</span><span><strong>پلات اول</strong><small>برای شروع انتخاب کن</small></span><span class="chevron">‹</span></button>
-            <button class="plot-button" type="button" data-plot="2"><span class="plot-icon">🌾</span><span><strong>پلات دوم</strong><small>برای شروع انتخاب کن</small></span><span class="chevron">‹</span></button>
+            <button class="plot-button" type="button" data-plot="1"><span class="plot-icon">🌱</span><span><strong>پلات اول</strong><small>برای انتخاب بزن · برای جابه‌جایی نگه‌دار</small></span><span class="chevron">‹</span></button>
+            <button class="plot-button" type="button" data-plot="2"><span class="plot-icon">🌾</span><span><strong>پلات دوم</strong><small>برای انتخاب بزن · برای جابه‌جایی نگه‌دار</small></span><span class="chevron">‹</span></button>
           </div>
         </section>
-        <div id="move-dialog" class="dialog-backdrop" hidden>
-          <section class="move-dialog" role="dialog" aria-modal="false" aria-labelledby="move-dialog-title" aria-describedby="move-status">
-            <div class="dialog-heading"><span class="eyebrow">حالت جابه‌جایی</span><span class="hold-indicator">● فعال</span></div>
-            <h2 id="move-dialog-title">انتخاب محل جدید</h2>
-            <p class="dialog-description">روی محل دلخواه زمین بزن. سبز = آزاد · قرمز = دارای تداخل</p>
-            <p id="move-status" role="status" aria-live="polite">محل جدید پلات را روی زمین انتخاب کن.</p>
-            <div class="dialog-actions">
-              <button id="cancel-move" type="button" class="dialog-cancel">لغو</button>
-              <button id="confirm-move" type="button" class="dialog-confirm" disabled>تأیید</button>
+        <div id="move-dialog" class="move-toolbar" hidden>
+          <div class="move-toolbar-top">
+            <span class="move-mode-icon" aria-hidden="true">↗</span>
+            <div class="move-toolbar-title">
+              <strong>جابه‌جایی <span id="move-plot-name">پلات</span></strong>
+              <small>محل جدید را روی زمین انتخاب کن</small>
             </div>
-          </section>
+            <span class="live-indicator"><i></i> فعال</span>
+          </div>
+          <div id="move-status" class="move-status" data-state="idle" role="status" aria-live="polite">
+            <span class="status-symbol" aria-hidden="true"></span>
+            <span class="status-message">نشانگر را روی محل دلخواه ببر.</span>
+          </div>
+          <div class="move-toolbar-actions">
+            <button id="cancel-move" type="button" class="dialog-cancel">انصراف</button>
+            <button id="confirm-move" type="button" class="dialog-confirm" disabled><span aria-hidden="true">✓</span> ثبت جابه‌جایی</button>
+          </div>
         </div>
       </main>
     </div>
