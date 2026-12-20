@@ -30,7 +30,7 @@ This milestone connects the shared controller to current plots. It does not impl
 1. Existing plots move through the shared controller.
 2. Both long press and explicit move action work.
 3. Preview snaps to grid and respects asset footprint.
-4. Occupied/out-of-bounds cells cannot be confirmed.
+4. Occupied cells cannot be confirmed; the optional bounds validator is connected when land dimensions are defined.
 5. Commit revalidates before changing state and visuals.
 6. Cancel changes neither state nor visuals.
 7. Placement mode does not pan the camera.
