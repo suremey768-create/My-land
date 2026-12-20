@@ -27,8 +27,14 @@
             <span class="plot-count">۲ پلات</span>
           </div>
           <div class="plot-actions">
-            <button class="plot-button" type="button" data-plot="1"><span class="plot-icon">🌱</span><span><strong>پلات اول</strong><small>برای انتخاب بزن · برای جابه‌جایی نگه‌دار</small></span><span class="chevron">‹</span></button>
-            <button class="plot-button" type="button" data-plot="2"><span class="plot-icon">🌾</span><span><strong>پلات دوم</strong><small>برای انتخاب بزن · برای جابه‌جایی نگه‌دار</small></span><span class="chevron">‹</span></button>
+            <div class="plot-card">
+              <button class="plot-button" type="button" data-plot="1"><span class="plot-icon">🌱</span><span><strong>پلات اول</strong><small>برای انتخاب بزن</small></span><span class="chevron">‹</span></button>
+              <button class="plot-move-button" type="button" data-move-asset="plot-1" aria-label="جابه‌جایی پلات اول">↗ جابه‌جایی</button>
+            </div>
+            <div class="plot-card">
+              <button class="plot-button" type="button" data-plot="2"><span class="plot-icon">🌾</span><span><strong>پلات دوم</strong><small>برای انتخاب بزن</small></span><span class="chevron">‹</span></button>
+              <button class="plot-move-button" type="button" data-move-asset="plot-2" aria-label="جابه‌جایی پلات دوم">↗ جابه‌جایی</button>
+            </div>
           </div>
         </section>
         <div id="move-dialog" class="move-toolbar" hidden>
