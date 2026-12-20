@@ -85,9 +85,9 @@ export function createAssetPlacementController(options: Options) {
     if (asset.location.type === 'world') {
       const origin = asset.location.gridPosition;
       preview!.position.set(
-        (origin.x + asset.footprint.width / 2 - 4) * GRID_CONFIG.tileSize,
+        (origin.x + asset.footprint.width / 2 - GRID_CONFIG.originCellX) * GRID_CONFIG.tileSize,
         0.2,
-        (origin.z + asset.footprint.depth / 2 - 2) * GRID_CONFIG.tileSize,
+        (origin.z + asset.footprint.depth / 2 - GRID_CONFIG.originCellZ) * GRID_CONFIG.tileSize,
       );
       (preview!.material as THREE.LineBasicMaterial).color.setHex(0xd7bd77);
     }
@@ -105,7 +105,12 @@ export function createAssetPlacementController(options: Options) {
     raycaster.setFromCamera(pointer, camera);
     const point = new THREE.Vector3();
     if (!raycaster.ray.intersectPlane(ground, point)) return null;
-    return { x: Math.round(point.x / GRID_CONFIG.tileSize + 3.5), z: Math.round(point.z / GRID_CONFIG.tileSize + 1.5) };
+    const asset = selectedAsset();
+    if (!asset) return null;
+    return {
+      x: Math.floor(point.x / GRID_CONFIG.tileSize + GRID_CONFIG.originCellX) - Math.floor(asset.footprint.width / 2),
+      z: Math.floor(point.z / GRID_CONFIG.tileSize + GRID_CONFIG.originCellZ) - Math.floor(asset.footprint.depth / 2),
+    };
   }
 
   function updatePreview(x: number, y: number) {
@@ -118,9 +123,9 @@ export function createAssetPlacementController(options: Options) {
     candidate = destination;
     valid = result.ok;
     preview.position.set(
-      (destination.x + asset.footprint.width / 2 - 4) * GRID_CONFIG.tileSize,
+      (destination.x + asset.footprint.width / 2 - GRID_CONFIG.originCellX) * GRID_CONFIG.tileSize,
       0.2,
-      (destination.z + asset.footprint.depth / 2 - 2) * GRID_CONFIG.tileSize,
+      (destination.z + asset.footprint.depth / 2 - GRID_CONFIG.originCellZ) * GRID_CONFIG.tileSize,
     );
     (preview.material as THREE.LineBasicMaterial).color.setHex(valid ? 0x8bd47b : 0xe8756c);
     confirm!.disabled = !valid;
