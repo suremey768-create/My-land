@@ -16,13 +16,13 @@ export const INITIAL_PLOTS: readonly PlotDefinition[] = [
   {
     id: 1,
     gridPosition: { x: 0, z: 0 },
-    footprint: { width: 4, depth: 4 },
-    position: [-1.6, 0.08, 0],
+    footprint: { width: 2, depth: 2 },
+    position: [-2.4, 0.08, 0],
   },
   {
     id: 2,
-    gridPosition: { x: 4, z: 0 },
-    footprint: { width: 4, depth: 4 },
-    position: [1.6, 0.08, 0],
+    gridPosition: { x: 3, z: 0 },
+    footprint: { width: 2, depth: 2 },
+    position: [0, 0.08, 0],
   },
 ];
