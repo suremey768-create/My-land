@@ -10,17 +10,16 @@ export function createPlotMovement(
   scene: THREE.Scene,
   farmingPlots: FarmingPlots,
   getSelectedPlot: () => number | null,
+  setSelectedPlot: (plotIndex: number) => void,
 ) {
-  const moveButton = document.querySelector<HTMLButtonElement>('#move-plot');
   const confirmButton = document.querySelector<HTMLButtonElement>('#confirm-move');
   const cancelButton = document.querySelector<HTMLButtonElement>('#cancel-move');
   const status = document.querySelector<HTMLParagraphElement>('#move-status');
   const dialog = document.querySelector<HTMLDivElement>('#move-dialog');
   const feedback = document.querySelector<HTMLParagraphElement>('#move-feedback');
-  if (!moveButton || !confirmButton || !cancelButton || !status || !dialog || !feedback) {
+  if (!confirmButton || !cancelButton || !status || !dialog || !feedback) {
     throw new Error('Missing plot movement dialog controls');
   }
-  const moveControl = moveButton;
   const confirmControl = confirmButton;
   const cancelControl = cancelButton;
   const statusText = status;
@@ -39,6 +38,8 @@ export function createPlotMovement(
   let active = false;
   let candidate: GridPosition | null = null;
   let candidateValid = false;
+  let holdTimer: number | null = null;
+  let holdStart: { x: number; y: number; plotIndex: number } | null = null;
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -65,12 +66,21 @@ export function createPlotMovement(
     preview.visible = value;
     confirmControl.disabled = true;
     dialogElement.hidden = !value;
-    cancelControl.disabled = !value;
-    moveControl.disabled = value;
     if (value) {
       feedbackText.textContent = '';
       setStatus('محل جدید پلات را روی زمین انتخاب کن.');
     }
+  }
+
+  function getPlotAt(clientX: number, clientY: number): number | null {
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const hit = raycaster.intersectObjects(farmingPlots.hitAreas, false)[0];
+    if (!hit) return null;
+    const plotIndex = Number(hit.object.userData.plotIndex);
+    return Number.isFinite(plotIndex) ? plotIndex : null;
   }
 
   function getGridPosition(clientX: number, clientY: number): GridPosition | null {
@@ -106,20 +116,42 @@ export function createPlotMovement(
       : 'این محل با دارایی دیگری تداخل دارد.');
   }
 
+  function clearHold(): void {
+    if (holdTimer !== null) window.clearTimeout(holdTimer);
+    holdTimer = null;
+    holdStart = null;
+  }
+
+  canvas.addEventListener('pointerdown', (event) => {
+    if (active || event.button !== 0) return;
+    const plotIndex = getPlotAt(event.clientX, event.clientY);
+    if (plotIndex === null) return;
+    clearHold();
+    holdStart = { x: event.clientX, y: event.clientY, plotIndex };
+    holdTimer = window.setTimeout(() => {
+      if (!holdStart) return;
+      setSelectedPlot(holdStart.plotIndex);
+      setActive(true);
+      holdTimer = null;
+    }, 550);
+  });
+
+  canvas.addEventListener('pointermove', (event) => {
+    if (holdStart && !active) {
+      const distance = Math.hypot(event.clientX - holdStart.x, event.clientY - holdStart.y);
+      if (distance > 8) clearHold();
+    }
+    updatePreview(event.clientX, event.clientY);
+  });
+  canvas.addEventListener('pointerup', clearHold);
+  canvas.addEventListener('pointercancel', clearHold);
+
   function handleTap(clientX: number, clientY: number): boolean {
     if (!active) return false;
     updatePreview(clientX, clientY);
     return true;
   }
 
-  canvas.addEventListener('pointermove', (event) => updatePreview(event.clientX, event.clientY));
-  moveControl.addEventListener('click', () => {
-    if (getSelectedPlot() === null) {
-      feedbackText.textContent = 'برای جابه‌جایی، ابتدا یکی از پلات‌ها را انتخاب کن.';
-      return;
-    }
-    setActive(true);
-  });
   cancelControl.addEventListener('click', () => setActive(false));
   confirmControl.addEventListener('click', () => {
     const plotId = getSelectedPlot();
