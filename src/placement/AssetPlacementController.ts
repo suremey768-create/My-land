@@ -72,15 +72,15 @@ export function createAssetPlacementController(options: Options) {
     activeAssetId = value ? getSelectedAssetId() : null;
     candidate = null;
     valid = false;
-    confirm.disabled = true;
-    dialog.hidden = !value;
+    confirm!.disabled = true;
+    dialog!.hidden = !value;
     if (preview) preview.visible = value;
     if (!value) return;
     const asset = selectedAsset();
     if (!asset) { setActive(false); return; }
     makePreview(asset);
-    feedback.textContent = '';
-    assetName.textContent = asset.kind === 'plot' ? 'پلات' : asset.kind === 'building' ? 'ساختمان' : 'تزئینات';
+    feedback!.textContent = '';
+    assetName!.textContent = asset.kind === 'plot' ? 'پلات' : asset.kind === 'building' ? 'ساختمان' : 'تزئینات';
     setStatus('محل جدید را روی زمین انتخاب کن؛ سپس تأیید را بزن.');
   }
   function startMove(id: string) {
@@ -110,10 +110,10 @@ export function createAssetPlacementController(options: Options) {
       (destination.z + asset.footprint.depth / 2 - 1) * GRID_CONFIG.tileSize,
     );
     (preview.material as THREE.LineBasicMaterial).color.setHex(valid ? 0x8bd47b : 0xe8756c);
-    confirm.disabled = !valid;
+    confirm!.disabled = !valid;
     setStatus(valid ? 'این محل آزاد است و می‌توانی دارایی را اینجا قرار بدهی.' : inBounds ? 'این محل با دارایی دیگری تداخل دارد.' : 'این محل خارج از محدوده مجاز زمین است.', valid ? 'valid' : 'invalid');
   }
-  function hideHold() { hold.hidden = true; hold.classList.remove('is-holding'); }
+  function hideHold() { hold!.hidden = true; hold!.classList.remove('is-holding'); }
   function clearHold() {
     if (timer !== null) window.clearTimeout(timer);
     timer = null;
@@ -130,8 +130,8 @@ export function createAssetPlacementController(options: Options) {
     const rect = shell.getBoundingClientRect();
     hold.style.left = `${event.clientX - rect.left}px`;
     hold.style.top = `${event.clientY - rect.top}px`;
-    hold.hidden = false;
-    hold.classList.add('is-holding');
+    hold!.hidden = false;
+    hold!.classList.add('is-holding');
     timer = window.setTimeout(() => {
       if (!holdStart) return;
       const heldId = holdStart.id;
@@ -165,19 +165,19 @@ export function createAssetPlacementController(options: Options) {
     const result = moveWorldAsset(getState(), id, candidate);
     if (!result.ok) {
       valid = false;
-      confirm.disabled = true;
+      confirm!.disabled = true;
       setStatus('این محل دیگر قابل استفاده نیست؛ محل دیگری انتخاب کن.', 'invalid');
       return;
     }
     setState(result.state);
     moveVisual(id, candidate);
     setActive(false);
-    feedback.textContent = 'دارایی با موفقیت جابه‌جا شد.';
+    feedback!.textContent = 'دارایی با موفقیت جابه‌جا شد.';
   });
   window.addEventListener('keydown', (event) => {
     if (!active) return;
     if (event.key === 'Escape') setActive(false);
-    if (event.key === 'Enter' && !confirm.disabled) confirm.click();
+    if (event.key === 'Enter' && !confirm!.disabled) confirm.click();
   });
   return { handleTap, isActive: () => active, isHolding: () => holdStart !== null, startMove };
 }
