@@ -22,6 +22,10 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
   const wood = new THREE.MeshStandardMaterial({ color: '#b98550', roughness: 0.78 });
   const woodCap = new THREE.MeshStandardMaterial({ color: '#d3a36d', roughness: 0.72 });
   const peg = new THREE.MeshStandardMaterial({ color: '#805638', roughness: 0.9 });
+  const grainDark = new THREE.MeshStandardMaterial({ color: '#8b5d39', roughness: 0.92 });
+  const grainLight = new THREE.MeshStandardMaterial({ color: '#e0b47b', roughness: 0.82 });
+  const soilAccent = new THREE.MeshStandardMaterial({ color: '#795337', roughness: 1 });
+  const soilClod = new THREE.MeshStandardMaterial({ color: '#b1875d', roughness: 1 });
   const foundation = new THREE.MeshStandardMaterial({ color: '#624832', roughness: 0.96 });
   const soil = new THREE.MeshStandardMaterial({ color: '#936744', roughness: 1 });
   const bedSoil = new THREE.MeshStandardMaterial({ color: '#a77a50', roughness: 1 });
@@ -103,6 +107,14 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
       bed.position.set(0, 0.137, z);
       bed.castShadow = bed.receiveShadow = true;
       group.add(bed);
+      // Fine, shallow cultivation marks follow the contour of each raised bed.
+      for (let mark = 0; mark < 4; mark++) {
+        const localZ = -pitch * 0.27 + mark * pitch * 0.18;
+        const crown = Math.pow(Math.max(0, Math.sin(Math.PI * ((localZ / (pitch * 0.76)) + 0.5))), 0.72);
+        const markY = 0.137 + 0.018 + 0.038 * crown + 0.0015;
+        addBox(group, [innerW * (0.72 + (mark % 2) * 0.06), 0.0025, 0.006],
+          [0, markY, z + localZ], mark % 2 ? soilAccent : soilClod);
+      }
       if (row < 2) addBox(group, [innerW * 0.94, 0.009, 0.027], [0, 0.151, z + pitch / 2], furrow);
     }
 
@@ -119,10 +131,46 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
     addBox(group, [capW, capH, depth - frame * 2 + 0.012], [-sideX, capY, 0], woodCap);
     addBox(group, [capW, capH, depth - frame * 2 + 0.012], [sideX, capY, 0], woodCap);
 
+    // Subtle carved grain on the exposed outer faces gives the boards a timber identity.
+    const faceY = boardY - 0.012;
+    for (const z of [-endZ, endZ]) {
+      for (const offset of [-0.037, 0.018, 0.045]) {
+        addBox(group, [width * (offset === 0.018 ? 0.62 : 0.34), 0.0035, 0.0035],
+          [offset * 0.35, faceY + offset * 0.12, z + (z < 0 ? -frame / 2 - 0.002 : frame / 2 + 0.002)],
+          offset === 0.018 ? grainLight : grainDark);
+      }
+    }
+    for (const x of [-sideX, sideX]) {
+      for (const offset of [-0.035, 0.025]) {
+        addBox(group, [0.0035, 0.0035, depth * 0.28],
+          [x + (x < 0 ? -frame / 2 - 0.002 : frame / 2 + 0.002), faceY + offset * 0.1, offset], grainDark);
+      }
+    }
+
     // Four small corner pegs communicate that the frame is assembled from timber.
     for (const x of [-sideX, sideX]) for (const z of [-endZ, endZ]) {
       addBox(group, [0.027, 0.008, 0.027], [x, capY + capH / 2 + 0.004, z], peg);
+      // A tiny recessed-looking dark nail head sits in each corner joint.
+      const nail = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.003, 8), grainDark);
+      nail.rotation.x = Math.PI / 2;
+      nail.position.set(x, boardY + 0.015, z + (z < 0 ? -frame / 2 - 0.004 : frame / 2 + 0.004));
+      group.add(nail);
     }
+
+    // A restrained scatter of irregular soil crumbs breaks the overly smooth surface.
+    const crumbs: Array<[number, number, number]> = [
+      [-0.29, -0.22, 0.018], [0.31, -0.17, 0.014], [-0.12, 0.02, 0.012],
+      [0.22, 0.19, 0.019], [-0.34, 0.25, 0.013], [0.04, -0.31, 0.011],
+      [0.36, 0.02, 0.012], [-0.02, 0.29, 0.015],
+    ];
+    crumbs.forEach(([x, z, size], i) => {
+      const crumb = new THREE.Mesh(new THREE.DodecahedronGeometry(size, 0), i % 3 === 0 ? soilAccent : soilClod);
+      crumb.position.set(x * innerW, 0.165, z * innerD);
+      crumb.scale.set(1.5, 0.45, 0.8);
+      crumb.rotation.y = i * 0.73;
+      crumb.castShadow = true;
+      group.add(crumb);
+    });
 
     // Merge static meshes by material; hit target and selection remain independent.
     const batches = new Map<THREE.Material, THREE.BufferGeometry[]>();
