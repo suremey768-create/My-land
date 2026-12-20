@@ -162,7 +162,7 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
         addPart(group, roundedBox([0.105, 0.19, 0.105], 0.018), woodTop,
           [x, railY + 0.008, z]);
         addPart(group, new THREE.CylinderGeometry(0.012, 0.012, 0.004, 10),
-          endGrain, [x, railCapY + 0.014, z], [Math.PI / 2, 0, 0]);
+          endGrain, [x, railCapY + 0.014, z]);
       }
     }
 
