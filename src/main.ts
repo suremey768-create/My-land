@@ -6,6 +6,7 @@ import { createCameraController } from './camera/CameraController';
 import { createPlotSelection } from './selection/PlotSelection';
 import { createAssetPlacementController } from './placement/AssetPlacementController';
 import { createWorld } from './world/World';
+import { createFarmingPlotVariantGallery } from './world/FarmingPlotVariants';
 import './style.css';
 
 const inventoryScreen = document.querySelector<HTMLElement>('#inventory-screen');
@@ -59,7 +60,16 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = WORLD_CONFIG.renderer.exposure;
 container.appendChild(renderer.domElement);
 
-const farmingPlots = createWorld(scene);
+const showPlotVariants = new URLSearchParams(window.location.search).has('plot-variants');
+const farmingPlots = showPlotVariants
+  ? createFarmingPlotVariantGallery(scene)
+  : createWorld(scene);
+if (showPlotVariants) {
+  const sceneLabel = document.querySelector<HTMLElement>('.scene-label span:last-child');
+  const sceneHint = document.querySelector<HTMLElement>('#scene-hint');
+  if (sceneLabel) sceneLabel.textContent = 'مقایسه سه مدل پلات';
+  if (sceneHint) sceneHint.textContent = 'از چپ به راست: روستیک · حرفه‌ای · ارگانیک';
+}
 let placement: ReturnType<typeof createAssetPlacementController> | undefined;
 let onCanvasTap = (_x: number, _y: number): void => {};
 const cameraController = createCameraController(
