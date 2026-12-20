@@ -68,8 +68,8 @@ export function createAssetPlacementController(options: Options) {
     activeAssetId = value ? getSelectedAssetId() : null;
     candidate = null;
     valid = false;
-    confirm.disabled = true;
-    actions.hidden = !value;
+    confirm!.disabled = true;
+    actions!.hidden = !value;
     if (preview) preview.visible = value;
     if (!value) return;
     const asset = selectedAsset();
@@ -84,7 +84,7 @@ export function createAssetPlacementController(options: Options) {
       );
       (preview!.material as THREE.LineBasicMaterial).color.setHex(0xd7bd77);
     }
-    feedback.textContent = '';
+    feedback!.textContent = '';
   }
 
   function startMove(id: string) {
@@ -116,8 +116,8 @@ export function createAssetPlacementController(options: Options) {
       (destination.z + asset.footprint.depth / 2 - 1) * GRID_CONFIG.tileSize,
     );
     (preview.material as THREE.LineBasicMaterial).color.setHex(valid ? 0x8bd47b : 0xe8756c);
-    confirm.disabled = !valid;
-    confirm.setAttribute('aria-label', valid ? 'تأیید محل جدید' : 'محل انتخاب‌شده نامعتبر است');
+    confirm!.disabled = !valid;
+    confirm!.setAttribute('aria-label', valid ? 'تأیید محل جدید' : 'محل انتخاب‌شده نامعتبر است');
   }
 
   // Keep the controls attached to the preview in screen space, even as the
@@ -126,10 +126,10 @@ export function createAssetPlacementController(options: Options) {
     if (!active || !preview) return;
     const asset = selectedAsset();
     if (!asset) return;
-    const shellRect = shell.getBoundingClientRect();
+    const shellRect = shell!.getBoundingClientRect();
     const halfWidth = asset.footprint.width * GRID_CONFIG.tileSize / 2;
     const halfDepth = asset.footprint.depth * GRID_CONFIG.tileSize / 2;
-    const corners = [
+    const corners: [number, number, number][] = [
       [-halfWidth, 0.28, -halfDepth],
       [halfWidth, 0.28, -halfDepth],
       [-halfWidth, 0.28, halfDepth],
@@ -147,11 +147,11 @@ export function createAssetPlacementController(options: Options) {
     const controlsWidth = 116;
     const left = Math.max(controlsWidth / 2 + 8, Math.min(shellRect.width - controlsWidth / 2 - 8, centerX));
     const topPosition = Math.max(10, Math.min(shellRect.height - 62, top - 58));
-    actions.style.left = `${left}px`;
-    actions.style.top = `${topPosition}px`;
+    actions!.style.left = `${left}px`;
+    actions!.style.top = `${topPosition}px`;
   }
 
-  function hideHold() { hold.hidden = true; hold.classList.remove('is-holding'); }
+  function hideHold() { hold!.hidden = true; hold!.classList.remove('is-holding'); }
   function clearHold() {
     if (timer !== null) window.clearTimeout(timer);
     timer = null;
@@ -165,11 +165,11 @@ export function createAssetPlacementController(options: Options) {
     if (!id) return;
     clearHold();
     holdStart = { x: event.clientX, y: event.clientY, id };
-    const rect = shell.getBoundingClientRect();
-    hold.style.left = `${event.clientX - rect.left}px`;
-    hold.style.top = `${event.clientY - rect.top}px`;
-    hold.hidden = false;
-    hold.classList.add('is-holding');
+    const rect = shell!.getBoundingClientRect();
+    hold!.style.left = `${event.clientX - rect.left}px`;
+    hold!.style.top = `${event.clientY - rect.top}px`;
+    hold!.hidden = false;
+    hold!.classList.add('is-holding');
     timer = window.setTimeout(() => {
       if (!holdStart) return;
       const heldId = holdStart.id;
@@ -199,25 +199,25 @@ export function createAssetPlacementController(options: Options) {
     button.addEventListener('click', () => { if (button.dataset.moveAsset) startMove(button.dataset.moveAsset); });
   });
   cancel.addEventListener('click', () => setActive(false));
-  confirm.addEventListener('click', () => {
+  confirm!.addEventListener('click', () => {
     const id = activeAssetId;
     if (!active || !id || !candidate || !valid) return;
     const result = moveWorldAsset(getState(), id, candidate);
     if (!result.ok) {
       valid = false;
-      confirm.disabled = true;
+      confirm!.disabled = true;
       (preview?.material as THREE.LineBasicMaterial | undefined)?.color.setHex(0xe8756c);
       return;
     }
     setState(result.state);
     moveVisual(id, candidate);
     setActive(false);
-    feedback.textContent = 'دارایی با موفقیت جابه‌جا شد.';
+    feedback!.textContent = 'دارایی با موفقیت جابه‌جا شد.';
   });
   window.addEventListener('keydown', (event) => {
     if (!active) return;
     if (event.key === 'Escape') setActive(false);
-    if (event.key === 'Enter' && !confirm.disabled) confirm.click();
+    if (event.key === 'Enter' && !confirm!.disabled) confirm!.click();
   });
 
   return { handleTap, isActive: () => active, isHolding: () => holdStart !== null, startMove, update };
