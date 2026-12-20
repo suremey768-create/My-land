@@ -34,7 +34,8 @@ export function createAssetPlacementController(options: Options) {
   let candidate: GridPosition | null = null;
   let valid = false;
   let timer: number | null = null;
-  let holdStart: { x: number; y: number; id: string } | null = null;
+  let holdStart: { x: number; y: number; id: string; pointerId: number } | null = null;
+  let placementPointerId: number | null = null;
   let ignoreNextTap = false;
   let preview: THREE.LineSegments | null = null;
   const raycaster = new THREE.Raycaster();
@@ -71,7 +72,10 @@ export function createAssetPlacementController(options: Options) {
     confirm!.disabled = true;
     actions!.hidden = !value;
     if (preview) preview.visible = value;
-    if (!value) return;
+    if (!value) {
+      placementPointerId = null;
+      return;
+    }
     const asset = selectedAsset();
     if (!asset) { setActive(false); return; }
     makePreview(asset);
@@ -160,11 +164,20 @@ export function createAssetPlacementController(options: Options) {
   }
 
   canvas.addEventListener('pointerdown', (event) => {
-    if (active || event.button !== 0) return;
+    if (event.button !== 0) return;
+
+    // In placement mode, only an intentional press on the world starts a drag.
+    // Hovering or aiming for the floating actions must never move the preview.
+    if (active) {
+      placementPointerId = event.pointerId;
+      updatePreview(event.clientX, event.clientY);
+      return;
+    }
+
     const id = getAssetIdAt(event.clientX, event.clientY);
     if (!id) return;
     clearHold();
-    holdStart = { x: event.clientX, y: event.clientY, id };
+    holdStart = { x: event.clientX, y: event.clientY, id, pointerId: event.pointerId };
     const rect = shell!.getBoundingClientRect();
     hold!.style.left = `${event.clientX - rect.left}px`;
     hold!.style.top = `${event.clientY - rect.top}px`;
@@ -173,6 +186,7 @@ export function createAssetPlacementController(options: Options) {
     timer = window.setTimeout(() => {
       if (!holdStart) return;
       const heldId = holdStart.id;
+      placementPointerId = holdStart.pointerId;
       holdStart = null;
       ignoreNextTap = true;
       timer = null;
@@ -183,16 +197,24 @@ export function createAssetPlacementController(options: Options) {
 
   canvas.addEventListener('pointermove', (event) => {
     if (holdStart && !active && Math.hypot(event.clientX - holdStart.x, event.clientY - holdStart.y) > 8) clearHold();
-    updatePreview(event.clientX, event.clientY);
+    if (active && placementPointerId === event.pointerId) {
+      updatePreview(event.clientX, event.clientY);
+    }
   });
-  canvas.addEventListener('pointerup', clearHold);
-  canvas.addEventListener('pointercancel', clearHold);
+  canvas.addEventListener('pointerup', (event) => {
+    if (placementPointerId === event.pointerId) placementPointerId = null;
+    clearHold();
+  });
+  canvas.addEventListener('pointercancel', (event) => {
+    if (placementPointerId === event.pointerId) placementPointerId = null;
+    clearHold();
+  });
 
-  function handleTap(x: number, y: number) {
+  function handleTap(_x: number, _y: number) {
     if (ignoreNextTap) { ignoreNextTap = false; return true; }
-    if (!active) return false;
-    updatePreview(x, y);
-    return true;
+    // The preview is positioned on pointerdown/drag, not on pointerup.
+    // This keeps a tap on the floating confirm/cancel controls independent.
+    return active;
   }
 
   document.querySelectorAll<HTMLButtonElement>('[data-move-asset]').forEach((button) => {
