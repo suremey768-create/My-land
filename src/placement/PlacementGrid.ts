@@ -22,15 +22,15 @@ export function createPlacementGrid(scene: THREE.Scene) {
 
   for (let x = minX; x <= maxX; x += 1) {
     const target = x % 4 === 0 ? major : minor;
-    const worldX = (x - 4) * tile;
-    target.push(new THREE.Vector3(worldX, y, (minZ - 2) * tile));
-    target.push(new THREE.Vector3(worldX, y, (maxZ - 2) * tile));
+    const worldX = (x - GRID_CONFIG.originCellX) * tile;
+    target.push(new THREE.Vector3(worldX, y, (minZ - GRID_CONFIG.originCellZ) * tile));
+    target.push(new THREE.Vector3(worldX, y, (maxZ - GRID_CONFIG.originCellZ) * tile));
   }
   for (let z = minZ; z <= maxZ; z += 1) {
     const target = z % 4 === 0 ? major : minor;
-    const worldZ = (z - 2) * tile;
-    target.push(new THREE.Vector3((minX - 4) * tile, y, worldZ));
-    target.push(new THREE.Vector3((maxX - 4) * tile, y, worldZ));
+    const worldZ = (z - GRID_CONFIG.originCellZ) * tile;
+    target.push(new THREE.Vector3((minX - GRID_CONFIG.originCellX) * tile, y, worldZ));
+    target.push(new THREE.Vector3((maxX - GRID_CONFIG.originCellX) * tile, y, worldZ));
   }
 
   const minorGeometry = new THREE.BufferGeometry().setFromPoints(minor);
