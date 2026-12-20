@@ -16,6 +16,28 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
   const selectionOutlines = new Map<number, THREE.LineSegments>();
   const plotGroups = new Map<number, THREE.Group>();
   const borderThickness = 0.12;
+  const woodMaterial = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.wood, roughness: 0.88 });
+  const woodLightMaterial = new THREE.MeshStandardMaterial({ color: '#dfb982', roughness: 0.82 });
+  const woodDarkMaterial = new THREE.MeshStandardMaterial({ color: '#946b45', roughness: 0.95 });
+  const baseMaterial = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.plotBase, roughness: 1 });
+  const soilMaterial = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.soil, roughness: 1 });
+  const soilRidgeMaterial = new THREE.MeshStandardMaterial({ color: '#b4875a', roughness: 1 });
+  const furrowMaterial = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.furrow, roughness: 1 });
+  const detailMaterial = new THREE.MeshStandardMaterial({ color: '#c49767', roughness: 1 });
+
+  function addBox(
+    parent: THREE.Group,
+    size: [number, number, number],
+    position: [number, number, number],
+    material: THREE.Material,
+  ): THREE.Mesh {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
+    mesh.position.set(...position);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
+  }
 
   function createPlot(position: THREE.Vector3, index: number, footprint: { width: number; depth: number }): void {
     const footprintWidth = footprint.width * GRID_CONFIG.tileSize;
@@ -24,37 +46,85 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
     const visibleDepth = footprintDepth - GRID_CONFIG.visualGap;
     const halfVisibleWidth = visibleWidth / 2;
     const halfVisibleDepth = visibleDepth / 2;
-    const soilWidth = visibleWidth - 0.18;
-    const soilDepth = visibleDepth - 0.18;
+    const soilWidth = visibleWidth - 0.22;
+    const soilDepth = visibleDepth - 0.22;
     const group = new THREE.Group();
     group.position.copy(position);
     plotGroup.add(group);
     plotGroups.set(index, group);
 
-    const base = new THREE.Mesh(new THREE.BoxGeometry(visibleWidth, 0.22, visibleDepth), new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.plotBase, roughness: 1 }));
-    base.position.y = 0;
-    base.castShadow = true;
-    base.receiveShadow = true;
-    group.add(base);
+    // Solid, slightly oversized foundation gives the plot a readable silhouette.
+    addBox(group, [visibleWidth, 0.2, visibleDepth], [0, 0, 0], baseMaterial);
+    addBox(group, [soilWidth, 0.075, soilDepth], [0, 0.135, 0], soilMaterial);
 
-    const soil = new THREE.Mesh(new THREE.BoxGeometry(soilWidth, 0.08, soilDepth), new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.soil, roughness: 1 }));
-    soil.position.y = 0.15;
-    soil.receiveShadow = true;
-    group.add(soil);
-
-    const borderMaterial = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.wood, roughness: 0.9 });
-    const borderPieces = [
-      { size: [visibleWidth, borderThickness, borderThickness] as const, pos: [0, 0.17, -halfVisibleDepth] as const },
-      { size: [visibleWidth, borderThickness, borderThickness] as const, pos: [0, 0.17, halfVisibleDepth] as const },
-      { size: [borderThickness, borderThickness, visibleDepth] as const, pos: [-halfVisibleWidth, 0.17, 0] as const },
-      { size: [borderThickness, borderThickness, visibleDepth] as const, pos: [halfVisibleWidth, 0.17, 0] as const },
-    ];
-    for (const piece of borderPieces) {
-      const border = new THREE.Mesh(new THREE.BoxGeometry(...piece.size), borderMaterial);
-      border.position.set(piece.pos[0], piece.pos[1], piece.pos[2]);
-      border.castShadow = true;
-      group.add(border);
+    // Soft, stylized planting ridges with darker furrows between them.
+    const ridgeCount = 3;
+    const ridgeDepth = Math.min(0.16, soilDepth / 4);
+    const ridgeSpacing = soilDepth / ridgeCount;
+    for (let row = 0; row < ridgeCount; row += 1) {
+      const z = -soilDepth / 2 + ridgeSpacing * (row + 0.5);
+      const ridge = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 12, 8),
+        soilRidgeMaterial,
+      );
+      ridge.scale.set(soilWidth * 0.49, 0.028, ridgeDepth * 0.62);
+      ridge.position.set(0, 0.19, z);
+      ridge.castShadow = true;
+      ridge.receiveShadow = true;
+      group.add(ridge);
+      if (row < ridgeCount - 1) {
+        addBox(group, [soilWidth * 0.94, 0.012, 0.025], [0, 0.194, z + ridgeSpacing / 2], furrowMaterial);
+      }
     }
+
+    // Four chunky timber boards form the fixed frame.
+    const boardHeight = 0.14;
+    const boardY = 0.17;
+    const boardInset = borderThickness / 2;
+    addBox(group, [visibleWidth, boardHeight, borderThickness], [0, boardY, -halfVisibleDepth + boardInset], woodMaterial);
+    addBox(group, [visibleWidth, boardHeight, borderThickness], [0, boardY, halfVisibleDepth - boardInset], woodMaterial);
+    addBox(group, [borderThickness, boardHeight, visibleDepth - borderThickness * 2], [-halfVisibleWidth + boardInset, boardY, 0], woodMaterial);
+    addBox(group, [borderThickness, boardHeight, visibleDepth - borderThickness * 2], [halfVisibleWidth - boardInset, boardY, 0], woodMaterial);
+
+    // Subtle top highlights and grain marks make the timber feel less like plain boxes.
+    const topY = boardY + boardHeight / 2 + 0.002;
+    const grainLength = visibleWidth * 0.34;
+    for (const z of [-halfVisibleDepth + boardInset, halfVisibleDepth - boardInset]) {
+      addBox(group, [grainLength, 0.006, 0.012], [0, topY, z], woodLightMaterial);
+      addBox(group, [grainLength * 0.42, 0.004, 0.009], [-visibleWidth * 0.27, topY + 0.001, z + 0.018], woodDarkMaterial);
+    }
+    for (const x of [-halfVisibleWidth + boardInset, halfVisibleWidth - boardInset]) {
+      addBox(group, [0.012, 0.006, visibleDepth * 0.3], [x, topY, 0], woodLightMaterial);
+    }
+
+    // Small rounded knots on the front and back boards.
+    for (const z of [-halfVisibleDepth + boardInset, halfVisibleDepth - boardInset]) {
+      const knot = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), woodDarkMaterial);
+      knot.scale.set(1.35, 0.28, 0.7);
+      knot.position.set(visibleWidth * 0.22, boardY + 0.012, z);
+      knot.castShadow = true;
+      group.add(knot);
+      const knotHighlight = new THREE.Mesh(new THREE.SphereGeometry(0.009, 8, 6), woodLightMaterial);
+      knotHighlight.scale.set(1.3, 0.3, 0.8);
+      knotHighlight.position.set(visibleWidth * 0.22, boardY + 0.019, z - 0.003);
+      group.add(knotHighlight);
+    }
+
+    // A few tiny soil clumps add visual variation without turning into crop models.
+    const clumpPositions: Array<[number, number]> = [
+      [-soilWidth * 0.31, -soilDepth * 0.28],
+      [soilWidth * 0.34, -soilDepth * 0.08],
+      [-soilWidth * 0.12, soilDepth * 0.31],
+      [soilWidth * 0.28, soilDepth * 0.3],
+    ];
+    clumpPositions.forEach(([x, z], clumpIndex) => {
+      const clump = new THREE.Mesh(new THREE.DodecahedronGeometry(0.025, 0), clumpIndex % 2 === 0 ? detailMaterial : furrowMaterial);
+      clump.position.set(x, 0.205, z);
+      clump.scale.set(1.35, 0.55, 0.85);
+      clump.rotation.y = clumpIndex * 0.7;
+      clump.castShadow = true;
+      group.add(clump);
+    });
 
     const selectionOutline = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(visibleWidth + 0.08, 0.3, visibleDepth + 0.08)),
@@ -65,7 +135,10 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
     group.add(selectionOutline);
     selectionOutlines.set(index, selectionOutline);
 
-    const hitArea = new THREE.Mesh(new THREE.BoxGeometry(footprintWidth, 0.5, footprintDepth), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+    const hitArea = new THREE.Mesh(
+      new THREE.BoxGeometry(footprintWidth, 0.5, footprintDepth),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+    );
     hitArea.position.y = 0.1;
     hitArea.userData.plotIndex = index;
     group.add(hitArea);
