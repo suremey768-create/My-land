@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GRID_CONFIG, type GridPosition } from '../core/GridSystem';
 import { INITIAL_PLOTS } from '../core/PlotDefinitions';
 import { WORLD_PALETTE } from '../core/WorldPalette';
@@ -25,13 +26,26 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
   const furrowMaterial = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.furrow, roughness: 1 });
   const detailMaterial = new THREE.MeshStandardMaterial({ color: '#c49767', roughness: 1 });
 
+  // Reuse geometry across plots; small bevels catch light without high segment counts.
+  const boxGeometries = new Map<string, THREE.BufferGeometry>();
+  function boxGeometry(size: [number, number, number]): THREE.BufferGeometry {
+    const key = size.join(',');
+    let geometry = boxGeometries.get(key);
+    if (!geometry) {
+      const radius = Math.min(0.035, Math.min(...size) * 0.22);
+      geometry = new RoundedBoxGeometry(...size, 1, radius);
+      boxGeometries.set(key, geometry);
+    }
+    return geometry;
+  }
+
   function addBox(
     parent: THREE.Group,
     size: [number, number, number],
     position: [number, number, number],
     material: THREE.Material,
   ): THREE.Mesh {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
+    const mesh = new THREE.Mesh(boxGeometry(size), material);
     mesh.position.set(...position);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
