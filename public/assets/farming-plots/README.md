@@ -1,11 +1,8 @@
 # Standalone farming plot GLB assets
 
-The in-game comparison gallery loads these files with Three.js GLTFLoader:
+Three independent glTF 2.0 binary assets:
+- `plot_01_rustic.glb` — rough timber frame and irregular soil rows
+- `plot_02_crafted.glb` — precise timber frame, corner fasteners and orderly beds
+- `plot_03_organic.glb` — hand-built timber silhouette and sculpted soil
 
-- `plot_01_rustic.glb`
-- `plot_02_crafted.glb`
-- `plot_03_organic.glb`
-
-Place the three generated GLB files in this directory without renaming them.
-
-Run the game and open it with `?plot-variants=1` to see all three side by side. The gallery is a visual comparison only; it does not replace the production farming plots or change their grid/gameplay data.
+The Three.js GLTFLoader comparison gallery loads these files when the app is opened with `?plot-variants=1`. The gallery does not replace production farming plots or alter grid/gameplay data.
