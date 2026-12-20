@@ -25,10 +25,10 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
   const outlines = new Map<number, THREE.LineSegments>();
   const groups = new Map<number, THREE.Group>();
 
-  const wood = new THREE.MeshStandardMaterial({ color: '#a97849', roughness: 0.84 });
+  const wood = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.wood, roughness: 0.84 });
   const woodTop = new THREE.MeshStandardMaterial({ color: '#c99b68', roughness: 0.78 });
   const endGrain = new THREE.MeshStandardMaterial({ color: '#795337', roughness: 0.96 });
-  const soilSide = new THREE.MeshStandardMaterial({ color: '#69482f', roughness: 1 });
+  const soilSide = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.furrow, roughness: 1 });
   const earth = new THREE.MeshStandardMaterial({
     color: '#ffffff',
     roughness: 1,
@@ -67,9 +67,9 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
     const colors: number[] = [];
     const indices: number[] = [];
 
-    const base = new THREE.Color('#986d49');
+    const base = new THREE.Color(WORLD_PALETTE.soil);
     const light = new THREE.Color('#ad8158');
-    const dark = new THREE.Color('#765238');
+    const dark = new THREE.Color(WORLD_PALETTE.furrow);
 
     for (let iz = 0; iz <= nz; iz++) {
       const v = iz / nz;
