@@ -128,6 +128,8 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
   });
   const endGrain = new THREE.MeshStandardMaterial({ color: '#795337', roughness: 0.96 });
   const soilSide = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.furrow, roughness: 1 });
+  const soilClod = new THREE.MeshStandardMaterial({ color: '#b88b60', roughness: 1 });
+  const soilClodShade = new THREE.MeshStandardMaterial({ color: '#79583b', roughness: 1 });
   const earth = new THREE.MeshStandardMaterial({
     color: '#ffffff',
     map: earthTexture,
@@ -237,6 +239,37 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
 
     // One sculpted earth sheet replaces the old row-by-row mound construction.
     addPart(group, makeSculptedEarth(innerW, innerD), earth, [0, 0, 0]);
+
+    // Low-profile, irregular soil aggregates sit on the sculpted surface.
+    // They add tactile scale without occupying the planting lanes as large props.
+    let clodSeed = 9127 + id * 101;
+    const randomClod = () => {
+      clodSeed = (clodSeed * 1664525 + 1013904223) >>> 0;
+      return clodSeed / 4294967296;
+    };
+    for (let i = 0; i < 22; i++) {
+      const u = 0.07 + randomClod() * 0.86;
+      const v = 0.07 + randomClod() * 0.86;
+      const wave = v * Math.PI * 8 + 0.28 * Math.sin(u * Math.PI * 2.2);
+      const ridge = 0.5 + 0.5 * Math.cos(wave);
+      const broadVariation =
+        0.004 * Math.sin(u * 17 + v * 9) +
+        0.003 * Math.sin(u * 31 - v * 13);
+      const channel = Math.pow(1 - ridge, 3.2);
+      const edgeFade = Math.min(1, u * 9, (1 - u) * 9, v * 9, (1 - v) * 9);
+      const surfaceY = 0.145 + edgeFade *
+        (0.018 + 0.048 * ridge + broadVariation - 0.022 * channel);
+      const radius = 0.004 + randomClod() * 0.008;
+      const clod = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(radius, 0),
+        i % 4 === 0 ? soilClodShade : soilClod,
+      );
+      clod.position.set((u - 0.5) * innerW, surfaceY + radius * 0.28, (v - 0.5) * innerD);
+      clod.scale.set(1.45, 0.42 + randomClod() * 0.22, 0.82);
+      clod.rotation.set(randomClod() * 0.3, randomClod() * Math.PI, randomClod() * 0.3);
+      clod.castShadow = true;
+      group.add(clod);
+    }
 
     // Four substantial timber rails, joined around the corners.
     const railY = 0.175;
