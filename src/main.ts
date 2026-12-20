@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { WORLD_CONFIG } from './core/WorldConfig';
 import { WORLD_PALETTE } from './core/WorldPalette';
 import { addWorldLighting } from './world/Lighting';
+import { addTerrain } from './world/Terrain';
+import { createFarmingPlots } from './world/FarmingPlots';
+import { addDecorativeVegetation } from './world/Environment';
 import './style.css';
 
 const containerElement = document.querySelector<HTMLDivElement>('#game-container');
@@ -45,122 +48,9 @@ camera.lookAt(cameraTarget);
 
 addWorldLighting(scene);
 
-const groundMaterial = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.grass, roughness: 1 });
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), groundMaterial);
-ground.rotation.x = -Math.PI / 2;
-ground.receiveShadow = true;
-scene.add(ground);
-
-const plotGroup = new THREE.Group();
-scene.add(plotGroup);
-
-const plots: THREE.Mesh[] = [];
-const plotSelectionOutlines: THREE.LineSegments[] = [];
-const plotPositions = [
-  new THREE.Vector3(-2.15, 0.08, 0.25),
-  new THREE.Vector3(2.15, 0.08, -0.25),
-];
-
-function createPlot(position: THREE.Vector3, index: number): THREE.Mesh {
-  const group = new THREE.Group();
-  group.position.copy(position);
-  plotGroup.add(group);
-
-  const base = new THREE.Mesh(
-    new THREE.BoxGeometry(3.2, 0.22, 2.5),
-    new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.plotBase, roughness: 1 }),
-  );
-  base.position.y = 0;
-  base.castShadow = true;
-  base.receiveShadow = true;
-  group.add(base);
-
-  const soil = new THREE.Mesh(
-    new THREE.BoxGeometry(3.02, 0.08, 2.32),
-    new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.soil, roughness: 1 }),
-  );
-  soil.position.y = 0.15;
-  soil.receiveShadow = true;
-  group.add(soil);
-
-  const rows = 3;
-  for (let row = 0; row < rows; row += 1) {
-    const furrow = new THREE.Mesh(
-      new THREE.BoxGeometry(2.72, 0.025, 0.035),
-      new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.furrow, roughness: 1 }),
-    );
-    furrow.position.set(0, 0.205, -0.72 + row * 0.72);
-    group.add(furrow);
-  }
-
-  const borderMaterial = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.wood, roughness: 0.9 });
-  const borderPieces = [
-    { size: [3.2, 0.12, 0.12] as const, pos: [0, 0.17, -1.25] as const },
-    { size: [3.2, 0.12, 0.12] as const, pos: [0, 0.17, 1.25] as const },
-    { size: [0.12, 0.12, 2.5] as const, pos: [-1.6, 0.17, 0] as const },
-    { size: [0.12, 0.12, 2.5] as const, pos: [1.6, 0.17, 0] as const },
-  ];
-  for (const piece of borderPieces) {
-    const border = new THREE.Mesh(
-      new THREE.BoxGeometry(...piece.size),
-      borderMaterial,
-    );
-    border.position.set(piece.pos[0], piece.pos[1], piece.pos[2]);
-    border.castShadow = true;
-    group.add(border);
-  }
-
-  const marker = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.12, 0.12, 0.12, 12),
-    new THREE.MeshStandardMaterial({ color: index === 1 ? '#e5c46b' : '#d6e0a1' }),
-  );
-  marker.position.set(-1.25, 0.28, -0.92);
-  group.add(marker);
-
-  const selectionOutline = new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.BoxGeometry(3.34, 0.3, 2.64)),
-    new THREE.LineBasicMaterial({ color: WORLD_PALETTE.selection, transparent: true, opacity: 0.95 }),
-  );
-  selectionOutline.position.y = 0.2;
-  selectionOutline.visible = false;
-  group.add(selectionOutline);
-  plotSelectionOutlines.push(selectionOutline);
-
-  const hitArea = new THREE.Mesh(
-    new THREE.BoxGeometry(3.2, 0.5, 2.5),
-    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
-  );
-  hitArea.position.y = 0.1;
-  hitArea.userData.plotIndex = index;
-  group.add(hitArea);
-  plots.push(hitArea);
-  return hitArea;
-}
-
-plotPositions.forEach((position, index) => createPlot(position, index + 1));
-
-const decorativeTrees = [
-  [-5.5, -2.7], [-5.1, 2.8], [5.4, 2.7], [5.8, -2.5], [0, -5.2],
-] as const;
-
-for (const [x, z] of decorativeTrees) {
-  const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.13, 0.2, 1.0, 7),
-    new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.treeBark }),
-  );
-  trunk.position.set(x, 0.5, z);
-  trunk.castShadow = true;
-  scene.add(trunk);
-
-  const crown = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.85, 1),
-    new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.treeLeaves, roughness: 1 }),
-  );
-  crown.position.set(x, 1.45, z);
-  crown.scale.set(1, 1.15, 1);
-  crown.castShadow = true;
-  scene.add(crown);
-}
+addTerrain(scene);
+const farmingPlots = createFarmingPlots(scene);
+addDecorativeVegetation(scene);
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
@@ -171,7 +61,6 @@ let lastY = 0;
 let pinchDistance = 0;
 let isPinching = false;
 let zoom = 1;
-let selectedPlot: number | null = null;
 const targetPan = new THREE.Vector3();
 const currentPan = new THREE.Vector3();
 
@@ -198,16 +87,13 @@ new ResizeObserver(resize).observe(container);
 resize();
 
 function setSelectedPlot(plotIndex: number): void {
-  selectedPlot = plotIndex;
+  farmingPlots.setSelectedPlot(plotIndex);
 
   // Keep the 3D world and the bottom-panel cards in the same selection state.
-  plotSelectionOutlines.forEach((outline, index) => {
-    outline.visible = index + 1 === selectedPlot;
-  });
-
   document.querySelectorAll<HTMLButtonElement>('.plot-button').forEach((button) => {
-    button.classList.toggle('is-selected', Number(button.dataset.plot) === selectedPlot);
-    button.setAttribute('aria-pressed', String(Number(button.dataset.plot) === selectedPlot));
+    const isSelected = Number(button.dataset.plot) === plotIndex;
+    button.classList.toggle('is-selected', isSelected);
+    button.setAttribute('aria-pressed', String(isSelected));
   });
 }
 
@@ -216,7 +102,7 @@ function selectPlot(clientX: number, clientY: number): void {
   pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
   pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
-  const hit = raycaster.intersectObjects(plots, false)[0];
+  const hit = raycaster.intersectObjects(farmingPlots.hitAreas, false);
   if (!hit) return;
   const plotIndex = Number(hit.object.userData.plotIndex);
   if (Number.isFinite(plotIndex)) setSelectedPlot(plotIndex);
