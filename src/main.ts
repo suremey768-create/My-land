@@ -44,7 +44,7 @@ inventoryTabs.forEach((tab) => tab.addEventListener('click', () => {
 }));
 window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && inventoryScreen && !inventoryScreen.hidden) hideInventory();
-}));
+});
 
 const containerElement = document.querySelector<HTMLDivElement>('#game-container');
 if (!containerElement) throw new Error('Missing #game-container');
