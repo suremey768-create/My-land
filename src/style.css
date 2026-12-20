@@ -26,7 +26,7 @@ button { font: inherit; }
 .plot-card { display: flex; min-width: 0; flex-direction: column; gap: 5px; }
 .plot-move-button { min-height: 29px; border: 1px solid #d7bd7740; border-radius: 9px; color: #e5d39a; background: #d7bd7710; font-size: 9px; cursor: pointer; }
 .plot-move-button:active { background: #d7bd7724; transform: scale(.99); }
-.plot-move-button:focus-visible, .plot-button:focus-visible, .move-toolbar button:focus-visible { outline: 2px solid #e8cf86; outline-offset: 2px; }
+.plot-move-button:focus-visible, .plot-button:focus-visible { outline: 2px solid #e8cf86; outline-offset: 2px; }
 .plot-button { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 10px 9px; border: 1px solid #ffffff20; border-radius: 13px; color: #f5f2e7; background: #293d2e; text-align: right; cursor: pointer; transition: border-color .16s, background .16s, transform .16s; }
 .plot-button:active { transform: scale(.985); }
 .plot-button.is-selected { border-color: #dfc477; background: #394a31; box-shadow: inset 0 0 0 1px #dfc47735; }
@@ -86,5 +86,5 @@ button { font: inherit; }
   filter: grayscale(.55);
 }
 @media (min-width: 600px) { #app { border-right: 1px solid #ffffff12; border-left: 1px solid #ffffff12; } .bottom-panel { padding-right: 22px; padding-left: 22px; } .scene-hint { bottom: 250px; } }
-@media (max-width: 380px) { .plot-button { padding: 9px 7px; gap: 6px; } .plot-button small { font-size: 8px; } .move-toolbar { padding: 10px; } }
+@media (max-width: 380px) { .plot-button { padding: 9px 7px; gap: 6px; } .plot-button small { font-size: 8px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
