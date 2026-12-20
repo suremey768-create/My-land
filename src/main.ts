@@ -54,7 +54,7 @@ placement = createAssetPlacementController({
   getAssetIdAt: selection.getAssetIdAt,
   selectAsset: selection.selectAsset,
   moveVisual: (assetId, position) => {
-    const match = /^plot-(\\d+)$/.exec(assetId);
+    const match = /^plot-(\d+)$/.exec(assetId);
     if (match) farmingPlots.setPlotGridPosition(Number(match[1]), position);
   },
 });
