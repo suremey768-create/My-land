@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { INITIAL_PLOTS } from '../core/PlotDefinitions';
 import { WORLD_PALETTE } from '../core/WorldPalette';
 
 export interface FarmingPlots {
@@ -15,11 +16,7 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
   scene.add(plotGroup);
 
   const hitAreas: THREE.Mesh[] = [];
-  const selectionOutlines: THREE.LineSegments[] = [];
-  const plotPositions = [
-    new THREE.Vector3(-2.15, 0.08, 0.25),
-    new THREE.Vector3(2.15, 0.08, -0.25),
-  ];
+  const selectionOutlines = new Map<number, THREE.LineSegments>();
 
   function createPlot(position: THREE.Vector3, index: number): THREE.Mesh {
     const group = new THREE.Group();
@@ -102,7 +99,7 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
     selectionOutline.position.y = 0.2;
     selectionOutline.visible = false;
     group.add(selectionOutline);
-    selectionOutlines.push(selectionOutline);
+    selectionOutlines.set(index, selectionOutline);
 
     const hitArea = new THREE.Mesh(
       new THREE.BoxGeometry(3.2, 0.5, 2.5),
@@ -119,11 +116,13 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
     return hitArea;
   }
 
-  plotPositions.forEach((position, index) => createPlot(position, index + 1));
+  INITIAL_PLOTS.forEach(({ position, id }) => {
+    createPlot(new THREE.Vector3(...position), id);
+  });
 
   function setSelectedPlot(plotIndex: number | null): void {
-    selectionOutlines.forEach((outline, index) => {
-      outline.visible = index + 1 === plotIndex;
+    selectionOutlines.forEach((outline, id) => {
+      outline.visible = id === plotIndex;
     });
   }
 
