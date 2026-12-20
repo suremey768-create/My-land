@@ -30,7 +30,7 @@ export function createPlotSelection(canvas: HTMLCanvasElement, camera: THREE.Cam
   }
 
   function selectAsset(assetId: string): void {
-    const match = /^plot-(\\d+)$/.exec(assetId);
+    const match = /^plot-(\d+)$/.exec(assetId);
     if (!match) return;
     const plotIndex = Number(match[1]);
     if (Number.isFinite(plotIndex)) setSelectedPlot(plotIndex);
