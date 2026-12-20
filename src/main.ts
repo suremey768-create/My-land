@@ -25,7 +25,7 @@ const cameraController = createCameraController(container, renderer.domElement, 
 });
 const { camera } = cameraController;
 const selection = createPlotSelection(renderer.domElement, camera, farmingPlots);
-const movement = createPlotMovement(renderer.domElement, camera, farmingPlots, selection.getSelectedPlot);
+const movement = createPlotMovement(renderer.domElement, camera, scene, farmingPlots, selection.getSelectedPlot);
 
 function resize(): void {
   const width = Math.max(container.clientWidth, 1);
