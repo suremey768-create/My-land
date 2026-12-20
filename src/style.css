@@ -34,7 +34,8 @@ button { font: inherit; }
 .move-feedback { position: absolute; z-index: 3; right: 16px; bottom: 205px; left: 16px; margin: 0; color: #f4e7b9; text-align: center; font-size: 11px; pointer-events: none; text-shadow: 0 1px 5px #17251d; }
 .hold-feedback { position: absolute; z-index: 8; pointer-events: none; transform: translate(-50%, -125%); }
 .hold-feedback[hidden] { display: none; }
-.hold-ring { display: grid; place-items: center; width: 66px; height: 66px; padding: 4px; border-radius: 50%; background: conic-gradient(#d7bd77 0deg, #d7bd77 0deg, #ffffff35 0deg); animation: hold-progress .55s linear forwards; box-shadow: 0 4px 18px #0008; }
+.hold-ring { display: grid; place-items: center; width: 66px; height: 66px; padding: 4px; border-radius: 50%; background: conic-gradient(#d7bd77 0deg, #d7bd77 0deg, #ffffff35 0deg); box-shadow: 0 4px 18px #0008; }
+.hold-feedback.is-holding .hold-ring { animation: hold-progress .55s linear forwards; }
 .hold-ring > span { display: grid; place-items: center; width: 100%; height: 100%; border: 1px solid #ffffff24; border-radius: 50%; color: #fff8df; background: #17251df2; font-size: 10px; }
 @keyframes hold-progress { to { background: conic-gradient(#d7bd77 360deg, #ffffff35 360deg); } }
 .move-toolbar { position: absolute; z-index: 9; top: max(12px, env(safe-area-inset-top)); left: 50%; width: min(390px, calc(100% - 24px)); padding: 12px; border: 1px solid #ffffff27; border-radius: 17px; background: linear-gradient(145deg, #263d30f5, #17291ff5); box-shadow: 0 10px 34px #0007, inset 0 1px #ffffff12; backdrop-filter: blur(14px); transform: translateX(-50%); animation: toolbar-enter .2s ease-out; }
