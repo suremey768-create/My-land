@@ -77,7 +77,13 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
   function setPlotGridPosition(plotIndex: number, position: GridPosition): void {
     const group = plotGroups.get(plotIndex);
     if (!group) return;
-    group.position.set((position.x - 4) * GRID_CONFIG.tileSize, 0.08, (position.z - 2) * GRID_CONFIG.tileSize);
+    const definition = INITIAL_PLOTS.find((plot) => plot.id === plotIndex);
+    if (!definition) return;
+    group.position.set(
+      (position.x + definition.footprint.width / 2 - GRID_CONFIG.originCellX) * GRID_CONFIG.tileSize,
+      0.08,
+      (position.z + definition.footprint.depth / 2 - GRID_CONFIG.originCellZ) * GRID_CONFIG.tileSize,
+    );
   }
 
   return { hitAreas, setSelectedPlot, setPlotGridPosition };
