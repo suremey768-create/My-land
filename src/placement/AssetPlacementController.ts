@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { GridPosition } from '../core/GridSystem';
 import { GRID_CONFIG } from '../core/GridSystem';
 import { moveWorldAsset, type AssetState, type WorldAsset } from '../core/AssetSystem';
+import { createPlacementGrid } from './PlacementGrid';
 
 interface Options {
   canvas: HTMLCanvasElement;
@@ -38,6 +39,7 @@ export function createAssetPlacementController(options: Options) {
   let placementPointerId: number | null = null;
   let ignoreNextTap = false;
   let preview: THREE.LineSegments | null = null;
+  const placementGrid = createPlacementGrid(scene);
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -71,6 +73,7 @@ export function createAssetPlacementController(options: Options) {
     valid = false;
     confirm!.disabled = true;
     actions!.hidden = !value;
+    placementGrid.setVisible(value);
     if (preview) preview.visible = value;
     if (!value) {
       placementPointerId = null;
@@ -82,9 +85,9 @@ export function createAssetPlacementController(options: Options) {
     if (asset.location.type === 'world') {
       const origin = asset.location.gridPosition;
       preview!.position.set(
-        (origin.x + asset.footprint.width / 2 - 2) * GRID_CONFIG.tileSize,
+        (origin.x + asset.footprint.width / 2 - 4) * GRID_CONFIG.tileSize,
         0.2,
-        (origin.z + asset.footprint.depth / 2 - 1) * GRID_CONFIG.tileSize,
+        (origin.z + asset.footprint.depth / 2 - 2) * GRID_CONFIG.tileSize,
       );
       (preview!.material as THREE.LineBasicMaterial).color.setHex(0xd7bd77);
     }
@@ -102,7 +105,7 @@ export function createAssetPlacementController(options: Options) {
     raycaster.setFromCamera(pointer, camera);
     const point = new THREE.Vector3();
     if (!raycaster.ray.intersectPlane(ground, point)) return null;
-    return { x: Math.round(point.x / GRID_CONFIG.tileSize) + 1, z: Math.round(point.z / GRID_CONFIG.tileSize) };
+    return { x: Math.round(point.x / GRID_CONFIG.tileSize + 3.5), z: Math.round(point.z / GRID_CONFIG.tileSize + 1.5) };
   }
 
   function updatePreview(x: number, y: number) {
@@ -115,9 +118,9 @@ export function createAssetPlacementController(options: Options) {
     candidate = destination;
     valid = result.ok;
     preview.position.set(
-      (destination.x + asset.footprint.width / 2 - 2) * GRID_CONFIG.tileSize,
+      (destination.x + asset.footprint.width / 2 - 4) * GRID_CONFIG.tileSize,
       0.2,
-      (destination.z + asset.footprint.depth / 2 - 1) * GRID_CONFIG.tileSize,
+      (destination.z + asset.footprint.depth / 2 - 2) * GRID_CONFIG.tileSize,
     );
     (preview.material as THREE.LineBasicMaterial).color.setHex(valid ? 0x8bd47b : 0xe8756c);
     confirm!.disabled = !valid;
