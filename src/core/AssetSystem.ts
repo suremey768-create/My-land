@@ -32,7 +32,35 @@ export interface AssetState {
 
 export type AssetOperationResult =
   | { ok: true; state: AssetState; returnedSeedId?: string }
-  | { ok: false; reason: 'asset-not-found' | 'not-in-world' | 'occupied' | 'invalid-position' };
+  | {
+      ok: false;
+      reason:
+        | 'asset-not-found'
+        | 'not-in-world'
+        | 'not-in-storage'
+        | 'occupied'
+        | 'invalid-position';
+    };
+
+function isValidGridPosition(position: GridPosition): boolean {
+  return Number.isInteger(position.x) && Number.isInteger(position.z);
+}
+
+function getWorldOccupants(assets: readonly WorldAsset[], excludedId?: string) {
+  return assets
+    .filter(
+      (item) =>
+        item.id !== excludedId && item.location.type === 'world',
+    )
+    .map((item) => ({
+      id: item.id,
+      position:
+        item.location.type === 'world'
+          ? item.location.gridPosition
+          : { x: 0, z: 0 },
+      footprint: item.footprint,
+    }));
+}
 
 /**
  * Moves an asset inside the world. Crop state is deliberately preserved.
@@ -45,22 +73,9 @@ export function moveWorldAsset(
   const asset = state.assets.find((item) => item.id === assetId);
   if (!asset) return { ok: false, reason: 'asset-not-found' };
   if (asset.location.type !== 'world') return { ok: false, reason: 'not-in-world' };
+  if (!isValidGridPosition(destination)) return { ok: false, reason: 'invalid-position' };
 
-  if (
-    !Number.isInteger(destination.x) ||
-    !Number.isInteger(destination.z)
-  ) {
-    return { ok: false, reason: 'invalid-position' };
-  }
-
-  const occupants = state.assets
-    .filter((item) => item.id !== assetId && item.location.type === 'world')
-    .map((item) => ({
-      id: item.id,
-      position: item.location.type === 'world' ? item.location.gridPosition : destination,
-      footprint: item.footprint,
-    }));
-
+  const occupants = getWorldOccupants(state.assets, assetId);
   if (!canPlaceFootprint(destination, asset.footprint, occupants)) {
     return { ok: false, reason: 'occupied' };
   }
@@ -122,23 +137,10 @@ export function restoreStoredAsset(
 ): AssetOperationResult {
   const asset = state.assets.find((item) => item.id === assetId);
   if (!asset) return { ok: false, reason: 'asset-not-found' };
-  if (asset.location.type !== 'storage') return { ok: false, reason: 'not-in-world' };
+  if (asset.location.type !== 'storage') return { ok: false, reason: 'not-in-storage' };
+  if (!isValidGridPosition(destination)) return { ok: false, reason: 'invalid-position' };
 
-  if (
-    !Number.isInteger(destination.x) ||
-    !Number.isInteger(destination.z)
-  ) {
-    return { ok: false, reason: 'invalid-position' };
-  }
-
-  const occupants = state.assets
-    .filter((item) => item.location.type === 'world')
-    .map((item) => ({
-      id: item.id,
-      position: item.location.type === 'world' ? item.location.gridPosition : destination,
-      footprint: item.footprint,
-    }));
-
+  const occupants = getWorldOccupants(state.assets);
   if (!canPlaceFootprint(destination, asset.footprint, occupants)) {
     return { ok: false, reason: 'occupied' };
   }
