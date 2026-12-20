@@ -12,210 +12,173 @@ export interface FarmingPlots {
 }
 
 export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
-  const plotGroup = new THREE.Group();
-  scene.add(plotGroup);
+  const root = new THREE.Group();
+  scene.add(root);
   const hitAreas: THREE.Mesh[] = [];
-  const selectionOutlines = new Map<number, THREE.LineSegments>();
-  const plotGroups = new Map<number, THREE.Group>();
-  const borderThickness = 0.12;
-  const woodMaterial = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.wood, roughness: 0.88 });
-  const woodLightMaterial = new THREE.MeshStandardMaterial({ color: '#dfb982', roughness: 0.82 });
-  const woodDarkMaterial = new THREE.MeshStandardMaterial({ color: '#946b45', roughness: 0.95 });
-  const baseMaterial = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.plotBase, roughness: 1 });
-  const soilMaterial = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.soil, roughness: 1 });
-  // Shared deterministic soil texture.
-  const textureSize = 64;
-  const pixels = new Uint8Array(textureSize * textureSize * 4);
-  let seed = 193;
-  for (let i = 0; i < textureSize * textureSize; i += 1) {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    const shade = 224 + (seed >>> 27);
-    pixels.set([shade, shade, shade, 255], i * 4);
-  }
-  const soilTexture = new THREE.DataTexture(pixels, textureSize, textureSize, THREE.RGBAFormat);
-  soilTexture.colorSpace = THREE.SRGBColorSpace;
-  soilTexture.wrapS = soilTexture.wrapT = THREE.RepeatWrapping;
-  soilTexture.magFilter = THREE.LinearFilter;
-  soilTexture.minFilter = THREE.LinearMipMapLinearFilter;
-  soilTexture.generateMipmaps = true;
-  soilTexture.needsUpdate = true;
-  soilMaterial.map = soilTexture;
-  const soilRidgeMaterial = new THREE.MeshStandardMaterial({ color: '#b4875a', map: soilTexture, roughness: 1 });
-  const furrowMaterial = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.furrow, roughness: 1 });
-  const detailMaterial = new THREE.MeshStandardMaterial({ color: '#c49767', roughness: 1 });
+  const outlines = new Map<number, THREE.LineSegments>();
+  const groups = new Map<number, THREE.Group>();
 
-  // Reuse geometry across plots; small bevels catch light without high segment counts.
-  const boxGeometries = new Map<string, THREE.BufferGeometry>();
-  function boxGeometry(size: [number, number, number]): THREE.BufferGeometry {
+  const frame = 0.115;
+  const wood = new THREE.MeshStandardMaterial({ color: '#b98550', roughness: 0.78 });
+  const woodCap = new THREE.MeshStandardMaterial({ color: '#d3a36d', roughness: 0.72 });
+  const peg = new THREE.MeshStandardMaterial({ color: '#805638', roughness: 0.9 });
+  const foundation = new THREE.MeshStandardMaterial({ color: '#624832', roughness: 0.96 });
+  const soil = new THREE.MeshStandardMaterial({ color: '#936744', roughness: 1 });
+  const bedSoil = new THREE.MeshStandardMaterial({ color: '#a77a50', roughness: 1 });
+  const furrow = new THREE.MeshStandardMaterial({ color: '#68482f', roughness: 1 });
+
+  const boxCache = new Map<string, THREE.BufferGeometry>();
+  function box(size: [number, number, number]): THREE.BufferGeometry {
     const key = size.join(',');
-    let geometry = boxGeometries.get(key);
+    let geometry = boxCache.get(key);
     if (!geometry) {
-      const radius = Math.min(0.035, Math.min(...size) * 0.22);
-      geometry = new RoundedBoxGeometry(...size, 1, radius);
-      boxGeometries.set(key, geometry);
+      geometry = new RoundedBoxGeometry(...size, 1, Math.min(0.025, Math.min(...size) * 0.18));
+      boxCache.set(key, geometry);
     }
     return geometry;
   }
-
   function addBox(
     parent: THREE.Group,
     size: [number, number, number],
-    position: [number, number, number],
+    at: [number, number, number],
     material: THREE.Material,
-  ): THREE.Mesh {
-    const mesh = new THREE.Mesh(boxGeometry(size), material);
-    mesh.position.set(...position);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
+  ): void {
+    const mesh = new THREE.Mesh(box(size), material);
+    mesh.position.set(...at);
+    mesh.castShadow = mesh.receiveShadow = true;
     parent.add(mesh);
-    return mesh;
   }
 
-  function createPlot(position: THREE.Vector3, index: number, footprint: { width: number; depth: number }): void {
-    const footprintWidth = footprint.width * GRID_CONFIG.tileSize;
-    const footprintDepth = footprint.depth * GRID_CONFIG.tileSize;
-    const visibleWidth = footprintWidth - GRID_CONFIG.visualGap;
-    const visibleDepth = footprintDepth - GRID_CONFIG.visualGap;
-    const halfVisibleWidth = visibleWidth / 2;
-    const halfVisibleDepth = visibleDepth / 2;
-    const soilWidth = visibleWidth - 0.22;
-    const soilDepth = visibleDepth - 0.22;
-    const group = new THREE.Group();
-    group.position.copy(position);
-    plotGroup.add(group);
-    plotGroups.set(index, group);
-
-    // Solid, slightly oversized foundation gives the plot a readable silhouette.
-    addBox(group, [visibleWidth, 0.2, visibleDepth], [0, 0, 0], baseMaterial);
-    addBox(group, [soilWidth, 0.075, soilDepth], [0, 0.135, 0], soilMaterial);
-
-    // Soft, stylized planting ridges with darker furrows between them.
-    const ridgeCount = 3;
-    const ridgeDepth = Math.min(0.16, soilDepth / 4);
-    const ridgeSpacing = soilDepth / ridgeCount;
-    for (let row = 0; row < ridgeCount; row += 1) {
-      const z = -soilDepth / 2 + ridgeSpacing * (row + 0.5);
-      const ridge = new THREE.Mesh(
-        new THREE.SphereGeometry(1, 12, 8),
-        soilRidgeMaterial,
-      );
-      ridge.scale.set(soilWidth * 0.49, 0.028, ridgeDepth * 0.62);
-      ridge.position.set(0, 0.19, z);
-      ridge.castShadow = true;
-      ridge.receiveShadow = true;
-      group.add(ridge);
-      if (row < ridgeCount - 1) {
-        addBox(group, [soilWidth * 0.94, 0.012, 0.025], [0, 0.194, z + ridgeSpacing / 2], furrowMaterial);
+  // Purpose-shaped crowned soil rows: a smooth cross-section, not sphere-shaped lumps.
+  function makeBed(width: number, depth: number): THREE.BufferGeometry {
+    const nx = 16, nz = 8;
+    const vertices: number[] = [], indices: number[] = [];
+    for (let z = 0; z <= nz; z++) {
+      const v = z / nz;
+      const crown = Math.pow(Math.max(0, Math.sin(Math.PI * v)), 0.72);
+      for (let x = 0; x <= nx; x++) {
+        const u = x / nx;
+        vertices.push(
+          (u - 0.5) * width,
+          0.018 + 0.038 * crown * (0.96 + 0.04 * Math.sin(Math.PI * u)),
+          (v - 0.5) * depth,
+        );
       }
     }
-
-    // Four chunky timber boards form the fixed frame.
-    const boardHeight = 0.14;
-    const boardY = 0.17;
-    const boardInset = borderThickness / 2;
-    addBox(group, [visibleWidth, boardHeight, borderThickness], [0, boardY, -halfVisibleDepth + boardInset], woodMaterial);
-    addBox(group, [visibleWidth, boardHeight, borderThickness], [0, boardY, halfVisibleDepth - boardInset], woodMaterial);
-    addBox(group, [borderThickness, boardHeight, visibleDepth - borderThickness * 2], [-halfVisibleWidth + boardInset, boardY, 0], woodMaterial);
-    addBox(group, [borderThickness, boardHeight, visibleDepth - borderThickness * 2], [halfVisibleWidth - boardInset, boardY, 0], woodMaterial);
-
-    // Subtle top highlights and grain marks make the timber feel less like plain boxes.
-    const topY = boardY + boardHeight / 2 + 0.002;
-    const grainLength = visibleWidth * 0.34;
-    for (const z of [-halfVisibleDepth + boardInset, halfVisibleDepth - boardInset]) {
-      addBox(group, [grainLength, 0.006, 0.012], [0, topY, z], woodLightMaterial);
-      addBox(group, [grainLength * 0.42, 0.004, 0.009], [-visibleWidth * 0.27, topY + 0.001, z + 0.018], woodDarkMaterial);
+    for (let z = 0; z < nz; z++) for (let x = 0; x < nx; x++) {
+      const a = z * (nx + 1) + x, b = a + nx + 1;
+      indices.push(a, b, a + 1, b, b + 1, a + 1);
     }
-    for (const x of [-halfVisibleWidth + boardInset, halfVisibleWidth - boardInset]) {
-      addBox(group, [0.012, 0.006, visibleDepth * 0.3], [x, topY, 0], woodLightMaterial);
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    return geometry;
+  }
+
+  function createPlot(
+    position: THREE.Vector3,
+    id: number,
+    footprint: { width: number; depth: number },
+  ): void {
+    const width = footprint.width * GRID_CONFIG.tileSize - GRID_CONFIG.visualGap;
+    const depth = footprint.depth * GRID_CONFIG.tileSize - GRID_CONFIG.visualGap;
+    const innerW = width - frame * 2 - 0.055;
+    const innerD = depth - frame * 2 - 0.055;
+    const halfW = width / 2, halfD = depth / 2;
+    const group = new THREE.Group();
+    group.position.copy(position);
+    root.add(group);
+    groups.set(id, group);
+
+    // Recessed, dark foundation and a clean soil bed.
+    addBox(group, [width - 0.025, 0.19, depth - 0.025], [0, 0, 0], foundation);
+    addBox(group, [innerW + 0.035, 0.045, innerD + 0.035], [0, 0.112, 0], soil);
+
+    // Three readable cultivated ridges and two dark irrigation furrows.
+    const pitch = innerD / 3;
+    for (let row = 0; row < 3; row++) {
+      const z = -innerD / 2 + pitch * (row + 0.5);
+      const bed = new THREE.Mesh(makeBed(innerW * 0.96, pitch * 0.76), bedSoil);
+      bed.position.set(0, 0.137, z);
+      bed.castShadow = bed.receiveShadow = true;
+      group.add(bed);
+      if (row < 2) addBox(group, [innerW * 0.94, 0.009, 0.027], [0, 0.151, z + pitch / 2], furrow);
     }
 
-    // Small rounded knots on the front and back boards.
-    for (const z of [-halfVisibleDepth + boardInset, halfVisibleDepth - boardInset]) {
-      const knot = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), woodDarkMaterial);
-      knot.scale.set(1.35, 0.28, 0.7);
-      knot.position.set(visibleWidth * 0.22, boardY + 0.012, z);
-      knot.castShadow = true;
-      group.add(knot);
-      const knotHighlight = new THREE.Mesh(new THREE.SphereGeometry(0.009, 8, 6), woodLightMaterial);
-      knotHighlight.scale.set(1.3, 0.3, 0.8);
-      knotHighlight.position.set(visibleWidth * 0.22, boardY + 0.019, z - 0.003);
-      group.add(knotHighlight);
+    // Four substantial boards with a lighter cap. End boards overlap the side-board ends.
+    const boardY = 0.155, endZ = halfD - frame / 2, sideX = halfW - frame / 2;
+    addBox(group, [width, 0.145, frame], [0, boardY, -endZ], wood);
+    addBox(group, [width, 0.145, frame], [0, boardY, endZ], wood);
+    addBox(group, [frame, 0.145, depth - frame * 2], [-sideX, boardY, 0], wood);
+    addBox(group, [frame, 0.145, depth - frame * 2], [sideX, boardY, 0], wood);
+
+    const capY = boardY + 0.145 / 2 + 0.009, capH = 0.022, capW = frame + 0.018;
+    addBox(group, [width + 0.012, capH, capW], [0, capY, -endZ], woodCap);
+    addBox(group, [width + 0.012, capH, capW], [0, capY, endZ], woodCap);
+    addBox(group, [capW, capH, depth - frame * 2 + 0.012], [-sideX, capY, 0], woodCap);
+    addBox(group, [capW, capH, depth - frame * 2 + 0.012], [sideX, capY, 0], woodCap);
+
+    // Four small corner pegs communicate that the frame is assembled from timber.
+    for (const x of [-sideX, sideX]) for (const z of [-endZ, endZ]) {
+      addBox(group, [0.027, 0.008, 0.027], [x, capY + capH / 2 + 0.004, z], peg);
     }
 
-    // A few tiny soil clumps add visual variation without turning into crop models.
-    const clumpPositions: Array<[number, number]> = [
-      [-soilWidth * 0.31, -soilDepth * 0.28],
-      [soilWidth * 0.34, -soilDepth * 0.08],
-      [-soilWidth * 0.12, soilDepth * 0.31],
-      [soilWidth * 0.28, soilDepth * 0.3],
-    ];
-    clumpPositions.forEach(([x, z], clumpIndex) => {
-      const clump = new THREE.Mesh(new THREE.DodecahedronGeometry(0.025, 0), clumpIndex % 2 === 0 ? detailMaterial : furrowMaterial);
-      clump.position.set(x, 0.205, z);
-      clump.scale.set(1.35, 0.55, 0.85);
-      clump.rotation.y = clumpIndex * 0.7;
-      clump.castShadow = true;
-      group.add(clump);
-    });
-
-    // Batch static meshes by material; picking and selection stay independent.
+    // Merge static meshes by material; hit target and selection remain independent.
     const batches = new Map<THREE.Material, THREE.BufferGeometry[]>();
     for (const child of [...group.children]) {
       if (!(child instanceof THREE.Mesh) || Array.isArray(child.material)) continue;
       child.updateMatrix();
       const geometry = child.geometry.index ? child.geometry.toNonIndexed() : child.geometry.clone();
       geometry.applyMatrix4(child.matrix);
-      const batch = batches.get(child.material) ?? [];
-      batch.push(geometry);
-      batches.set(child.material, batch);
+      const list = batches.get(child.material) ?? [];
+      list.push(geometry);
+      batches.set(child.material, list);
       group.remove(child);
     }
     for (const [material, geometries] of batches) {
       const merged = mergeGeometries(geometries, false);
       if (!merged) throw new Error('Unable to merge plot geometry');
       const mesh = new THREE.Mesh(merged, material);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
+      mesh.castShadow = mesh.receiveShadow = true;
       group.add(mesh);
       geometries.forEach((geometry) => geometry.dispose());
     }
 
-    const selectionOutline = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(visibleWidth + 0.08, 0.3, visibleDepth + 0.08)),
+    const outline = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(width + 0.08, 0.3, depth + 0.08)),
       new THREE.LineBasicMaterial({ color: WORLD_PALETTE.selection, transparent: true, opacity: 0.95 }),
     );
-    selectionOutline.position.y = 0.2;
-    selectionOutline.visible = false;
-    group.add(selectionOutline);
-    selectionOutlines.set(index, selectionOutline);
+    outline.position.y = 0.2;
+    outline.visible = false;
+    group.add(outline);
+    outlines.set(id, outline);
 
-    const hitArea = new THREE.Mesh(
-      new THREE.BoxGeometry(footprintWidth, 0.5, footprintDepth),
+    const hit = new THREE.Mesh(
+      new THREE.BoxGeometry(footprint.width * GRID_CONFIG.tileSize, 0.5, footprint.depth * GRID_CONFIG.tileSize),
       new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
     );
-    hitArea.position.y = 0.1;
-    hitArea.userData.plotIndex = index;
-    group.add(hitArea);
-    hitAreas.push(hitArea);
+    hit.position.y = 0.1;
+    hit.userData.plotIndex = id;
+    group.add(hit);
+    hitAreas.push(hit);
   }
 
-  INITIAL_PLOTS.forEach(({ position, id, footprint }) => createPlot(new THREE.Vector3(...position), id, footprint));
+  INITIAL_PLOTS.forEach(({ position, id, footprint }) =>
+    createPlot(new THREE.Vector3(...position), id, footprint));
 
   function setSelectedPlot(plotIndex: number | null): void {
-    selectionOutlines.forEach((outline, id) => { outline.visible = id === plotIndex; });
+    outlines.forEach((outline, id) => { outline.visible = id === plotIndex; });
   }
-
   function setPlotGridPosition(plotIndex: number, position: GridPosition): void {
-    const group = plotGroups.get(plotIndex);
-    if (!group) return;
+    const group = groups.get(plotIndex);
     const definition = INITIAL_PLOTS.find((plot) => plot.id === plotIndex);
-    if (!definition) return;
+    if (!group || !definition) return;
     group.position.set(
       (position.x + definition.footprint.width / 2 - GRID_CONFIG.originCellX) * GRID_CONFIG.tileSize,
       0.08,
       (position.z + definition.footprint.depth / 2 - GRID_CONFIG.originCellZ) * GRID_CONFIG.tileSize,
     );
   }
-
   return { hitAreas, setSelectedPlot, setPlotGridPosition };
 }
