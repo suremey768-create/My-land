@@ -102,7 +102,7 @@ function selectPlot(clientX: number, clientY: number): void {
   pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
   pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
-  const hit = raycaster.intersectObjects(farmingPlots.hitAreas, false);
+  const hit = raycaster.intersectObjects(farmingPlots.hitAreas, false)[0];
   if (!hit) return;
   const plotIndex = Number(hit.object.userData.plotIndex);
   if (Number.isFinite(plotIndex)) setSelectedPlot(plotIndex);
