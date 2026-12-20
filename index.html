@@ -10,45 +10,28 @@
   <body>
     <div id="app">
       <header class="topbar">
-        <div class="brand">
-          <span class="brand-mark" aria-hidden="true">س</span>
-          <div>
-            <strong>سرزمین من</strong>
-            <small>جهان تو، انتخاب تو</small>
-          </div>
-        </div>
-        <div class="resource-pill" aria-label="موجودی آزمایشی">
-          <span class="coin-dot"></span>
-          <span>۱۲۰</span>
-        </div>
+        <div class="brand"><span class="brand-mark" aria-hidden="true">س</span><div><strong>سرزمین من</strong><small>جهان تو، انتخاب تو</small></div></div>
+        <div class="resource-pill" aria-label="موجودی آزمایشی"><span class="coin-dot"></span><span>۱۲۰</span></div>
       </header>
       <main class="game-shell">
-        <div class="scene-label">
-          <span class="status-dot"></span>
-          <span>زمین من</span>
-        </div>
+        <div class="scene-label"><span class="status-dot"></span><span>زمین من</span></div>
         <div id="game-container" aria-label="محیط سه‌بعدی بازی"></div>
-        <div class="scene-hint">برای حرکت، بکشید · برای زوم، دو انگشت</div>
+        <div class="scene-hint" id="scene-hint">برای حرکت، بکشید · برای زوم، دو انگشت</div>
         <section class="bottom-panel" aria-label="اطلاعات زمین">
           <div class="panel-heading">
-            <div>
-              <span class="eyebrow">زمین کشاورزی</span>
-              <h1>زمین تازه‌ات</h1>
-            </div>
+            <div><span class="eyebrow">زمین کشاورزی</span><h1>زمین تازه‌ات</h1></div>
             <span class="plot-count">۲ پلات</span>
           </div>
           <div class="plot-actions">
-            <button class="plot-button" type="button" data-plot="1">
-              <span class="plot-icon">🌱</span>
-              <span><strong>پلات اول</strong><small>برای شروع انتخاب کن</small></span>
-              <span class="chevron">‹</span>
-            </button>
-            <button class="plot-button" type="button" data-plot="2">
-              <span class="plot-icon">🌾</span>
-              <span><strong>پلات دوم</strong><small>برای شروع انتخاب کن</small></span>
-              <span class="chevron">‹</span>
-            </button>
+            <button class="plot-button" type="button" data-plot="1"><span class="plot-icon">🌱</span><span><strong>پلات اول</strong><small>برای شروع انتخاب کن</small></span><span class="chevron">‹</span></button>
+            <button class="plot-button" type="button" data-plot="2"><span class="plot-icon">🌾</span><span><strong>پلات دوم</strong><small>برای شروع انتخاب کن</small></span><span class="chevron">‹</span></button>
           </div>
+          <div class="move-controls">
+            <button id="move-plot" type="button">جابه‌جایی پلات</button>
+            <button id="confirm-move" type="button" disabled>تأیید</button>
+            <button id="cancel-move" type="button" disabled>لغو</button>
+          </div>
+          <p id="move-status" role="status" aria-live="polite">ابتدا یک پلات را انتخاب کن.</p>
         </section>
       </main>
     </div>
