@@ -17,6 +17,7 @@
         <div class="scene-label"><span class="status-dot"></span><span>زمین من</span></div>
         <div id="game-container" aria-label="محیط سه‌بعدی بازی"></div>
         <div class="scene-hint" id="scene-hint">برای حرکت، بکشید · برای زوم، دو انگشت</div>
+        <p id="move-feedback" class="move-feedback" role="status" aria-live="polite"></p>
         <section class="bottom-panel" aria-label="اطلاعات زمین">
           <div class="panel-heading">
             <div><span class="eyebrow">زمین کشاورزی</span><h1>زمین تازه‌ات</h1></div>
@@ -28,11 +29,21 @@
           </div>
           <div class="move-controls">
             <button id="move-plot" type="button">جابه‌جایی پلات</button>
-            <button id="confirm-move" type="button" disabled>تأیید</button>
-            <button id="cancel-move" type="button" disabled>لغو</button>
           </div>
-          <p id="move-status" role="status" aria-live="polite">ابتدا یک پلات را انتخاب کن.</p>
         </section>
+        <div id="move-dialog" class="dialog-backdrop" hidden>
+          <section class="move-dialog" role="dialog" aria-modal="true" aria-labelledby="move-dialog-title" aria-describedby="move-status">
+            <div class="dialog-handle" aria-hidden="true"></div>
+            <span class="eyebrow">مدیریت زمین</span>
+            <h2 id="move-dialog-title">جابه‌جایی پلات</h2>
+            <p class="dialog-description">روی محل جدید در زمین بزن. کادر سبز یعنی محل قابل استفاده و کادر قرمز یعنی تداخل با دارایی دیگر.</p>
+            <p id="move-status" role="status" aria-live="polite">محل جدید پلات را روی زمین انتخاب کن.</p>
+            <div class="dialog-actions">
+              <button id="cancel-move" type="button" class="dialog-cancel">لغو</button>
+              <button id="confirm-move" type="button" class="dialog-confirm" disabled>تأیید جابه‌جایی</button>
+            </div>
+          </section>
+        </div>
       </main>
     </div>
     <script type="module" src="/src/main.ts"></script>
