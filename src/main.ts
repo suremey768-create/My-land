@@ -1,10 +1,6 @@
 import * as THREE from 'three';
 import { WORLD_CONFIG } from './core/WorldConfig';
-import { WORLD_PALETTE } from './core/WorldPalette';
-import { addWorldLighting } from './world/Lighting';
-import { addTerrain } from './world/Terrain';
-import { createFarmingPlots } from './world/FarmingPlots';
-import { addDecorativeVegetation } from './world/Environment';
+import { createWorld } from './world/World';
 import './style.css';
 
 const containerElement = document.querySelector<HTMLDivElement>('#game-container');
@@ -12,12 +8,6 @@ if (!containerElement) throw new Error('Missing #game-container');
 const container: HTMLDivElement = containerElement;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(WORLD_PALETTE.atmosphere);
-scene.fog = new THREE.Fog(
-  WORLD_PALETTE.atmosphere,
-  WORLD_CONFIG.fog.near,
-  WORLD_CONFIG.fog.far,
-);
 
 const renderer = new THREE.WebGLRenderer({
   antialias: WORLD_CONFIG.renderer.antialias,
@@ -46,11 +36,7 @@ const cameraOffset = new THREE.Vector3(10, 12, 10);
 camera.position.copy(cameraTarget).add(cameraOffset);
 camera.lookAt(cameraTarget);
 
-addWorldLighting(scene);
-
-addTerrain(scene);
-const farmingPlots = createFarmingPlots(scene);
-addDecorativeVegetation(scene);
+const farmingPlots = createWorld(scene);
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
