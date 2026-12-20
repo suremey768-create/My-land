@@ -25,12 +25,113 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
   const outlines = new Map<number, THREE.LineSegments>();
   const groups = new Map<number, THREE.Group>();
 
-  const wood = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.wood, roughness: 0.84 });
-  const woodTop = new THREE.MeshStandardMaterial({ color: '#c99b68', roughness: 0.78 });
+  function makeWoodTexture(): THREE.CanvasTexture {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas 2D context unavailable for plot wood texture');
+    ctx.fillStyle = '#b98553';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Long, irregular fibers follow the board direction; contrast is deliberately restrained.
+    let seed = 73129;
+    const random = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    for (let i = 0; i < 420; i++) {
+      const y = random() * canvas.height;
+      const x = random() * canvas.width;
+      const length = 28 + random() * 260;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.bezierCurveTo(x + length * 0.28, y - 2 + random() * 4,
+        x + length * 0.72, y - 2 + random() * 4, x + length, y - 1 + random() * 2);
+      ctx.strokeStyle = random() > 0.48
+        ? `rgba(91, 55, 31, ${0.035 + random() * 0.075})`
+        : `rgba(255, 221, 170, ${0.025 + random() * 0.065})`;
+      ctx.lineWidth = 0.5 + random() * 2.2;
+      ctx.stroke();
+    }
+    // A few subtle knots make the timber read as wood rather than a flat brown material.
+    for (let i = 0; i < 5; i++) {
+      const x = 35 + random() * 440;
+      const y = 18 + random() * 220;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(1.8, 0.55);
+      for (let ring = 0; ring < 3; ring++) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 3 + ring * 3, 1.5 + ring * 1.2, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(83, 49, 29, ${0.12 - ring * 0.025})`;
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4;
+    return texture;
+  }
+
+  function makeEarthTexture(): THREE.CanvasTexture {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas 2D context unavailable for plot soil texture');
+    const image = ctx.createImageData(canvas.width, canvas.height);
+    let seed = 19471;
+    const random = () => {
+      seed = (seed * 1103515245 + 12345) >>> 0;
+      return seed / 4294967296;
+    };
+    const noise = new Float32Array(canvas.width * canvas.height);
+    for (let i = 0; i < noise.length; i++) noise[i] = random();
+    for (let y = 0; y < canvas.height; y++) {
+      for (let x = 0; x < canvas.width; x++) {
+        const i = y * canvas.width + x;
+        const broad = noise[((y >> 4) << 4) * canvas.width + ((x >> 4) << 4)] ?? 0.5;
+        const medium = noise[((y >> 2) << 2) * canvas.width + ((x >> 2) << 2)] ?? 0.5;
+        const fine = noise[i];
+        const furrow = Math.pow(Math.max(0, Math.cos((y / canvas.height) * Math.PI * 8)), 18);
+        const value = 0.52 + (broad - 0.5) * 0.24 + (medium - 0.5) * 0.18 +
+          (fine - 0.5) * 0.16 - furrow * 0.055;
+        const p = i * 4;
+        image.data[p] = Math.round(145 + value * 24);
+        image.data[p + 1] = Math.round(98 + value * 22);
+        image.data[p + 2] = Math.round(61 + value * 18);
+        image.data[p + 3] = 255;
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4;
+    return texture;
+  }
+
+  const woodTexture = makeWoodTexture();
+  const earthTexture = makeEarthTexture();
+  const wood = new THREE.MeshStandardMaterial({
+    color: WORLD_PALETTE.wood,
+    map: woodTexture,
+    roughness: 0.88,
+  });
+  const woodTop = new THREE.MeshStandardMaterial({
+    color: '#c99b68',
+    map: woodTexture,
+    roughness: 0.82,
+  });
   const endGrain = new THREE.MeshStandardMaterial({ color: '#795337', roughness: 0.96 });
   const soilSide = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.furrow, roughness: 1 });
   const earth = new THREE.MeshStandardMaterial({
     color: '#ffffff',
+    map: earthTexture,
+    bumpMap: earthTexture,
+    bumpScale: 0.012,
     roughness: 1,
     vertexColors: true,
   });
