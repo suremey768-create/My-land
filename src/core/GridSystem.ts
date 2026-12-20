@@ -5,6 +5,8 @@
 export const GRID_CONFIG = {
   tileSize: 0.8,
   visualGap: 0.16,
+  originCellX: 4,
+  originCellZ: 2,
 } as const;
 
 export interface GridPosition {
