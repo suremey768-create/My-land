@@ -48,6 +48,7 @@ export function createPlotMovement(
   let candidateValid = false;
   let holdTimer: number | null = null;
   let holdStart: { x: number; y: number; plotIndex: number } | null = null;
+  let ignoreNextTap = false;
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -137,6 +138,7 @@ export function createPlotMovement(
     if (holdTimer !== null) window.clearTimeout(holdTimer);
     holdTimer = null;
     holdStart = null;
+    ignoreNextTap = false;
     hideHoldFeedback();
   }
 
@@ -155,6 +157,7 @@ export function createPlotMovement(
       if (!holdStart) return;
       const heldPlot = holdStart.plotIndex;
       holdStart = null;
+      ignoreNextTap = true;
       holdTimer = null;
       hideHoldFeedback();
       setSelectedPlot(heldPlot);
@@ -173,6 +176,10 @@ export function createPlotMovement(
   canvas.addEventListener('pointercancel', clearHold);
 
   function handleTap(clientX: number, clientY: number): boolean {
+    if (ignoreNextTap) {
+      ignoreNextTap = false;
+      return true;
+    }
     if (!active) return false;
     updatePreview(clientX, clientY);
     return true;
