@@ -15,7 +15,7 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
   const hitAreas: THREE.Mesh[] = [];
   const selectionOutlines = new Map<number, THREE.LineSegments>();
   const plotGroups = new Map<number, THREE.Group>();
-  const footprintSize = 2 * GRID_CONFIG.tileSize;
+  const footprintSize = 4 * GRID_CONFIG.tileSize;
   const visibleSize = footprintSize - GRID_CONFIG.visualGap;
   const halfVisibleSize = visibleSize / 2;
   const soilSize = visibleSize - 0.18;
@@ -77,7 +77,7 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
   function setPlotGridPosition(plotIndex: number, position: GridPosition): void {
     const group = plotGroups.get(plotIndex);
     if (!group) return;
-    group.position.set((position.x - 1) * GRID_CONFIG.tileSize, 0.08, position.z * GRID_CONFIG.tileSize);
+    group.position.set((position.x - 4) * GRID_CONFIG.tileSize, 0.08, (position.z - 2) * GRID_CONFIG.tileSize);
   }
 
   return { hitAreas, setSelectedPlot, setPlotGridPosition };
