@@ -7,6 +7,7 @@ import type { FarmingPlots } from '../world/FarmingPlots';
 export function createPlotMovement(
   canvas: HTMLCanvasElement,
   camera: THREE.Camera,
+  scene: THREE.Scene,
   farmingPlots: FarmingPlots,
   getSelectedPlot: () => number | null,
 ) {
@@ -14,20 +15,17 @@ export function createPlotMovement(
   const confirmButton = document.querySelector<HTMLButtonElement>('#confirm-move');
   const cancelButton = document.querySelector<HTMLButtonElement>('#cancel-move');
   const status = document.querySelector<HTMLParagraphElement>('#move-status');
-  if (!moveButton || !confirmButton || !cancelButton || !status) {
-    throw new Error('Missing plot movement controls');
-  }
+  if (!moveButton || !confirmButton || !cancelButton || !status) throw new Error('Missing plot movement controls');
 
-  const assets: AssetState = {
+  let state: AssetState = {
     assets: INITIAL_PLOTS.map((plot) => ({
       id: `plot-${plot.id}`,
-      kind: 'plot' as const,
+      kind: 'plot',
       footprint: plot.footprint,
-      location: { type: 'world' as const, gridPosition: plot.gridPosition },
+      location: { type: 'world', gridPosition: plot.gridPosition },
     })),
     inventory: { seeds: {} },
   };
-  let state = assets;
   let active = false;
   let candidate: GridPosition | null = null;
   let candidateValid = false;
@@ -35,22 +33,14 @@ export function createPlotMovement(
   const pointer = new THREE.Vector2();
   const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const preview = new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.BoxGeometry(
-      2 * GRID_CONFIG.tileSize - GRID_CONFIG.visualGap,
-      0.18,
-      2 * GRID_CONFIG.tileSize - GRID_CONFIG.visualGap,
-    )),
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(2 * GRID_CONFIG.tileSize - GRID_CONFIG.visualGap, 0.18, 2 * GRID_CONFIG.tileSize - GRID_CONFIG.visualGap)),
     new THREE.LineBasicMaterial({ color: 0x78d68b, transparent: true, opacity: 0.95 }),
   );
   preview.visible = false;
   preview.position.y = 0.2;
-  // The preview is attached to the same scene through the canvas' renderer scene parent.
-  const scene = (camera as THREE.Camera).parent;
-  if (scene) scene.add(preview);
+  scene.add(preview);
 
-  function setStatus(message: string): void {
-    status.textContent = message;
-  }
+  function setStatus(message: string): void { status.textContent = message; }
 
   function setActive(value: boolean): void {
     active = value;
@@ -70,10 +60,7 @@ export function createPlotMovement(
     raycaster.setFromCamera(pointer, camera);
     const point = new THREE.Vector3();
     if (!raycaster.ray.intersectPlane(groundPlane, point)) return null;
-    return {
-      x: Math.round(point.x / GRID_CONFIG.tileSize) + 1,
-      z: Math.round(point.z / GRID_CONFIG.tileSize),
-    };
+    return { x: Math.round(point.x / GRID_CONFIG.tileSize) + 1, z: Math.round(point.z / GRID_CONFIG.tileSize) };
   }
 
   function updatePreview(clientX: number, clientY: number): void {
@@ -84,11 +71,7 @@ export function createPlotMovement(
     const result = moveWorldAsset(state, `plot-${plotId}`, destination);
     candidate = destination;
     candidateValid = result.ok;
-    preview.position.set(
-      (destination.x - 1) * GRID_CONFIG.tileSize,
-      0.2,
-      destination.z * GRID_CONFIG.tileSize,
-    );
+    preview.position.set((destination.x - 1) * GRID_CONFIG.tileSize, 0.2, destination.z * GRID_CONFIG.tileSize);
     (preview.material as THREE.LineBasicMaterial).color.setHex(candidateValid ? 0x78d68b : 0xe36b62);
     confirmButton.disabled = !candidateValid;
     setStatus(candidateValid ? 'محل مناسب است؛ برای ثبت جابه‌جایی تأیید کن.' : 'این محل با دارایی دیگری تداخل دارد.');
@@ -101,30 +84,20 @@ export function createPlotMovement(
   }
 
   canvas.addEventListener('pointermove', (event) => updatePreview(event.clientX, event.clientY));
-
   moveButton.addEventListener('click', () => {
-    if (getSelectedPlot() === null) {
-      setStatus('اول یکی از پلات‌ها را انتخاب کن.');
-      return;
-    }
+    if (getSelectedPlot() === null) { setStatus('اول یکی از پلات‌ها را انتخاب کن.'); return; }
     setActive(true);
   });
-
   cancelButton.addEventListener('click', () => setActive(false));
-
   confirmButton.addEventListener('click', () => {
     const plotId = getSelectedPlot();
     if (!active || plotId === null || !candidate || !candidateValid) return;
     const result = moveWorldAsset(state, `plot-${plotId}`, candidate);
-    if (!result.ok) {
-      setStatus('جابه‌جایی ممکن نیست؛ محل دیگری انتخاب کن.');
-      return;
-    }
+    if (!result.ok) { setStatus('جابه‌جایی ممکن نیست؛ محل دیگری انتخاب کن.'); return; }
     state = result.state;
     farmingPlots.setPlotGridPosition(plotId, candidate);
     setActive(false);
     setStatus('پلات با موفقیت جابه‌جا شد.');
   });
-
   return { handleTap };
 }
