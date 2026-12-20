@@ -33,6 +33,7 @@ export function createAssetPlacementController(options: Options) {
   }
 
   let active = false;
+  let activeAssetId: string | null = null;
   let candidate: GridPosition | null = null;
   let valid = false;
   let timer: number | null = null;
@@ -44,7 +45,7 @@ export function createAssetPlacementController(options: Options) {
   const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
   const selectedAsset = () => {
-    const id = getSelectedAssetId();
+    const id = activeAssetId ?? getSelectedAssetId();
     return id ? getState().assets.find((item) => item.id === id) : undefined;
   };
   const setStatus = (message: string, state: 'idle' | 'valid' | 'invalid' = 'idle') => {
@@ -68,6 +69,7 @@ export function createAssetPlacementController(options: Options) {
   }
   function setActive(value: boolean) {
     active = value;
+    activeAssetId = value ? getSelectedAssetId() : null;
     candidate = null;
     valid = false;
     confirm.disabled = true;
@@ -158,7 +160,7 @@ export function createAssetPlacementController(options: Options) {
   });
   cancel.addEventListener('click', () => setActive(false));
   confirm.addEventListener('click', () => {
-    const id = getSelectedAssetId();
+    const id = activeAssetId;
     if (!active || !id || !candidate || !valid) return;
     const result = moveWorldAsset(getState(), id, candidate);
     if (!result.ok) {
