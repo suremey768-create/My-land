@@ -26,6 +26,49 @@
           <button id="confirm-move" class="placement-confirm" type="button" aria-label="تأیید محل جدید" title="تأیید" disabled>✓</button>
         </div>
       </main>
+      <nav class="bottom-dock" aria-label="ناوبری اصلی">
+        <button id="open-inventory" class="inventory-entry" type="button" aria-haspopup="dialog" aria-controls="inventory-screen">
+          <span class="inventory-entry-icon" aria-hidden="true">▤</span>
+          <span>انبار</span>
+          <span class="inventory-entry-caption">مدیریت منابع</span>
+        </button>
+      </nav>
+      <section id="inventory-screen" class="inventory-screen" role="dialog" aria-modal="true" aria-labelledby="inventory-title" hidden>
+        <header class="inventory-header">
+          <button id="close-inventory" class="inventory-back" type="button" aria-label="بازگشت به زمین">→</button>
+          <div class="inventory-heading">
+            <span class="inventory-kicker">مدیریت منابع</span>
+            <h1 id="inventory-title">انبار من</h1>
+          </div>
+          <span class="inventory-mark" aria-hidden="true">▤</span>
+        </header>
+        <div class="inventory-summary">
+          <div><span class="summary-label">موجودی بذر</span><strong id="seed-total">۰</strong></div>
+          <div><span class="summary-label">موجودی کود</span><strong id="fertilizer-total">۰</strong></div>
+        </div>
+        <div class="inventory-tabs" role="tablist" aria-label="دسته‌بندی انبار">
+          <button class="inventory-tab is-active" id="seeds-tab" type="button" role="tab" aria-selected="true" aria-controls="seeds-panel" data-inventory-tab="seeds"><span aria-hidden="true">✳</span> بذرها</button>
+          <button class="inventory-tab" id="fertilizers-tab" type="button" role="tab" aria-selected="false" aria-controls="fertilizers-panel" data-inventory-tab="fertilizers"><span aria-hidden="true">❖</span> کودها</button>
+        </div>
+        <div class="inventory-content">
+          <section id="seeds-panel" class="inventory-panel" role="tabpanel" aria-labelledby="seeds-tab">
+            <div class="inventory-section-heading"><div><h2>بذرهای من</h2><p>بذرهای آماده برای کاشت در زمین</p></div><span class="inventory-count">۰ نوع</span></div>
+            <div class="inventory-empty">
+              <div class="empty-illustration seed-illustration" aria-hidden="true"><span>✳</span><i></i><b></b></div>
+              <h3>هنوز بذری در انبار نیست</h3>
+              <p>بذرهایی که به دست می‌آوری، اینجا نگهداری می‌شوند و برای کاشت در دسترس خواهند بود.</p>
+            </div>
+          </section>
+          <section id="fertilizers-panel" class="inventory-panel" role="tabpanel" aria-labelledby="fertilizers-tab" hidden>
+            <div class="inventory-section-heading"><div><h2>کودهای من</h2><p>مواد تقویتی برای رشد محصولات</p></div><span class="inventory-count">۰ نوع</span></div>
+            <div class="inventory-empty">
+              <div class="empty-illustration fertilizer-illustration" aria-hidden="true"><span>❖</span><i></i><b></b></div>
+              <h3>هنوز کودی در انبار نیست</h3>
+              <p>کودهای به‌دست‌آمده در این بخش نمایش داده می‌شوند و بعداً می‌توانی هنگام کشت از آن‌ها استفاده کنی.</p>
+            </div>
+          </section>
+        </div>
+      </section>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
