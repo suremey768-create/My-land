@@ -5,6 +5,7 @@ export function createCameraController(
   container: HTMLDivElement,
   canvas: HTMLCanvasElement,
   selectPlot: (clientX: number, clientY: number) => void,
+  canPan: () => boolean = () => true,
 ) {
 const aspect = () => container.clientWidth / Math.max(container.clientHeight, 1);
 const frustumSize = WORLD_CONFIG.camera.frustumSize;
@@ -58,6 +59,11 @@ function pointerDown(event: PointerEvent): void {
 }
 function pointerMove(event: PointerEvent): void {
   if (!dragging || isPinching) return;
+  if (!canPan()) {
+    lastX = event.clientX;
+    lastY = event.clientY;
+    return;
+  }
   const dx = event.clientX - lastX;
   const dy = event.clientY - lastY;
   if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
