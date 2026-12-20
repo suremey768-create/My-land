@@ -16,26 +16,8 @@ button { font: inherit; }
 #game-container canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .scene-label { position: absolute; z-index: 1; top: 16px; right: 16px; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #ffffff45; border-radius: 99px; background: #203629c9; backdrop-filter: blur(8px); font-size: 12px; pointer-events: none; }
 .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #a7d18a; }
-.scene-hint { position: absolute; z-index: 1; bottom: 260px; left: 50%; width: max-content; max-width: calc(100% - 24px); transform: translateX(-50%); padding: 7px 11px; border-radius: 99px; color: #f5f4e9; background: #1b3026b8; font-size: 10px; pointer-events: none; }
-.bottom-panel { position: absolute; z-index: 2; right: 0; bottom: 0; left: 0; padding: 15px 16px max(14px, env(safe-area-inset-bottom)); border-top: 1px solid #ffffff20; border-radius: 22px 22px 0 0; background: #1a2a21f2; backdrop-filter: blur(16px); }
-.panel-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; }
-.eyebrow { color: #b6c59e; font-size: 10px; letter-spacing: .2px; }
-.panel-heading h1 { margin: 4px 0 0; font-size: 17px; }
-.plot-count { padding: 6px 10px; border: 1px solid #ffffff20; border-radius: 99px; color: #d8c68f; font-size: 11px; }
-.plot-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-.plot-card { display: flex; min-width: 0; flex-direction: column; gap: 5px; }
-.plot-move-button { min-height: 29px; border: 1px solid #d7bd7740; border-radius: 9px; color: #e5d39a; background: #d7bd7710; font-size: 9px; cursor: pointer; }
-.plot-move-button:active { background: #d7bd7724; transform: scale(.99); }
-.plot-move-button:focus-visible, .plot-button:focus-visible { outline: 2px solid #e8cf86; outline-offset: 2px; }
-.plot-button { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 10px 9px; border: 1px solid #ffffff20; border-radius: 13px; color: #f5f2e7; background: #293d2e; text-align: right; cursor: pointer; transition: border-color .16s, background .16s, transform .16s; }
-.plot-button:active { transform: scale(.985); }
-.plot-button.is-selected { border-color: #dfc477; background: #394a31; box-shadow: inset 0 0 0 1px #dfc47735; }
-.plot-icon { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px; background: #ffffff12; font-size: 17px; }
-.plot-button strong, .plot-button small { display: block; }
-.plot-button strong { font-size: 11px; }
-.plot-button small { margin-top: 4px; color: #b6c2b1; font-size: 9px; line-height: 1.5; white-space: normal; }
-.chevron { margin-right: auto; color: #cdbb80; font-size: 20px; }
-.move-feedback { position: absolute; z-index: 3; right: 16px; bottom: 205px; left: 16px; margin: 0; color: #f4e7b9; text-align: center; font-size: 11px; pointer-events: none; text-shadow: 0 1px 5px #17251d; }
+.scene-hint { position: absolute; z-index: 1; bottom: 18px; left: 50%; width: max-content; max-width: calc(100% - 24px); transform: translateX(-50%); padding: 7px 11px; border-radius: 99px; color: #f5f4e9; background: #1b3026b8; font-size: 10px; pointer-events: none; }
+.move-feedback { position: absolute; z-index: 3; right: 16px; bottom: 76px; left: 16px; margin: 0; color: #f4e7b9; text-align: center; font-size: 11px; pointer-events: none; text-shadow: 0 1px 5px #17251d; }
 .hold-feedback { position: absolute; z-index: 8; pointer-events: none; transform: translate(-50%, -125%); }
 .hold-feedback[hidden] { display: none; }
 .hold-ring { display: grid; place-items: center; width: 66px; height: 66px; padding: 4px; border-radius: 50%; background: conic-gradient(#d7bd77 0deg, #d7bd77 0deg, #ffffff35 0deg); box-shadow: 0 4px 18px #0008; }
@@ -85,6 +67,6 @@ button { font: inherit; }
   cursor: default;
   filter: grayscale(.55);
 }
-@media (min-width: 600px) { #app { border-right: 1px solid #ffffff12; border-left: 1px solid #ffffff12; } .bottom-panel { padding-right: 22px; padding-left: 22px; } .scene-hint { bottom: 250px; } }
+@media (min-width: 600px) { #app { border-right: 1px solid #ffffff12; border-left: 1px solid #ffffff12; } }
 @media (max-width: 380px) { .plot-button { padding: 9px 7px; gap: 6px; } .plot-button small { font-size: 8px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
