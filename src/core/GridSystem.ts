@@ -3,7 +3,7 @@
  * Logical occupancy uses whole cells; visual spacing is handled by each asset's render size.
  */
 export const GRID_CONFIG = {
-  tileSize: 1.6,
+  tileSize: 0.8,
   visualGap: 0.16,
 } as const;
 
