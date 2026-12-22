@@ -158,7 +158,7 @@ export function createAssetPlacementController(options: Options) {
       const screenY = (1 - (projected.y * 0.5 + 0.5)) * canvas.clientHeight + canvas.getBoundingClientRect().top - shellRect.top;
       top = Math.min(top, screenY);
     }
-    const controlsWidth = 116;
+    const controlsWidth = 180;
     const left = Math.max(controlsWidth / 2 + 8, Math.min(shellRect.width - controlsWidth / 2 - 8, centerX));
     const topPosition = Math.max(10, Math.min(shellRect.height - 62, top - 58));
     actions!.style.left = `${left}px`;
