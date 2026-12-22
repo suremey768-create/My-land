@@ -6,11 +6,11 @@ import { addWorldLighting } from './Lighting';
 import { addTerrain } from './Terrain';
 import type { FarmingPlots } from './FarmingPlots';
 
-const VARIANTS = [
-  { file: 'plot_01_rustic.glb', x: -2.05, name: 'مدل روستیک', subtitle: 'چوب گرد و خاک برجسته' },
-  { file: 'plot_02_crafted.glb', x: 0, name: 'مدل حرفه‌ای', subtitle: 'قاب دقیق و شیار منظم' },
-  { file: 'plot_03_organic.glb', x: 2.05, name: 'مدل ارگانیک', subtitle: 'ساخت دست‌ساز و طبیعی' },
-] as const;
+const TEST_ASSET = {
+  file: 'plot_level_01_v043.glb',
+  name: 'پلات کشاورزی · سطح ۱',
+  subtitle: 'بلوط عسلی · نسخه ۰٫۴٫۳',
+} as const;
 
 function makeLabel(name: string, subtitle: string): THREE.Sprite {
   const canvas = document.createElement('canvas');
@@ -40,14 +40,14 @@ function makeLabel(name: string, subtitle: string): THREE.Sprite {
     transparent: true,
     depthTest: false,
   }));
-  sprite.scale.set(1.35, 0.42, 1);
-  sprite.position.set(0, 0.76, 0);
+  sprite.scale.set(1.75, 0.55, 1);
+  sprite.position.set(0, 1.0, 0);
   return sprite;
 }
 
 /**
- * Loads the three standalone GLB farming-plot assets into a temporary in-game
- * comparison gallery. Production plots and their interaction data are untouched.
+ * Temporary in-game validation scene for the latest standalone farming plot.
+ * Production plot geometry, placement data, and interaction remain untouched.
  */
 export function createFarmingPlotVariantGallery(scene: THREE.Scene): FarmingPlots {
   scene.background = new THREE.Color(WORLD_PALETTE.atmosphere);
@@ -59,45 +59,45 @@ export function createFarmingPlotVariantGallery(scene: THREE.Scene): FarmingPlot
   scene.add(gallery);
   const loader = new GLTFLoader();
 
-  for (const variant of VARIANTS) {
-    const slot = new THREE.Group();
-    slot.position.x = variant.x;
-    gallery.add(slot);
+  loader.load(
+    `/assets/farming-plots/${TEST_ASSET.file}`,
+    (gltf) => {
+      const model = gltf.scene;
+      const bounds = new THREE.Box3().setFromObject(model);
+      const size = bounds.getSize(new THREE.Vector3());
+      const footprint = Math.max(size.x, size.z);
+      if (!Number.isFinite(footprint) || footprint <= 0) {
+        console.error(`Invalid farming plot GLB bounds: ${TEST_ASSET.file}`);
+        return;
+      }
 
-    loader.load(
-      `/assets/farming-plots/${variant.file}`,
-      (gltf) => {
-        const model = gltf.scene;
-        const bounds = new THREE.Box3().setFromObject(model);
-        const size = bounds.getSize(new THREE.Vector3());
-        const footprint = Math.max(size.x, size.z);
-        if (!Number.isFinite(footprint) || footprint <= 0) {
-          console.error(`Invalid farming plot GLB bounds: ${variant.file}`);
-          return;
-        }
+      // Match the existing 2×2 logical plot footprint in the game world.
+      model.scale.setScalar(1.44 / footprint);
+      model.updateMatrixWorld(true);
+      const scaledBounds = new THREE.Box3().setFromObject(model);
+      model.position.x -= (scaledBounds.min.x + scaledBounds.max.x) / 2;
+      model.position.z -= (scaledBounds.min.z + scaledBounds.max.z) / 2;
+      model.position.y -= scaledBounds.min.y;
 
-        model.scale.setScalar(1.44 / footprint);
-        model.updateMatrixWorld(true);
-        const scaledBounds = new THREE.Box3().setFromObject(model);
-        model.position.x -= (scaledBounds.min.x + scaledBounds.max.x) / 2;
-        model.position.z -= (scaledBounds.min.z + scaledBounds.max.z) / 2;
-        model.position.y -= scaledBounds.min.y;
+      model.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        object.castShadow = true;
+        object.receiveShadow = true;
+      });
 
-        model.traverse((object) => {
-          if (!(object instanceof THREE.Mesh)) return;
-          object.castShadow = true;
-          object.receiveShadow = true;
-        });
-
-        slot.add(model);
-        slot.add(makeLabel(variant.name, variant.subtitle));
-      },
-      undefined,
-      (error) => {
-        console.error(`Unable to load ${variant.file}. Ensure it exists in public/assets/farming-plots/.`, error);
-      },
-    );
-  }
+      gallery.add(model);
+      gallery.add(makeLabel(TEST_ASSET.name, TEST_ASSET.subtitle));
+    },
+    undefined,
+    (error) => {
+      console.error(
+        `Unable to load ${TEST_ASSET.file}. Copy the generated GLB into public/assets/farming-plots/.`,
+        error,
+      );
+      const sceneHint = document.querySelector<HTMLElement>('#scene-hint');
+      if (sceneHint) sceneHint.textContent = 'فایل پلات v0.4.3 پیدا نشد؛ مسیر فایل را بررسی کنید.';
+    },
+  );
 
   return {
     hitAreas: [],
