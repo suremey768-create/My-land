@@ -111,3 +111,16 @@ button { font: inherit; }
 .inventory-empty h3 { margin: 0; font-size: 14px; }
 .inventory-empty p { max-width: 290px; margin: 9px 0 0; color: #aebca9; font-size: 11px; line-height: 2; }
 @media (max-width: 380px) { .inventory-summary { padding-right: 12px; padding-left: 12px; } .inventory-content { padding-right: 12px; padding-left: 12px; } .inventory-header { padding-right: 14px; padding-left: 14px; } }
+
+
+/* Plot storage actions and inventory cards */
+.placement-store { background: linear-gradient(145deg, #d7bd77, #a98742); color: #263326 !important; font-size: 23px !important; }
+.inventory-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stored-plots-list { display: grid; gap: 12px; margin-top: 18px; }
+.stored-plot-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; border: 1px solid #d7bd7740; border-radius: 16px; background: #ffffff09; }
+.stored-plot-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.stored-plot-icon { display: grid; place-items: center; flex: 0 0 42px; height: 42px; border-radius: 12px; color: #263326; background: #d7bd77; font-size: 21px; }
+.stored-plot-info strong { display: block; font-size: 13px; }
+.stored-plot-info small { display: block; margin-top: 5px; color: #aebca9; font-size: 10px; }
+.restore-plot { flex: 0 0 auto; min-height: 38px; padding: 0 12px; border: 1px solid #d7bd7770; border-radius: 11px; color: #f0d99c; background: #d7bd7715; font-size: 11px; cursor: pointer; }
+.storage-empty { padding: 28px 18px; border: 1px dashed #ffffff25; border-radius: 16px; color: #aebca9; text-align: center; font-size: 12px; line-height: 2; }
