@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { WORLD_CONFIG } from './core/WorldConfig';
 import { INITIAL_PLOTS } from './core/PlotDefinitions';
-import type { AssetState } from './core/AssetSystem';
+import { restoreStoredAsset, storeWorldAsset, type AssetState } from './core/AssetSystem';
 import { createCameraController } from './camera/CameraController';
 import { createPlotSelection } from './selection/PlotSelection';
 import { createAssetPlacementController } from './placement/AssetPlacementController';
@@ -9,6 +9,7 @@ import { createWorld } from './world/World';
 import { createFarmingPlotVariantGallery } from './world/FarmingPlotVariants';
 import './style.css';
 
+const STORAGE_KEY = 'my-land.asset-state.v1';
 const inventoryScreen = document.querySelector<HTMLElement>('#inventory-screen');
 const openInventory = document.querySelector<HTMLButtonElement>('#open-inventory');
 const closeInventory = document.querySelector<HTMLButtonElement>('#close-inventory');
@@ -16,10 +17,14 @@ const inventoryTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[
 const inventoryPanels = {
   seeds: document.querySelector<HTMLElement>('#seeds-panel'),
   fertilizers: document.querySelector<HTMLElement>('#fertilizers-panel'),
+  plots: document.querySelector<HTMLElement>('#plots-panel'),
 };
+const storedPlotsList = document.querySelector<HTMLDivElement>('#stored-plots-list');
+const storedPlotCount = document.querySelector<HTMLElement>('#stored-plot-count');
 
 function showInventory(): void {
   if (!inventoryScreen) return;
+  renderStoredPlots();
   inventoryScreen.hidden = false;
   document.body.style.overflow = 'hidden';
   closeInventory?.focus();
@@ -81,7 +86,7 @@ const cameraController = createCameraController(
 const { camera } = cameraController;
 const selection = createPlotSelection(renderer.domElement, camera, farmingPlots);
 
-let assetState: AssetState = {
+const defaultAssetState: AssetState = {
   assets: INITIAL_PLOTS.map((plot) => ({
     id: `plot-${plot.id}`,
     kind: 'plot',
@@ -91,18 +96,106 @@ let assetState: AssetState = {
   inventory: { seeds: {} },
 };
 
+function loadAssetState(): AssetState {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultAssetState;
+    const parsed = JSON.parse(raw) as AssetState;
+    if (!Array.isArray(parsed.assets) || !parsed.inventory || !parsed.inventory.seeds) return defaultAssetState;
+    const validIds = new Set(defaultAssetState.assets.map((asset) => asset.id));
+    if (parsed.assets.length !== defaultAssetState.assets.length ||
+      parsed.assets.some((asset) => !validIds.has(asset.id) ||
+        (asset.location.type !== 'storage' && asset.location.type !== 'world'))) return defaultAssetState;
+    return parsed;
+  } catch {
+    return defaultAssetState;
+  }
+}
+let assetState: AssetState = loadAssetState();
+
+function setAssetState(nextState: AssetState): void {
+  assetState = nextState;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(assetState));
+  } catch (error) {
+    console.error('Unable to persist asset state.', error);
+  }
+}
+
+function renderStoredPlots(): void {
+  if (!storedPlotsList) return;
+  const stored = assetState.assets.filter((asset) => asset.kind === 'plot' && asset.location.type === 'storage');
+  if (storedPlotCount) storedPlotCount.textContent = `${new Intl.NumberFormat('fa-IR').format(stored.length)} عدد`;
+  if (stored.length === 0) {
+    storedPlotsList.innerHTML = '<div class="storage-empty">هنوز پلاتی در انبار نیست.<br>از زمین، یک پلات را به این بخش منتقل کن.</div>';
+    return;
+  }
+  storedPlotsList.innerHTML = stored.map((asset) => {
+    const number = asset.id.replace('plot-', '');
+    return `<article class="stored-plot-card">
+      <div class="stored-plot-info"><span class="stored-plot-icon" aria-hidden="true">▦</span>
+        <div><strong>پلات کشاورزی شماره ${number}</strong><small>ذخیره‌شده · آمادهٔ بازگشت به زمین</small></div>
+      </div>
+      <button class="restore-plot" type="button" data-restore-plot="${asset.id}">بازگرداندن به زمین</button>
+    </article>`;
+  }).join('');
+}
+
+storedPlotsList?.addEventListener('click', (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLButtonElement) || !target.dataset.restorePlot) return;
+  const assetId = target.dataset.restorePlot;
+  let result: { state: AssetState; position: { x: number; z: number } } | null = null;
+  for (let z = 0; z <= 6 && !result; z++) {
+    for (let x = 0; x <= 7 && !result; x++) {
+      const attempt = restoreStoredAsset(assetState, assetId, { x, z });
+      if (attempt.ok) result = { state: attempt.state, position: { x, z } };
+    }
+  }
+  if (!result) {
+    target.textContent = 'زمین جا ندارد';
+    target.disabled = true;
+    return;
+  }
+  setAssetState(result.state);
+  const match = /^plot-(\d+)$/.exec(assetId);
+  if (match) {
+    const plotIndex = Number(match[1]);
+    farmingPlots.setPlotGridPosition(plotIndex, result.position);
+    farmingPlots.setPlotVisible(plotIndex, true);
+  }
+  renderStoredPlots();
+});
+
+INITIAL_PLOTS.forEach(({ id }) => {
+  const asset = assetState.assets.find((item) => item.id === `plot-${id}`);
+  farmingPlots.setPlotVisible(id, asset?.location.type !== 'storage');
+});
+
 placement = createAssetPlacementController({
   canvas: renderer.domElement,
   camera,
   scene,
   getState: () => assetState,
-  setState: (nextState) => { assetState = nextState; },
+  setState: setAssetState,
   getSelectedAssetId: selection.getSelectedAssetId,
   getAssetIdAt: selection.getAssetIdAt,
   selectAsset: selection.selectAsset,
   moveVisual: (assetId, position) => {
     const match = /^plot-(\d+)$/.exec(assetId);
     if (match) farmingPlots.setPlotGridPosition(Number(match[1]), position);
+  },
+  storeAsset: (assetId) => {
+    const result = storeWorldAsset(assetState, assetId);
+    if (!result.ok) return false;
+    setAssetState(result.state);
+    const match = /^plot-(\d+)$/.exec(assetId);
+    if (match) {
+      farmingPlots.setPlotVisible(Number(match[1]), false);
+      farmingPlots.setSelectedPlot(null);
+    }
+    renderStoredPlots();
+    return true;
   },
 });
 onCanvasTap = (x, y) => {
