@@ -124,3 +124,16 @@ button { font: inherit; }
 .stored-plot-info small { display: block; margin-top: 5px; color: #aebca9; font-size: 10px; }
 .restore-plot { flex: 0 0 auto; min-height: 38px; padding: 0 12px; border: 1px solid #d7bd7770; border-radius: 11px; color: #f0d99c; background: #d7bd7715; font-size: 11px; cursor: pointer; }
 .storage-empty { padding: 28px 18px; border: 1px dashed #ffffff25; border-radius: 16px; color: #aebca9; text-align: center; font-size: 12px; line-height: 2; }
+
+
+/* Visual thumbnail for stored farming plots */
+.stored-plot-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 14px; }
+.stored-plot-preview { grid-column: 1 / -1; display: grid; place-items: center; min-height: 126px; padding: 8px 16px; overflow: hidden; border: 1px solid #d7bd7725; border-radius: 13px; background: radial-gradient(ellipse at 50% 42%, #3b5038 0%, #25382b 70%); }
+.stored-plot-preview svg { display: block; width: min(100%, 220px); height: 112px; filter: drop-shadow(0 7px 5px #0005); }
+.stored-plot-info { grid-column: 1; }
+.restore-plot { grid-column: 2; }
+@media (max-width: 380px) {
+  .stored-plot-card { gap: 9px; padding: 11px; }
+  .stored-plot-preview { min-height: 112px; }
+  .restore-plot { padding: 0 9px; font-size: 10px; }
+}
