@@ -103,5 +103,6 @@ export function createFarmingPlotVariantGallery(scene: THREE.Scene): FarmingPlot
     hitAreas: [],
     setSelectedPlot: () => undefined,
     setPlotGridPosition: () => undefined,
+    setPlotVisible: () => undefined,
   };
 }
