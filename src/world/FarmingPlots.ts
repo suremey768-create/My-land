@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GRID_CONFIG, type GridPosition } from '../core/GridSystem';
@@ -356,6 +357,62 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
   INITIAL_PLOTS.forEach(({ position, id, footprint }) => {
     createPlot(new THREE.Vector3(...position), id, footprint);
   });
+
+  // Replace the prototype geometry with the approved standalone asset.
+  // Existing hit areas, selection outlines, and placement groups stay intact.
+  const plotAssetLoader = new GLTFLoader();
+  plotAssetLoader.load(
+    '/assets/farming-plots/plot_level_01_v043.glb',
+    (gltf) => {
+      INITIAL_PLOTS.forEach(({ id, footprint }) => {
+        const group = groups.get(id);
+        if (!group) return;
+
+        const model = gltf.scene.clone(true);
+        const sourceBounds = new THREE.Box3().setFromObject(model);
+        const sourceSize = sourceBounds.getSize(new THREE.Vector3());
+        if (
+          !Number.isFinite(sourceSize.x) ||
+          !Number.isFinite(sourceSize.z) ||
+          sourceSize.x <= 0 ||
+          sourceSize.z <= 0
+        ) {
+          console.error('Invalid farming plot asset bounds: plot_level_01_v043.glb');
+          return;
+        }
+
+        const targetWidth = footprint.width * GRID_CONFIG.tileSize - GRID_CONFIG.visualGap;
+        const targetDepth = footprint.depth * GRID_CONFIG.tileSize - GRID_CONFIG.visualGap;
+        const scale = Math.min(targetWidth / sourceSize.x, targetDepth / sourceSize.z);
+        model.scale.setScalar(scale);
+        model.updateMatrixWorld(true);
+
+        const bounds = new THREE.Box3().setFromObject(model);
+        model.position.x -= (bounds.min.x + bounds.max.x) / 2;
+        model.position.z -= (bounds.min.z + bounds.max.z) / 2;
+        model.position.y -= bounds.min.y;
+
+        model.traverse((object) => {
+          if (!(object instanceof THREE.Mesh)) return;
+          object.castShadow = true;
+          object.receiveShadow = true;
+        });
+
+        // Remove only the temporary procedural meshes. Keep the invisible
+        // hit target and selection outline used by the existing interaction.
+        for (const child of [...group.children]) {
+          if (!(child instanceof THREE.Mesh) || child.userData.plotIndex === id) continue;
+          group.remove(child);
+          child.geometry.dispose();
+        }
+        group.add(model);
+      });
+    },
+    undefined,
+    (error) => {
+      console.error('Unable to load farming plot asset v0.4.3; keeping procedural fallback.', error);
+    },
+  );
 
   function setSelectedPlot(plotIndex: number | null): void {
     outlines.forEach((outline, id) => {
