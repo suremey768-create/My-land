@@ -15,6 +15,7 @@ interface Options {
   selectAsset: (id: string) => void;
   moveVisual: (id: string, position: GridPosition) => void;
   isWithinBounds?: (position: GridPosition, footprint: WorldAsset['footprint']) => boolean;
+  storeAsset: (id: string) => boolean;
 }
 
 export function createAssetPlacementController(options: Options) {
@@ -23,10 +24,11 @@ export function createAssetPlacementController(options: Options) {
   const actions = document.querySelector<HTMLDivElement>('#placement-actions');
   const confirm = document.querySelector<HTMLButtonElement>('#confirm-move');
   const cancel = document.querySelector<HTMLButtonElement>('#cancel-move');
+  const store = document.querySelector<HTMLButtonElement>('#store-plot');
   const feedback = document.querySelector<HTMLParagraphElement>('#move-feedback');
   const hold = document.querySelector<HTMLDivElement>('#hold-feedback');
   const shell = document.querySelector<HTMLElement>('.game-shell');
-  if (!actions || !confirm || !cancel || !feedback || !hold || !shell) {
+  if (!actions || !confirm || !cancel || !store || !feedback || !hold || !shell) {
     throw new Error('Missing asset placement controls');
   }
 
@@ -229,6 +231,14 @@ export function createAssetPlacementController(options: Options) {
     button.addEventListener('click', () => { if (button.dataset.moveAsset) startMove(button.dataset.moveAsset); });
   });
   cancel.addEventListener('click', () => setActive(false));
+  store.addEventListener('click', () => {
+    const id = activeAssetId;
+    if (!active || !id) return;
+    if (options.storeAsset(id)) {
+      setActive(false);
+      feedback!.textContent = 'پلات به انبار منتقل شد.';
+    }
+  });
   confirm!.addEventListener('click', () => {
     const id = activeAssetId;
     if (!active || !id || !candidate || !valid) return;
