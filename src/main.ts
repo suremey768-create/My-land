@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { WORLD_CONFIG } from './core/WorldConfig';
 import { INITIAL_PLOTS } from './core/PlotDefinitions';
 import { restoreStoredAsset, storeWorldAsset, type AssetState } from './core/AssetSystem';
@@ -21,6 +22,73 @@ const inventoryPanels = {
 };
 const storedPlotsList = document.querySelector<HTMLDivElement>('#stored-plots-list');
 const storedPlotCount = document.querySelector<HTMLElement>('#stored-plot-count');
+const plotPreviewLoader = new GLTFLoader();
+const plotPreviewCache = new Map<number, Promise<string | null>>();
+let plotPreviewRenderer: THREE.WebGLRenderer | undefined;
+let plotPreviewScene: THREE.Scene | undefined;
+let plotPreviewCamera: THREE.PerspectiveCamera | undefined;
+let plotPreviewModel: THREE.Object3D | undefined;
+
+function getPlotPreview(level: number): Promise<string | null> {
+  const cached = plotPreviewCache.get(level);
+  if (cached) return cached;
+  const task = new Promise<string | null>((resolve) => {
+    const levelCode = String(level).padStart(2, '0');
+    const modelPath = '/assets/farming-plots/plot_level_' + levelCode + '_v043.glb';
+    plotPreviewLoader.load(modelPath, (gltf) => {
+      try {
+        if (!plotPreviewRenderer) {
+          plotPreviewRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+          plotPreviewRenderer.setPixelRatio(1);
+          plotPreviewRenderer.setSize(360, 220, false);
+          plotPreviewRenderer.outputColorSpace = THREE.SRGBColorSpace;
+          plotPreviewRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+          plotPreviewRenderer.toneMappingExposure = 1.15;
+          plotPreviewScene = new THREE.Scene();
+          plotPreviewScene.add(new THREE.HemisphereLight(0xffffff, 0x59432f, 2.1));
+          const keyLight = new THREE.DirectionalLight(0xffedcf, 3.2);
+          keyLight.position.set(3, 6, 4);
+          plotPreviewScene.add(keyLight);
+          plotPreviewCamera = new THREE.PerspectiveCamera(32, 360 / 220, 0.01, 100);
+        }
+        if (!plotPreviewRenderer || !plotPreviewScene || !plotPreviewCamera) { resolve(null); return; }
+        if (plotPreviewModel) plotPreviewScene.remove(plotPreviewModel);
+        plotPreviewModel = gltf.scene.clone(true);
+        const bounds = new THREE.Box3().setFromObject(plotPreviewModel);
+        const center = bounds.getCenter(new THREE.Vector3());
+        const size = bounds.getSize(new THREE.Vector3());
+        const radius = Math.max(size.length() * 0.5, 0.5);
+        plotPreviewModel.position.sub(center);
+        plotPreviewScene.add(plotPreviewModel);
+        plotPreviewCamera.position.set(radius * 2.5, radius * 2.1, radius * 2.8);
+        plotPreviewCamera.lookAt(0, 0, 0);
+        plotPreviewCamera.near = Math.max(0.01, radius / 100);
+        plotPreviewCamera.far = radius * 20;
+        plotPreviewCamera.updateProjectionMatrix();
+        plotPreviewRenderer.render(plotPreviewScene, plotPreviewCamera);
+        resolve(plotPreviewRenderer.domElement.toDataURL('image/png'));
+      } catch (error) {
+        console.error('Unable to render plot level ' + level + ' preview.', error);
+        resolve(null);
+      }
+    }, undefined, (error) => {
+      console.error('Unable to load plot level ' + level + ' preview: ' + modelPath, error);
+      resolve(null);
+    });
+  });
+  plotPreviewCache.set(level, task);
+  return task;
+}
+
+function hydratePlotPreviews(): void {
+  if (!storedPlotsList) return;
+  storedPlotsList.querySelectorAll<HTMLImageElement>('[data-plot-preview]').forEach((image) => {
+    const level = Number(image.dataset.plotPreview);
+    void getPlotPreview(level).then((src) => {
+      if (src && image.isConnected) image.src = src;
+    });
+  });
+}
 
 function showInventory(): void {
   if (!inventoryScreen) return;
@@ -92,6 +160,7 @@ const defaultAssetState: AssetState = {
     kind: 'plot',
     footprint: plot.footprint,
     location: { type: 'world', gridPosition: plot.gridPosition },
+    level: 1,
   })),
   inventory: { seeds: {} },
 };
@@ -125,46 +194,19 @@ function setAssetState(nextState: AssetState): void {
 function renderStoredPlots(): void {
   if (!storedPlotsList) return;
   const stored = assetState.assets.filter((asset) => asset.kind === 'plot' && asset.location.type === 'storage');
-  if (storedPlotCount) storedPlotCount.textContent = `${new Intl.NumberFormat('fa-IR').format(stored.length)} عدد`;
+  if (storedPlotCount) storedPlotCount.textContent = new Intl.NumberFormat('fa-IR').format(stored.length) + ' عدد';
   if (stored.length === 0) {
-    storedPlotsList.innerHTML = '<div class="storage-empty">هنوز پلاتی در انبار نیست.<br>از زمین، یک پلات را به این بخش منتقل کن.</div>';
+    storedPlotsList.innerHTML = '<div class="storage-empty">انبار پلات خالی است.</div>';
     return;
   }
   storedPlotsList.innerHTML = stored.map((asset) => {
-    const number = asset.id.replace('plot-', '');
-    return `<article class="stored-plot-card">
-      <div class="stored-plot-preview" role="img" aria-label="نمای پلات کشاورزی با قاب چوب بلوط عسلی و خاک آماده کشت">
-        <svg viewBox="0 0 180 112" aria-hidden="true" focusable="false">
-          <defs>
-            <linearGradient id="plot-wood-${number}" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#d6a66c"/><stop offset=".55" stop-color="#b9824e"/><stop offset="1" stop-color="#875832"/>
-            </linearGradient>
-            <linearGradient id="plot-soil-${number}" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#9b7049"/><stop offset="1" stop-color="#684a32"/>
-            </linearGradient>
-          </defs>
-          <path d="M90 9 164 44 90 82 16 44Z" fill="#0b1710" opacity=".35" transform="translate(0 7)"/>
-          <path d="M90 7 164 42 90 79 16 42Z" fill="url(#plot-wood-${number})" stroke="#e0b77d" stroke-width="2"/>
-          <path d="M16 42 90 79 90 96 16 58Z" fill="#80532f"/>
-          <path d="M164 42 90 79 90 96 164 58Z" fill="#694326"/>
-          <path d="M25 42 90 11 155 42 90 74Z" fill="url(#plot-soil-${number})" stroke="#e0b77d" stroke-width="3"/>
-          <path d="M34 42 90 16 146 42 90 68Z" fill="#876044" opacity=".85"/>
-          <g fill="none" stroke="#c49a6b" stroke-width="3" stroke-linecap="round" opacity=".8">
-            <path d="M49 38 90 19 131 38"/><path d="M43 45 90 67 137 45"/>
-            <path d="M60 32 90 46 120 32"/><path d="M53 49 90 31 127 49"/>
-          </g>
-          <path d="M16 42 25 38 34 42 25 47Z" fill="#e2b77c"/>
-          <path d="M155 42 164 38 164 46 155 50Z" fill="#80532f"/>
-          <path d="M90 79 99 75 99 92 90 96Z" fill="#583b27"/>
-          <path d="M16 58 25 62 25 54 16 50Z" fill="#a87545"/>
-        </svg>
-      </div>
-      <div class="stored-plot-info">
-        <div><strong>پلات کشاورزی شماره ${number}</strong><small>ذخیره‌شده · آمادهٔ بازگشت به زمین</small></div>
-      </div>
-      <button class="restore-plot" type="button" data-restore-plot="${asset.id}">بازگرداندن به زمین</button>
-    </article>`;
+    const level = asset.level ?? 1;
+    return '<article class="stored-plot-card">' +
+      '<div class="stored-plot-preview"><img data-plot-preview="' + level + '" alt="پلات کشاورزی سطح ' + level + '" /></div>' +
+      '<button class="restore-plot" type="button" data-restore-plot="' + asset.id + '">بازگرداندن به زمین</button>' +
+      '</article>';
   }).join('');
+  hydratePlotPreviews();
 }
 
 storedPlotsList?.addEventListener('click', (event) => {
