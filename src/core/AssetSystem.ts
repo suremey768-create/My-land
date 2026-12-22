@@ -18,6 +18,7 @@ export interface WorldAsset {
   kind: AssetKind;
   footprint: GridFootprint;
   location: AssetLocation;
+  level?: number;
   crop?: CropState;
 }
 
