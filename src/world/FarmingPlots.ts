@@ -10,6 +10,7 @@ export interface FarmingPlots {
   hitAreas: THREE.Mesh[];
   setSelectedPlot(plotIndex: number | null): void;
   setPlotGridPosition(plotIndex: number, position: GridPosition): void;
+  setPlotVisible(plotIndex: number, visible: boolean): void;
 }
 
 /**
@@ -420,6 +421,11 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
     });
   }
 
+  function setPlotVisible(plotIndex: number, visible: boolean): void {
+    const group = groups.get(plotIndex);
+    if (group) group.visible = visible;
+  }
+
   function setPlotGridPosition(plotIndex: number, position: GridPosition): void {
     const group = groups.get(plotIndex);
     const definition = INITIAL_PLOTS.find((plot) => plot.id === plotIndex);
@@ -434,5 +440,5 @@ export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
     );
   }
 
-  return { hitAreas, setSelectedPlot, setPlotGridPosition };
+  return { hitAreas, setSelectedPlot, setPlotGridPosition, setPlotVisible };
 }
