@@ -24,6 +24,7 @@
         <div id="placement-actions" class="placement-actions" hidden role="group" aria-label="تأیید یا لغو جابه‌جایی">
           <button id="cancel-move" class="placement-cancel" type="button" aria-label="لغو جابه‌جایی" title="لغو">×</button>
           <button id="confirm-move" class="placement-confirm" type="button" aria-label="تأیید محل جدید" title="تأیید" disabled>✓</button>
+          <button id="store-plot" class="placement-store" type="button" aria-label="انتقال به انبار" title="انتقال به انبار">▤</button>
         </div>
       </main>
       <nav class="bottom-dock" aria-label="ناوبری اصلی">
@@ -49,6 +50,7 @@
         <div class="inventory-tabs" role="tablist" aria-label="دسته‌بندی انبار">
           <button class="inventory-tab is-active" id="seeds-tab" type="button" role="tab" aria-selected="true" aria-controls="seeds-panel" data-inventory-tab="seeds"><span aria-hidden="true">✳</span> بذرها</button>
           <button class="inventory-tab" id="fertilizers-tab" type="button" role="tab" aria-selected="false" aria-controls="fertilizers-panel" data-inventory-tab="fertilizers"><span aria-hidden="true">❖</span> کودها</button>
+          <button class="inventory-tab" id="plots-tab" type="button" role="tab" aria-selected="false" aria-controls="plots-panel" data-inventory-tab="plots"><span aria-hidden="true">▦</span> پلات‌ها</button>
         </div>
         <div class="inventory-content">
           <section id="seeds-panel" class="inventory-panel" role="tabpanel" aria-labelledby="seeds-tab">
@@ -66,6 +68,10 @@
               <h3>هنوز کودی در انبار نیست</h3>
               <p>کودهای به‌دست‌آمده در این بخش نمایش داده می‌شوند و بعداً می‌توانی هنگام کشت از آن‌ها استفاده کنی.</p>
             </div>
+          </section>
+          <section id="plots-panel" class="inventory-panel" role="tabpanel" aria-labelledby="plots-tab" hidden>
+            <div class="inventory-section-heading"><div><h2>پلات‌های من</h2><p>پلات‌های ذخیره‌شده و آمادهٔ بازگشت به زمین</p></div><span id="stored-plot-count" class="inventory-count">۰ عدد</span></div>
+            <div id="stored-plots-list" class="stored-plots-list"></div>
           </section>
         </div>
       </section>
