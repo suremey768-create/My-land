@@ -133,7 +133,33 @@ function renderStoredPlots(): void {
   storedPlotsList.innerHTML = stored.map((asset) => {
     const number = asset.id.replace('plot-', '');
     return `<article class="stored-plot-card">
-      <div class="stored-plot-info"><span class="stored-plot-icon" aria-hidden="true">▦</span>
+      <div class="stored-plot-preview" role="img" aria-label="نمای پلات کشاورزی با قاب چوب بلوط عسلی و خاک آماده کشت">
+        <svg viewBox="0 0 180 112" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="plot-wood-${number}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#d6a66c"/><stop offset=".55" stop-color="#b9824e"/><stop offset="1" stop-color="#875832"/>
+            </linearGradient>
+            <linearGradient id="plot-soil-${number}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#9b7049"/><stop offset="1" stop-color="#684a32"/>
+            </linearGradient>
+          </defs>
+          <path d="M90 9 164 44 90 82 16 44Z" fill="#0b1710" opacity=".35" transform="translate(0 7)"/>
+          <path d="M90 7 164 42 90 79 16 42Z" fill="url(#plot-wood-${number})" stroke="#e0b77d" stroke-width="2"/>
+          <path d="M16 42 90 79 90 96 16 58Z" fill="#80532f"/>
+          <path d="M164 42 90 79 90 96 164 58Z" fill="#694326"/>
+          <path d="M25 42 90 11 155 42 90 74Z" fill="url(#plot-soil-${number})" stroke="#e0b77d" stroke-width="3"/>
+          <path d="M34 42 90 16 146 42 90 68Z" fill="#876044" opacity=".85"/>
+          <g fill="none" stroke="#c49a6b" stroke-width="3" stroke-linecap="round" opacity=".8">
+            <path d="M49 38 90 19 131 38"/><path d="M43 45 90 67 137 45"/>
+            <path d="M60 32 90 46 120 32"/><path d="M53 49 90 31 127 49"/>
+          </g>
+          <path d="M16 42 25 38 34 42 25 47Z" fill="#e2b77c"/>
+          <path d="M155 42 164 38 164 46 155 50Z" fill="#80532f"/>
+          <path d="M90 79 99 75 99 92 90 96Z" fill="#583b27"/>
+          <path d="M16 58 25 62 25 54 16 50Z" fill="#a87545"/>
+        </svg>
+      </div>
+      <div class="stored-plot-info">
         <div><strong>پلات کشاورزی شماره ${number}</strong><small>ذخیره‌شده · آمادهٔ بازگشت به زمین</small></div>
       </div>
       <button class="restore-plot" type="button" data-restore-plot="${asset.id}">بازگرداندن به زمین</button>
