@@ -192,7 +192,7 @@ placement = createAssetPlacementController({
     const match = /^plot-(\d+)$/.exec(assetId);
     if (match) {
       farmingPlots.setPlotVisible(Number(match[1]), false);
-      farmingPlots.setSelectedPlot(null);
+      selection.setSelectedPlot(null);
     }
     renderStoredPlots();
     return true;
