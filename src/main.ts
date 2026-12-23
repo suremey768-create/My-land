@@ -199,11 +199,18 @@ function renderStoredPlots(): void {
     storedPlotsList.innerHTML = '<div class="storage-empty">انبار پلات خالی است.</div>';
     return;
   }
-  storedPlotsList.innerHTML = stored.map((asset) => {
+  const groups = new Map<number, typeof stored>();
+  for (const asset of stored) {
     const level = asset.level ?? 1;
-    return '<button type="button" class="stored-plot-card" data-restore-plot="' + asset.id + '" aria-label="انتخاب پلات سطح ' + level + '">' +
+    const group = groups.get(level) ?? [];
+    group.push(asset);
+    groups.set(level, group);
+  }
+  storedPlotsList.innerHTML = Array.from(groups.entries()).map(([level, group]) => {
+    const count = new Intl.NumberFormat('fa-IR').format(group.length);
+    return '<button type="button" class="stored-plot-card" data-restore-plot="' + group[0].id + '" aria-label="پلات سطح ' + level + '، تعداد ' + count + '">' +
       '<div class="stored-plot-preview"><img data-plot-preview="' + level + '" alt="پلات کشاورزی سطح ' + level + '" /></div>' +
-      '</button>';
+      '<span class="stored-item-count">× ' + count + '</span></button>';
   }).join('');
   hydratePlotPreviews();
 }
