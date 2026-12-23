@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { GridPosition } from '../core/GridSystem';
 import { GRID_CONFIG } from '../core/GridSystem';
-import { moveWorldAsset, type AssetState, type WorldAsset } from '../core/AssetSystem';
+import { moveWorldAsset, restoreStoredAsset, type AssetState, type WorldAsset } from '../core/AssetSystem';
 import { createPlacementGrid } from './PlacementGrid';
 
 interface Options {
@@ -32,6 +32,7 @@ export function createAssetPlacementController(options: Options) {
     throw new Error('Missing asset placement controls');
   }
 
+  let restoring = false;
   let active = false;
   let activeAssetId: string | null = null;
   let candidate: GridPosition | null = null;
@@ -70,7 +71,8 @@ export function createAssetPlacementController(options: Options) {
 
   function setActive(value: boolean) {
     active = value;
-    activeAssetId = value ? getSelectedAssetId() : null;
+    activeAssetId = value ? (restoring ? activeAssetId : getSelectedAssetId()) : null;
+    if (!value) restoring = false;
     candidate = null;
     valid = false;
     confirm!.disabled = true;
@@ -101,6 +103,15 @@ export function createAssetPlacementController(options: Options) {
     if (getSelectedAssetId() === id) setActive(true);
   }
 
+  function startRestore(id: string) {
+    const asset = getState().assets.find((item) => item.id === id);
+    if (!asset || asset.location.type !== 'storage') return;
+    restoring = true;
+    activeAssetId = id;
+    setActive(true);
+    feedback!.textContent = 'محل قرارگیری پلات را روی زمین انتخاب کن.';
+  }
+
   function gridAt(x: number, y: number): GridPosition | null {
     const rect = canvas.getBoundingClientRect();
     pointer.set(((x - rect.left) / rect.width) * 2 - 1, -((y - rect.top) / rect.height) * 2 + 1);
@@ -121,7 +132,7 @@ export function createAssetPlacementController(options: Options) {
     const destination = gridAt(x, y);
     if (!asset || !destination) return;
     const inBounds = withinBounds(destination, asset.footprint);
-    const result = inBounds ? moveWorldAsset(getState(), asset.id, destination) : { ok: false as const, reason: 'invalid-position' as const };
+    const result = inBounds ? (restoring ? restoreStoredAsset(getState(), asset.id, destination) : moveWorldAsset(getState(), asset.id, destination)) : { ok: false as const, reason: 'invalid-position' as const };
     candidate = destination;
     valid = result.ok;
     preview.position.set(
@@ -242,7 +253,7 @@ export function createAssetPlacementController(options: Options) {
   confirm!.addEventListener('click', () => {
     const id = activeAssetId;
     if (!active || !id || !candidate || !valid) return;
-    const result = moveWorldAsset(getState(), id, candidate);
+    const result = restoring ? restoreStoredAsset(getState(), id, candidate) : moveWorldAsset(getState(), id, candidate);
     if (!result.ok) {
       valid = false;
       confirm!.disabled = true;
@@ -260,5 +271,5 @@ export function createAssetPlacementController(options: Options) {
     if (event.key === 'Enter' && !confirm!.disabled) confirm!.click();
   });
 
-  return { handleTap, isActive: () => active, isHolding: () => holdStart !== null, startMove, update };
+  return { startRestore, handleTap, isActive: () => active, isHolding: () => holdStart !== null, startMove, update };
 }
