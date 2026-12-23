@@ -201,38 +201,22 @@ function renderStoredPlots(): void {
   }
   storedPlotsList.innerHTML = stored.map((asset) => {
     const level = asset.level ?? 1;
-    return '<article class="stored-plot-card">' +
+    return '<button type="button" class="stored-plot-card" data-restore-plot="' + asset.id + '" aria-label="انتخاب پلات سطح ' + level + '">' +
       '<div class="stored-plot-preview"><img data-plot-preview="' + level + '" alt="پلات کشاورزی سطح ' + level + '" /></div>' +
-      '<button class="restore-plot" type="button" data-restore-plot="' + asset.id + '">بازگرداندن به زمین</button>' +
-      '</article>';
+      '</button>';
   }).join('');
   hydratePlotPreviews();
 }
 
 storedPlotsList?.addEventListener('click', (event) => {
   const target = event.target;
-  if (!(target instanceof HTMLButtonElement) || !target.dataset.restorePlot) return;
-  const assetId = target.dataset.restorePlot;
-  let result: { state: AssetState; position: { x: number; z: number } } | null = null;
-  for (let z = 0; z <= 6 && !result; z++) {
-    for (let x = 0; x <= 7 && !result; x++) {
-      const attempt = restoreStoredAsset(assetState, assetId, { x, z });
-      if (attempt.ok) result = { state: attempt.state, position: { x, z } };
-    }
-  }
-  if (!result) {
-    target.textContent = 'زمین جا ندارد';
-    target.disabled = true;
-    return;
-  }
-  setAssetState(result.state);
-  const match = /^plot-(\d+)$/.exec(assetId);
-  if (match) {
-    const plotIndex = Number(match[1]);
-    farmingPlots.setPlotGridPosition(plotIndex, result.position);
-    farmingPlots.setPlotVisible(plotIndex, true);
-  }
-  renderStoredPlots();
+  if (!(target instanceof Element)) return;
+  const button = target.closest<HTMLButtonElement>('[data-restore-plot]');
+  if (!button?.dataset.restorePlot || !placement) return;
+  const asset = assetState.assets.find((item) => item.id === button.dataset.restorePlot);
+  if (!asset || asset.location.type !== 'storage') return;
+  hideInventory();
+  placement.startRestore(asset.id);
 });
 
 INITIAL_PLOTS.forEach(({ id }) => {
@@ -251,7 +235,10 @@ placement = createAssetPlacementController({
   selectAsset: selection.selectAsset,
   moveVisual: (assetId, position) => {
     const match = /^plot-(\d+)$/.exec(assetId);
-    if (match) farmingPlots.setPlotGridPosition(Number(match[1]), position);
+    if (match) {
+      farmingPlots.setPlotGridPosition(Number(match[1]), position);
+      farmingPlots.setPlotVisible(Number(match[1]), true);
+    }
   },
   storeAsset: (assetId) => {
     const result = storeWorldAsset(assetState, assetId);
