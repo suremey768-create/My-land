@@ -140,3 +140,8 @@ button { font: inherit; }
 button.stored-plot-card { display: block; padding: 5px; cursor: pointer; color: inherit; }
 .stored-plot-preview { min-height: 0; padding: 0; border: 0; }
 .stored-plot-preview img { width: 100%; height: auto; aspect-ratio: 360 / 220; }
+
+.inventory-screen[hidden] { display: none !important; }
+.inventory-screen > .inventory-sheet { box-sizing: border-box; background: #243328; color: #f0ead8; box-shadow: 0 -12px 40px #0006; animation: inventory-slide-up 180ms ease-out; }
+@keyframes inventory-slide-up { from { opacity: 0; transform: translate(-50%, 32px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .inventory-screen > .inventory-sheet { animation: none; } }
