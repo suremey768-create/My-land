@@ -229,6 +229,8 @@ placement = createAssetPlacementController({
   camera,
   scene,
   getState: () => assetState,
+  isWithinBounds: (position, footprint) => position.x >= 0 && position.z >= 0 &&
+    position.x + footprint.width <= 8 && position.z + footprint.depth <= 7,
   setState: setAssetState,
   getSelectedAssetId: selection.getSelectedAssetId,
   getAssetIdAt: selection.getAssetIdAt,
