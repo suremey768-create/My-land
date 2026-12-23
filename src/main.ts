@@ -90,8 +90,65 @@ function hydratePlotPreviews(): void {
   });
 }
 
+// Mobile inventory sheet: drag the handle to expand or collapse.
+const inventorySheet = inventoryScreen?.querySelector<HTMLElement>('.inventory-sheet');
+if (inventorySheet && inventoryScreen) {
+  const handle = document.createElement('button');
+  handle.type = 'button';
+  handle.className = 'inventory-resize-handle';
+  handle.setAttribute('aria-label', 'باز و بسته کردن ارتفاع انبار');
+  handle.setAttribute('aria-expanded', 'false');
+  inventorySheet.prepend(handle);
+  let startY = 0;
+  let dragging = false;
+  let moved = false;
+  let initialHeight = 0;
+  const setExpanded = (expanded: boolean) => {
+    inventorySheet.classList.toggle('is-expanded', expanded);
+    handle.setAttribute('aria-expanded', String(expanded));
+  };
+  handle.addEventListener('pointerdown', (event) => {
+    startY = event.clientY;
+    initialHeight = inventorySheet.getBoundingClientRect().height;
+    dragging = true;
+    moved = false;
+    handle.setPointerCapture(event.pointerId);
+  });
+  handle.addEventListener('pointermove', (event) => {
+    if (!dragging) return;
+    const delta = startY - event.clientY;
+    if (Math.abs(delta) > 5) moved = true;
+    if (moved) {
+      inventorySheet.classList.add('is-dragging');
+      const available = inventoryScreen.clientHeight;
+      inventorySheet.style.height = Math.max(available * .35, Math.min(available * .75, initialHeight + delta)) + 'px';
+    }
+  });
+  const finish = () => {
+    if (!dragging) return;
+    dragging = false;
+    if (moved) {
+      const height = inventorySheet.getBoundingClientRect().height;
+      setExpanded(height > inventoryScreen.clientHeight * .55);
+    }
+    inventorySheet.style.height = '';
+    inventorySheet.classList.remove('is-dragging');
+  };
+  handle.addEventListener('pointerup', finish);
+  handle.addEventListener('pointercancel', finish);
+  handle.addEventListener('click', () => {
+    if (moved) { moved = false; return; }
+    setExpanded(!inventorySheet.classList.contains('is-expanded'));
+  });
+  inventoryScreen.addEventListener('click', (event) => {
+    if (event.target === inventoryScreen) hideInventory();
+  });
+}
+
 function showInventory(): void {
   if (!inventoryScreen) return;
+  inventorySheet?.classList.remove('is-expanded');
+  inventorySheet?.querySelector('.inventory-resize-handle')?.setAttribute('aria-expanded', 'false');
   renderStoredPlots();
   inventoryScreen.hidden = false;
   document.body.style.overflow = 'hidden';
