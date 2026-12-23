@@ -132,3 +132,11 @@ button { font: inherit; }
 .stored-plot-preview img { display: block; width: min(100%, 360px); height: 150px; object-fit: contain; }
 .restore-plot { grid-column: 1 / -1; justify-self: stretch; min-height: 40px; }
 .storage-empty { padding: 28px 18px; border: 1px dashed #ffffff25; border-radius: 16px; color: #aebca9; text-align: center; font-size: 12px; }
+
+/* Inventory opens as a bottom sheet; plot tiles are image-only. */
+.inventory-screen { position: fixed; inset: 0; z-index: 50; background: #0008; }
+.inventory-screen > .inventory-sheet { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%, 560px); max-height: 85%; border-radius: 22px 22px 0 0; overflow-y: auto; }
+.stored-plots-list { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+button.stored-plot-card { display: block; padding: 5px; cursor: pointer; color: inherit; }
+.stored-plot-preview { min-height: 0; padding: 0; border: 0; }
+.stored-plot-preview img { width: 100%; height: auto; aspect-ratio: 360 / 220; }
