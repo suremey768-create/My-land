@@ -80,7 +80,7 @@ class Mesh:
 def build_stage(stage):
     m=Mesh()
     if stage==1:
-        stems=[((0,.015,0),(.012,.19,.005),.010)]
+        stems=[((0,0,0),(.012,.19,.005),.010)]
         leaves=[
             ((.004,.065,0),(-.105,.155,.025),.034,-.008),
             ((.006,.085,0),(.095,.205,-.018),.032,.006),
@@ -92,7 +92,7 @@ def build_stage(stage):
         positions=((-0.055,-.035),(.045,-.02),(-.015,.05),(.06,.045))
         for i,(x,z) in enumerate(positions):
             top=(x*.55,.49+(i%2)*.045,z*.55) if stage==2 else (x*.5,.48+(i%2)*.035,z*.5)
-            stems.append(((x,.012,z),top,.009 if stage==2 else .008))
+            stems.append(((x,0,z),top,.009 if stage==2 else .008))
             leaves.extend([
                 ((x*.8,.14,z),(x-.15,.31+(i%2)*.025,z+.035),.043 if stage==2 else .036,-.012),
                 ((x*.7,.22,z),(x+.13,.40,z-.035),.039 if stage==2 else .034,.01),
