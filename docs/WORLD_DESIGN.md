@@ -59,7 +59,19 @@
 - Not decided by this entry:
   - Exact dimensions and units.
   - Which screen/camera direction aligns with the plot's long axis.
-  - Whether the plot can be expanded or upgraded.
+
+### WD-006 — Progressive Land Unlocking
+- Status: Approved
+- Decision: A player starts with a small portion of their rectangular buildable plot and progressively unlocks additional land areas as they advance in the game.
+- Implications:
+  - The initial construction area is smaller than the eventual available plot.
+  - Additional buildable areas become available in stages, expanding the player's usable land over time.
+  - The land-expansion layout must remain compatible with the overall 3:1 rectangular plot footprint.
+- Not decided by this entry:
+  - The initial area size and its position within the full plot.
+  - The number, size, and order of expansion areas.
+  - The progression requirements or costs for unlocking additional land.
+  - Whether unlocking is based on levels, milestones, in-game currency, or a combination.
 
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
@@ -72,4 +84,5 @@
 3. How do players travel, trade, and interact across separate plots?
 4. What are the exact length and width of a player's plot?
 5. Which camera/screen direction aligns with the plot's long axis?
-6. Can a player's plot be expanded or upgraded?
+6. What are the initial area size and the number, size, and order of land-expansion areas?
+7. What progression requirements or costs unlock additional land?
