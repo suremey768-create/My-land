@@ -143,6 +143,19 @@
   - The precise placement of mountains, forests, plains, and coastlines around the four sides.
   - Whether the camera always shows all four sides at once on mobile screens.
 
+### WD-013 — Isometric Camera for Initial Version
+- Status: Approved
+- Decision: The initial version uses a 3D isometric camera with zoom and pan controls. Camera rotation is not available in the initial version.
+- Implications:
+  - The world and player plot must be composed to read clearly from a consistent isometric viewpoint.
+  - Zoom and pan must work comfortably on mobile touch screens.
+  - The camera framing must account for the elongated 3:1 plot and its natural surroundings.
+  - The initial camera implementation should avoid requiring rotation controls or rotation-specific UI.
+- Not decided by this entry:
+  - Exact camera angle, field of view, and default zoom level.
+  - Zoom limits and pan boundaries.
+  - Whether the underlying camera architecture should support rotation in a future version.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
