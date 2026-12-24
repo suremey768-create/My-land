@@ -630,6 +630,16 @@
 - Not decided by this entry:
   - The exact palette, color assignments by industry, and material-specific color rules.
 
+
+### WD-053 — Varied Building Heights
+- Status: Approved
+- Decision: Industrial buildings use varied heights, including low, medium, and tall structures.
+- Implications:
+  - Height variation creates a more visually interesting industrial skyline and helps distinguish facility types.
+  - Building heights must preserve readability of the plot and important gameplay objects from the isometric camera.
+- Not decided by this entry:
+  - Exact height ranges and which building categories use each height.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
