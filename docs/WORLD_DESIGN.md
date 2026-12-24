@@ -472,6 +472,17 @@
   - Whether rotation, snapping strength, and fine position offsets are supported.
   - Exact placement feedback and collision/overlap rules.
 
+
+### WD-038 — Multiple Building Size Classes
+- Status: Approved
+- Decision: Buildings may have varied sizes, broadly including small, medium, and large footprints, while following the underlying placement grid defined in WD-037.
+- Implications:
+  - Different building sizes support visual and functional variety without abandoning consistent spatial placement.
+  - Building footprints should align with the shared placement system.
+- Not decided by this entry:
+  - Exact footprint dimensions, proportions, and the number of size variants.
+  - Whether any buildings may use irregular footprints or special placement rules.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
