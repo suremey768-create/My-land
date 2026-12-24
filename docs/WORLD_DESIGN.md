@@ -537,6 +537,17 @@
   - Road shapes, widths, surface types, and placement controls.
   - Whether vehicles are required to follow roads or may also travel across open ground.
 
+
+### WD-044 — Roads Used for Vehicle Routing
+- Status: Approved
+- Decision: Vehicles use player-built roads and traffic areas for movement within the player's plot.
+- Implications:
+  - Roads have a functional gameplay role, not merely a decorative one.
+  - The road layout must provide usable connections between relevant destinations.
+- Not decided by this entry:
+  - Whether vehicles can leave roads when necessary.
+  - Detailed routing, traffic, collision, and road-connection rules.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
