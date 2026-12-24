@@ -26,7 +26,6 @@
   - Multiplayer interaction can still exist through systems such as trade, markets, transport, and events; independent plots do not imply a single-player game.
 - Still open:
   - How players travel, trade, and interact across separate plots.
-  - The shape, dimensions, and expansion rules of each player's plot.
   - Whether players can visit one another's plots and what permissions apply.
 
 ### WD-003 — Natural Surroundings Are Visual Only
@@ -51,6 +50,17 @@
   - Length-to-width ratio.
   - Whether plot dimensions can be expanded or upgraded.
 
+### WD-005 — Player Plot Aspect Ratio
+- Status: Approved
+- Decision: The rectangular player plot has a length-to-width ratio of 3:1.
+- Implications:
+  - The plot is intentionally long and narrow rather than close to square.
+  - Camera framing, construction-grid layout, and the visual surroundings must accommodate this elongated footprint.
+- Not decided by this entry:
+  - Exact dimensions and units.
+  - Which screen/camera direction aligns with the plot's long axis.
+  - Whether the plot can be expanded or upgraded.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
@@ -60,5 +70,6 @@
 1. What is the macro-structure of the world: one large continent, multiple continents, or an archipelago?
 2. How should the playable world expand: fixed world, staged expansion, or procedurally generated regions?
 3. How do players travel, trade, and interact across separate plots?
-4. What are the exact length, width, and length-to-width ratio of a player's plot?
-5. Can a player's plot be expanded or upgraded?
+4. What are the exact length and width of a player's plot?
+5. Which camera/screen direction aligns with the plot's long axis?
+6. Can a player's plot be expanded or upgraded?
