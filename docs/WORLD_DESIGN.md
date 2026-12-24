@@ -459,6 +459,19 @@
   - Exact depth and proportions of the rear, front, and side borders.
   - Whether the rear border is deeper by a fixed ratio or by a fixed world-space distance.
 
+
+### WD-037 — Grid-Based Placement with a Free-Placement Feel
+- Status: Approved
+- Decision: Building placement uses a hybrid approach: placement appears flexible to the player, while an underlying grid governs positioning.
+- Implications:
+  - The grid provides consistent spatial alignment and a reliable basis for placement validation, spacing, and future building interactions.
+  - The interface should avoid making placement feel rigid or visibly constrained to obvious square cells.
+  - The underlying grid can support predictable object footprints and efficient spatial calculations.
+- Not decided by this entry:
+  - Grid cell dimensions and whether different object types use different footprint sizes.
+  - Whether rotation, snapping strength, and fine position offsets are supported.
+  - Exact placement feedback and collision/overlap rules.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
