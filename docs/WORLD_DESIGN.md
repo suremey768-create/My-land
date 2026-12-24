@@ -929,3 +929,15 @@
   - Whether inputs can be sourced from other players.
   - How inventory is allocated between market purchases and in-house production.
 
+### WD-079 — Hybrid Product Storage
+- Status: Approved
+- Decision: Factories have limited built-in storage capacity for their produced goods. Players can build separate warehouses to provide additional storage capacity.
+- Implications:
+  - Production does not require a separate warehouse immediately.
+  - Dedicated warehouses support larger-scale production and inventory management.
+- Not decided by this entry:
+  - Exact built-in factory storage capacity.
+  - Warehouse sizes, costs, and upgrade rules.
+  - Whether warehouses are shared across facilities or require transport links.
+  - What happens when all available storage is full.
+
