@@ -6,11 +6,11 @@ import { WORLD_CONFIG } from '../core/WorldConfig';
  * Shared placement/build grid. Minor cells show fine positioning;
  * stronger lines mark every 2x2 plot-sized block.
  */
-export function createPlacementGrid(scene: THREE.Scene) {
+export function createPlacementGrid(parent: THREE.Object3D) {
   const group = new THREE.Group();
   group.visible = false;
   group.renderOrder = 2;
-  scene.add(group);
+  parent.add(group);
 
   const tile = GRID_CONFIG.tileSize;
   const minX = 0;
@@ -49,7 +49,7 @@ export function createPlacementGrid(scene: THREE.Scene) {
   return {
     setVisible(visible: boolean) { group.visible = visible; },
     dispose() {
-      scene.remove(group);
+      parent.remove(group);
       minorGeometry.dispose();
       majorGeometry.dispose();
       (minorLines.material as THREE.Material).dispose();
