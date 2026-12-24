@@ -964,3 +964,16 @@
   - Whether a factory's own built-in storage is directly available to its production process.
   - Whether warehouse-to-factory and factory-to-warehouse transfers are automatically dispatched or require player configuration.
   - The exact loading, unloading, and transfer-capacity rules.
+
+### WD-082 — Player-Configured, Automatically Executed Supply Transfers
+- Status: Approved
+- Decision: The player specifies the source facility or warehouse and the destination factory for a supply flow. The game then automatically manages the required vehicle dispatches and transfers according to the destination factory's needs.
+- Implications:
+  - Players retain control over where a factory obtains its inputs and where those inputs are sent.
+  - Players do not need to create a separate manual transport mission for every shipment.
+  - Automatic dispatch must operate within the existing vehicle, road-access, route, stopping-position, and storage-capacity rules.
+  - Supply configuration is distinct from the execution of individual deliveries.
+- Not decided by this entry:
+  - Whether the player sets a target stock level, a minimum threshold, or another replenishment rule.
+  - How the system prioritizes multiple factories competing for the same source inventory or vehicles.
+  - How it behaves when the source has insufficient stock, vehicles are unavailable, or a route is blocked.
