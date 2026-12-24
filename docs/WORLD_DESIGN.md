@@ -989,3 +989,15 @@
   - Whether the target is configured separately for each input material or as a combined factory setting.
   - Whether replenishment fills all the way to the target or uses shipment batches.
   - How target stock is constrained by available storage, source inventory, vehicle capacity, and transport availability.
+
+### WD-084 — Player-Defined Factory Supply Priority
+- Status: Approved
+- Decision: The player can assign supply priorities to factories connected to the same source inventory. When available stock is insufficient to satisfy all replenishment needs, the automatic supply system serves higher-priority factories first.
+- Implications:
+  - Players can protect critical production chains when source materials are scarce.
+  - Supply allocation remains a strategic player decision while individual dispatches remain automated.
+  - The priority rule applies when factories compete for the same available source inventory.
+- Not decided by this entry:
+  - The number of priority levels and their user-interface representation.
+  - How factories at the same priority level share limited stock.
+  - Whether priorities apply across all input materials or can be configured separately by material.
