@@ -504,6 +504,17 @@
 - Not decided by this entry:
   - Which specific buildings, if any, require fixed orientation.
 
+
+### WD-041 — Placeable Industrial Equipment and Vehicles
+- Status: Approved
+- Decision: Players can place both buildings and non-building assets such as industrial machinery, equipment, storage units, and vehicles on their own plots.
+- Implications:
+  - The player's plot supports a broader industrial layout rather than buildings alone.
+  - Placeable assets should use a coherent placement system, while behavior can differ by asset type: some assets are stationary and others can move.
+- Not decided by this entry:
+  - Which asset categories are directly placeable, movable, or restricted to predefined positions.
+  - Whether every asset uses the same footprint, rotation, and placement rules.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
