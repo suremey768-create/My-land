@@ -1001,3 +1001,10 @@
   - The number of priority levels and their user-interface representation.
   - How factories at the same priority level share limited stock.
   - Whether priorities apply across all input materials or can be configured separately by material.
+
+### WD-085 — Request Order for Equal Supply Priority
+- Status: Approved
+- Decision: When factories with equal supply priority compete for insufficient stock at the same source, replenishment requests are served in the order they were received (first come, first served).
+- Not decided by this entry:
+  - Handling simultaneous requests and partial shipments.
+  - Whether waiting requests retain their position after a configuration change.
