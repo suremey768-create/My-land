@@ -850,3 +850,14 @@
   - The exact categories of buildings that require road access.
   - Whether access is checked at placement time, when assigning a task, or both.
 
+### WD-072 — Road Access Validation Before Vehicle Operations
+- Status: Approved
+- Decision: If a player assigns a vehicle-based operation to a building or facility without valid road access, the game prevents that operation from starting and clearly indicates that road access must be provided first.
+- Implications:
+  - Road access is validated when a vehicle-based operation is requested, not imposed on every building at construction time.
+  - The player receives actionable feedback explaining why the operation cannot begin.
+  - Once valid road access is established, the operation can proceed subject to the normal logistics rules.
+- Not decided by this entry:
+  - The exact user-interface message and visual indicator.
+  - The detailed criteria for a valid road connection.
+
