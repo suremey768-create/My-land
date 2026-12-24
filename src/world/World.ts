@@ -7,8 +7,8 @@ import { createFarmingPlots } from './FarmingPlots';
 import type { FarmingPlots } from './FarmingPlots';
 
 /**
- * Composes the shared 3D world.
- * Decorative vegetation is intentionally disabled while the placement system is built.
+ * Composes the playable parcel and its surrounding natural 3D environment.
+ * Terrain scenery is static and instanced where practical to limit draw calls.
  */
 export function createWorld(scene: THREE.Scene): FarmingPlots {
   scene.background = new THREE.Color(WORLD_PALETTE.atmosphere);
