@@ -590,6 +590,16 @@
 - Not decided by this entry:
   - Exact dimensions, grid-cell count, and the precise starter building capacity.
 
+
+### WD-049 — Empty Starting Plot
+- Status: Approved
+- Decision: The player's starting unlocked land section is empty at the beginning of the game; no buildings or equipment are pre-placed.
+- Implications:
+  - Players create their own initial layout and decide where to place their first buildings and equipment.
+  - The starting experience should provide clear guidance so an empty plot does not feel confusing or directionless.
+- Not decided by this entry:
+  - The exact tutorial, starter objectives, and initial asset acquisition flow.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
