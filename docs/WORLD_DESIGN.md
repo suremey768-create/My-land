@@ -895,3 +895,14 @@
   - Whether road removal requires a confirmation step.
   - Whether road removal itself has an additional cost.
 
+### WD-076 — Prevent Road Removal While Occupied by a Moving Vehicle
+- Status: Approved
+- Decision: A road segment currently occupied by a moving vehicle cannot be removed until the vehicle has cleared that segment.
+- Implications:
+  - Road-removal validation must detect vehicles currently occupying the affected segment.
+  - The player is prevented from removing the occupied segment and may retry after the vehicle passes.
+  - This avoids deleting road space from underneath a moving vehicle and keeps vehicle movement predictable.
+- Not decided by this entry:
+  - The exact user-interface feedback shown when removal is blocked.
+  - Whether a multi-segment removal action is rejected entirely or only the occupied segments are excluded.
+
