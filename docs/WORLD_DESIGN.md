@@ -273,6 +273,21 @@
   - Exact ground material and vegetation density within the buffer.
   - Precise locations where hills, forests, and distant mountains begin.
 
+
+### WD-023 — Large Dense Forest Clusters
+- Status: Approved
+- Decision: Forests in the natural surroundings are arranged as several distinct, relatively large and dense clusters rather than as uniformly scattered individual trees.
+- Implications:
+  - Forest clusters create recognizable natural masses and a clearer visual identity.
+  - Open plains and other natural clearings remain between forest clusters to preserve visual breathing room.
+  - Tree density and cluster placement must preserve visibility of the player's plot from the isometric camera.
+  - The same forest-cluster layout is used for all players, consistent with WD-011.
+  - Cluster-based placement can help manage vegetation density and mobile rendering performance.
+- Not decided by this entry:
+  - Number, size, shape, and exact positions of forest clusters.
+  - Tree species, variation, and internal density.
+  - Whether smaller isolated trees appear outside the main clusters.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
