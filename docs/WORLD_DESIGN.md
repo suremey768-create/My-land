@@ -130,6 +130,19 @@
   - The exact arrangement and proportions of mountains, forests, plains, and coastlines.
   - Whether the environment has purely static visuals or limited ambient animation.
 
+### WD-012 — Buildable Plot Surrounded on All Sides
+- Status: Approved
+- Decision: The player's rectangular buildable plot is positioned within a larger natural environment, with natural surroundings visible on all four sides.
+- Implications:
+  - The buildable plot reads as a distinct developed area embedded within the surrounding landscape.
+  - The surrounding environment frames the plot from every side rather than appearing only as a distant backdrop on one edge.
+  - This composition applies consistently to all players, in accordance with WD-011.
+  - Natural surroundings remain visual-only and non-interactive, in accordance with WD-003.
+- Not decided by this entry:
+  - The exact distance between the plot boundary and the visible edge of the surrounding environment.
+  - The precise placement of mountains, forests, plains, and coastlines around the four sides.
+  - Whether the camera always shows all four sides at once on mobile screens.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
