@@ -40,6 +40,17 @@
 - Scope note:
   - This decision applies to the natural surroundings outside the player's plot. It does not decide whether decorative objects or landscaping features can be placed inside the player's plot.
 
+### WD-004 — Rectangular Player Buildable Plot
+- Status: Approved
+- Decision: Each player's flat, buildable plot has a rectangular footprint.
+- Implications:
+  - The construction area uses a rectangular boundary.
+  - The shape should be considered when designing the camera framing, placement grid, and surrounding visual environment.
+- Not decided by this entry:
+  - Exact length and width.
+  - Length-to-width ratio.
+  - Whether plot dimensions can be expanded or upgraded.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
@@ -49,4 +60,5 @@
 1. What is the macro-structure of the world: one large continent, multiple continents, or an archipelago?
 2. How should the playable world expand: fixed world, staged expansion, or procedurally generated regions?
 3. How do players travel, trade, and interact across separate plots?
-4. What are the shape, dimensions, and expansion rules of a player's buildable plot?
+4. What are the exact length, width, and length-to-width ratio of a player's plot?
+5. Can a player's plot be expanded or upgraded?
