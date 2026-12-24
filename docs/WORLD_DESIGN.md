@@ -684,3 +684,15 @@
 7. What progression requirements or costs unlock additional land?
 8. What is the precise section grid and unlock sequence needed to maintain symmetry around the central starting area?
 9. What is the exact arrangement and proportion of natural region types around the shared player-plot environment?
+
+### WD-057 — Stylized Semi-Realistic Vehicles
+- Status: Approved
+- Decision: Vehicles used within the player's plot, such as trucks, tractors, and forklifts, use a stylized semi-realistic visual style with simplified forms and restrained detail, consistent with industrial buildings and machinery.
+- Implications:
+  - Vehicles should be readily recognizable by type while fitting the established world art direction.
+  - Detail density should be controlled to preserve clear readability and efficient mobile rendering.
+  - Vehicle designs should remain visually coherent with the machinery and buildings defined in WD-051 and WD-055.
+- Not decided by this entry:
+  - Specific vehicle models, proportions, colors, and category-specific details.
+  - Whether different vehicle classes use distinct visual treatments beyond their recognizable forms.
+
