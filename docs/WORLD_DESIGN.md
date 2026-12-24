@@ -884,3 +884,14 @@
   - Whether road removal itself has an additional demolition cost.
   - Whether removed road materials have any separate salvage value.
 
+### WD-075 — Roads Cannot Be Moved Directly
+- Status: Approved
+- Decision: In the initial version, players cannot directly move or relocate an existing road. To change a road's route, the player removes the old road and constructs a new one.
+- Implications:
+  - Road layout changes use the existing removal and construction rules.
+  - Removed roads do not refund their original construction cost, as defined in WD-074.
+  - The road-building system avoids a separate relocation mechanic and its associated validation and cost rules.
+- Not decided by this entry:
+  - Whether road removal requires a confirmation step.
+  - Whether road removal itself has an additional cost.
+
