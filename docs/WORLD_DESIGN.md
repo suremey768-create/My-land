@@ -96,6 +96,17 @@
   - The precise order and symmetry of later unlocks.
   - How the central starting section and expansion sections are arranged while preserving the overall 3:1 footprint.
 
+### WD-009 — Symmetrical Land Unlocking
+- Status: Approved
+- Decision: Additional land sections unlock symmetrically around the central starting area, rather than allowing the player to choose an arbitrary side or isolated section first.
+- Implications:
+  - The expansion sequence should keep the unlocked buildable area visually and spatially balanced around the center.
+  - The sequence must remain compatible with the overall 3:1 rectangular footprint.
+  - Unlocking remains staged and adjacent, as defined by WD-006 and WD-007.
+- Not decided by this entry:
+  - Whether symmetry is maintained across both axes at every stage or in paired expansion steps.
+  - The exact section grid and unlock sequence.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
@@ -109,4 +120,4 @@
 5. Which camera/screen direction aligns with the plot's long axis?
 6. What are the initial area size and the number and dimensions of land sections?
 7. What progression requirements or costs unlock additional land?
-8. What is the precise order and symmetry of land unlocks around the central starting area?
+8. What is the precise section grid and unlock sequence needed to maintain symmetry around the central starting area?
