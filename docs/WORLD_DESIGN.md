@@ -696,3 +696,14 @@
   - Specific vehicle models, proportions, colors, and category-specific details.
   - Whether different vehicle classes use distinct visual treatments beyond their recognizable forms.
 
+### WD-058 — Natural Vehicle Movement Animation
+- Status: Approved
+- Decision: Moving vehicles use restrained movement animations that communicate natural operation, including wheel rotation, steering or visible directional changes, and smooth turning where appropriate.
+- Implications:
+  - Vehicle motion should feel more natural than simple rigid translation while remaining readable from the isometric camera.
+  - Animation detail should be proportional to vehicle type and movement context.
+  - Movement and animation must remain efficient for mobile performance.
+- Not decided by this entry:
+  - Exact steering, wheel, suspension, and turning behaviors for each vehicle class.
+  - Vehicle speeds, acceleration, braking, and traffic interaction rules.
+
