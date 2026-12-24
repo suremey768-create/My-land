@@ -42,6 +42,13 @@ npm install
 npm run dev
 ```
 
+## World map foundation
+
+- The complete player parcel is a 3:1 rectangle, with its long axis running into the depth of the view.
+- The initial buildable area is centered; the two matching end sections are visible but locked.
+- Locked sections use a darker version of the same ground surface and subtle surface-only boundaries.
+- The surrounding terrain is a visual backdrop; detailed hills, forests, mountains, river, and coast are subsequent map passes.
+
 ## Status
 
-Project foundation. The first playable scene is the next implementation milestone.
+The first map-foundation implementation is in progress on `feature/world-map-foundation`.
