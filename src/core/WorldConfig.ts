@@ -11,11 +11,19 @@ export const WORLD_CONFIG = {
     exposure: 1.15,
   },
   fog: {
-    near: 22,
-    far: 48,
+    near: 28,
+    far: 68,
+  },
+  map: {
+    // The existing 7x7 placement area forms the centered starting parcel.
+    initialGridCells: 7,
+    centerX: -0.4,
+    centerZ: 1.2,
+    landWidth: 5.6,
+    landDepth: 16.8,
   },
   camera: {
-    frustumSize: 13,
+    frustumSize: 14.5,
     minZoom: 0.72,
     maxZoom: 1.8,
   },
