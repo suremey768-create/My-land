@@ -839,3 +839,14 @@
   - Whether roads may pass beneath other non-building assets.
   - Whether buildings require a road connection or direct access to a road.
 
+### WD-071 — Road Access Required Only for Vehicle-Served Facilities
+- Status: Approved
+- Decision: Only operational buildings and facilities that receive, dispatch, or otherwise require vehicle traffic must have road access. Buildings that do not use vehicles are not required to connect to the road network.
+- Implications:
+  - Road connectivity is determined by a building's operational role, not by a universal rule for all buildings.
+  - Players retain flexibility when placing buildings that do not participate in vehicle logistics.
+  - Vehicle-served facilities must provide valid access to the road network and their designated stopping positions.
+- Not decided by this entry:
+  - The exact categories of buildings that require road access.
+  - Whether access is checked at placement time, when assigning a task, or both.
+
