@@ -906,3 +906,14 @@
   - The exact user-interface feedback shown when removal is blocked.
   - Whether a multi-segment removal action is rejected entirely or only the occupied segments are excluded.
 
+### WD-077 — Prevent Road Removal That Disconnects Active Vehicle Routes
+- Status: Approved
+- Decision: The game prevents removal of a road segment if doing so would leave an active vehicle operation without a valid route to its destination. The player must establish a valid alternative route before removing the segment.
+- Implications:
+  - Road-removal validation checks the impact on active vehicle routes.
+  - Existing vehicle operations are not knowingly left without a valid route by a confirmed road-removal action.
+  - The player receives clear feedback that an alternative route is required before removal.
+- Not decided by this entry:
+  - Whether the validation considers only vehicles currently moving or all active assigned trips.
+  - The exact user-interface feedback and route-preview behavior.
+
