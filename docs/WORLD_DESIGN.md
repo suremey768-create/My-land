@@ -941,3 +941,14 @@
   - Whether warehouses are shared across facilities or require transport links.
   - What happens when all available storage is full.
 
+### WD-080 — Production Stops When Storage Is Full
+- Status: Approved
+- Decision: When a factory's available storage capacity is full, that factory's production stops until storage space becomes available.
+- Implications:
+  - Produced goods are not silently discarded to make room for continued production.
+  - Storage capacity and the removal or dispatch of stored goods directly affect production continuity.
+  - The rule applies to the factory's own available storage; separate warehouse capacity contributes only according to the storage-access rules defined by the logistics system.
+- Not decided by this entry:
+  - Whether a factory can use capacity in a separate warehouse directly or must transfer goods through vehicles.
+  - Whether production resumes automatically as soon as sufficient space becomes available.
+  - Whether partially completed production cycles pause and resume or restart.
