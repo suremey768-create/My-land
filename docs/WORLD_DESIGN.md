@@ -435,6 +435,18 @@
   - Exact tree count, species, scale, spacing, and placement.
   - Whether any hill areas should remain entirely tree-free.
 
+### WD-035 — Compact Surrounding Natural Environment
+- Status: Approved
+- Decision: The natural environment surrounding each player's buildable plot is compact, with nearby scenery and a relatively narrow visual border.
+- Implications:
+  - The player's plot remains the clear visual focus.
+  - Natural features should be arranged close enough to read clearly in the isometric mobile view without requiring a very large surrounding scene.
+  - This is a scale direction, not a finalized numeric dimension; the environment must still provide enough room for the previously approved plains, hills, forests, mountains, river, and coast.
+  - The same environment scale and layout apply to all players, consistent with WD-011.
+- Not decided by this entry:
+  - Exact dimensions, border widths, and distances between individual natural features.
+  - Whether every natural feature must be visible simultaneously from the default camera framing.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
