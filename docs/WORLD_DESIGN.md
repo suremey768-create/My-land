@@ -707,3 +707,14 @@
   - Exact steering, wheel, suspension, and turning behaviors for each vehicle class.
   - Vehicle speeds, acceleration, braking, and traffic interaction rules.
 
+### WD-059 — Subtle Idle Animations for Active Stationary Vehicles
+- Status: Approved
+- Decision: Stationary vehicles may show subtle idle animations when their engines or systems are active, such as illuminated lights or gentle engine vibration. Vehicles that are switched off remain visually still.
+- Implications:
+  - Idle animation communicates that a stationary vehicle is active without requiring it to move.
+  - Effects should be subtle, context-appropriate, and limited to vehicles whose operating state justifies them.
+  - Idle effects must remain lightweight and suitable for mobile performance.
+- Not decided by this entry:
+  - Which vehicle classes support idle effects and which specific effects they use.
+  - Exact animation intensity, timing, and operating-state rules.
+
