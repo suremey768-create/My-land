@@ -548,6 +548,16 @@
   - Whether vehicles can leave roads when necessary.
   - Detailed routing, traffic, collision, and road-connection rules.
 
+
+### WD-045 — Locked Land Remains Visible
+- Status: Approved
+- Decision: The full final plot is visible from the beginning, including sections that have not yet been unlocked; locked sections cannot be used for construction.
+- Implications:
+  - Players can see the overall size and shape of the land they may eventually develop.
+  - The visible locked area communicates future expansion without hiding it behind fog or omitting it from the scene.
+- Not decided by this entry:
+  - The exact visual treatment used to distinguish locked sections from unlocked sections.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
