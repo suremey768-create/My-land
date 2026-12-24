@@ -917,3 +917,15 @@
   - Whether the validation considers only vehicles currently moving or all active assigned trips.
   - The exact user-interface feedback and route-preview behavior.
 
+### WD-078 — Dual Supply of Industrial Inputs
+- Status: Approved
+- Decision: Players can obtain industrial input materials either by purchasing them from the market or by producing them through their own buildings and facilities.
+- Implications:
+  - New players can begin production without first building a complete upstream supply chain.
+  - Players can invest in self-sufficient or partially integrated production chains as they progress.
+  - Market purchasing and in-house production are both valid supply paths for factory inputs.
+- Not decided by this entry:
+  - Market availability, pricing, and trading rules.
+  - Whether inputs can be sourced from other players.
+  - How inventory is allocated between market purchases and in-house production.
+
