@@ -245,6 +245,20 @@
   - The exact materials, colors, and transition width.
   - Whether the transition is flush or uses a subtle non-obstructive visual bevel.
 
+
+### WD-021 — Varied Natural Elevation Around the Plot
+- Status: Approved
+- Decision: The natural environment surrounding the player's flat buildable plot has varied elevation, including gentle nearby hills and higher distant terrain such as mountains. The player's own buildable plot remains flat.
+- Implications:
+  - The surrounding landscape should create visual depth and a believable natural setting around the developed plot.
+  - Elevation changes remain outside the buildable plot and do not alter its level construction surface.
+  - The terrain profile must preserve clear visibility of the player's plot and important gameplay objects from the isometric camera.
+  - The same elevation layout is used for all players, consistent with WD-011.
+- Not decided by this entry:
+  - Exact hill and mountain heights, distances, slopes, and placement.
+  - Whether distant terrain forms a continuous horizon or separate landforms.
+  - The detailed transition between the flat plot edge and surrounding terrain.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
