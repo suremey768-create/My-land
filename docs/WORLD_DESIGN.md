@@ -742,3 +742,15 @@
   - The pathfinding algorithm and route optimization criteria.
   - Behavior when no valid route exists or a route becomes blocked.
 
+### WD-062 — Automatic Rerouting Around Blocked Routes
+- Status: Approved
+- Decision: When a vehicle's current route becomes blocked, the game attempts to find a valid alternative route automatically and continue the trip. If no valid alternative exists, the vehicle waits until a route becomes available.
+- Implications:
+  - Rerouting should work with the automatic route-finding system defined in WD-061.
+  - Vehicles should not become permanently stuck merely because their original route is temporarily blocked.
+  - Rerouting and blockage checks should remain efficient and predictable for mobile performance.
+- Not decided by this entry:
+  - How often the system retries route finding.
+  - How blockages are detected and what qualifies as a valid alternative route.
+  - Whether players receive a notification when no alternative route is available.
+
