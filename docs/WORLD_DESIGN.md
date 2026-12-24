@@ -395,6 +395,20 @@
   - The transition from the nearer hills to the separate distant mountain masses defined in WD-024.
   - Whether the hills form continuous ridges or separate low rolling forms.
 
+### WD-032 — Mixed Hill Arrangement
+- Status: Approved
+- Decision: The surrounding hills use a combination of separate standalone hills and smaller connected rolling rises, rather than a single continuous ridge system or only isolated hills.
+- Implications:
+  - The mixed arrangement creates a varied, natural-looking terrain silhouette.
+  - The arrangement complements the graduated hill heights defined in WD-031: lower forms remain nearer the plot and taller forms occur farther away.
+  - Hill placement and connected rises must preserve visibility of the player's plot and important gameplay objects from the isometric camera.
+  - The same hill arrangement is used for all players, consistent with WD-011.
+  - All hills remain outside the flat buildable plot and visual-only under WD-003 and WD-021.
+- Not decided by this entry:
+  - Exact number, size, shape, spacing, and placement of individual hills and connected rises.
+  - The precise balance between standalone hills and connected formations.
+  - Detailed slope profiles and terrain transitions.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
