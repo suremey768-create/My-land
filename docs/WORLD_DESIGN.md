@@ -328,6 +328,18 @@
   - Whether the major river visually meets the sea.
   - Shoreline materials, beach width, and coastal vegetation.
 
+
+### WD-027 — River Connects to the Sea
+- Status: Approved
+- Decision: The major winding river visually flows into and connects with the sea within the surrounding natural environment.
+- Implications:
+  - The river and coastline form one coherent geographic system rather than unrelated water features.
+  - The river mouth and its transition into the sea should read as geographically believable from the isometric camera.
+  - Both features remain outside the player's buildable plot and visual-only under WD-003.
+  - The same river-to-sea layout is used for all players.
+- Not decided by this entry:
+  - Exact river route, mouth location, delta or estuary form, and coastline geometry.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
