@@ -447,6 +447,18 @@
   - Exact dimensions, border widths, and distances between individual natural features.
   - Whether every natural feature must be visible simultaneously from the default camera framing.
 
+### WD-036 — Deeper Natural Border Behind the Plot
+- Status: Approved
+- Decision: The natural border behind the player's plot is deeper than the borders on the other three sides.
+- Implications:
+  - The added depth behind the plot provides more room for the isometric view to show forests, hills, and distant mountains.
+  - The side and front borders remain comparatively compact, preserving the player's plot as the visual focus.
+  - This is a relative layout decision; exact dimensions and ratios remain open.
+  - The same arrangement applies to all players, consistent with WD-011.
+- Not decided by this entry:
+  - Exact depth and proportions of the rear, front, and side borders.
+  - Whether the rear border is deeper by a fixed ratio or by a fixed world-space distance.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
