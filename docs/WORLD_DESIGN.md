@@ -494,6 +494,16 @@
   - Whether every building supports rotation or some have a fixed orientation.
   - The exact rotation control and placement-preview behavior.
 
+
+### WD-040 — Default Rotation Support for Buildings
+- Status: Approved
+- Decision: All buildings support 90-degree incremental rotation by default, unless a specific building has a justified technical or design constraint requiring a fixed orientation.
+- Implications:
+  - Rotation support is the standard behavior rather than a per-building exception that must be designed from scratch.
+  - Any fixed-orientation exception must be intentional and documented for that building.
+- Not decided by this entry:
+  - Which specific buildings, if any, require fixed orientation.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
