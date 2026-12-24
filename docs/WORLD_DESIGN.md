@@ -1036,3 +1036,12 @@
 - Not decided by this entry:
   - None for this decision.
   - Handling of partially completed production cycles.
+
+### WD-089 — Manual Restart After Storage-Full توقف
+- Status: Approved
+- Decision: When production stops because the factory's available storage is full, it remains stopped even after storage space becomes available. The player must issue a manual restart command.
+- Implications:
+  - Freeing storage space does not automatically restart production.
+  - The player retains explicit control over restarting a factory after a storage-capacity interruption.
+- Not decided by this entry:
+  - Whether this restart rule shares the per-factory automatic/manual setting defined in WD-088, or is always manual.
