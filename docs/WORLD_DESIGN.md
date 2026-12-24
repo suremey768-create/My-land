@@ -233,6 +233,18 @@
   - Whether the boundary is marked by a low wall, curb, fence, material change, or another visual treatment.
   - Exact boundary thickness, height, color, and material.
 
+
+### WD-020 — Material-Only Plot Boundary
+- Status: Approved
+- Decision: The rectangular buildable plot is separated visually from the surrounding natural environment only through a clear change in surface material. There is no physical boundary object such as a wall, curb, or fence.
+- Implications:
+  - The plot boundary remains straight, geometric, and easy to identify, consistent with WD-019.
+  - The material transition must clearly distinguish buildable ground from the surrounding natural terrain without creating a physical obstacle.
+  - The boundary treatment should remain visually restrained and consistent across all players.
+- Not decided by this entry:
+  - The exact materials, colors, and transition width.
+  - Whether the transition is flush or uses a subtle non-obstructive visual bevel.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
