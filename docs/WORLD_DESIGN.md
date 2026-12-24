@@ -515,6 +515,17 @@
   - Which asset categories are directly placeable, movable, or restricted to predefined positions.
   - Whether every asset uses the same footprint, rotation, and placement rules.
 
+
+### WD-042 — Vehicle Movement Within the Player Plot
+- Status: Approved
+- Decision: Vehicles can move within the player's own plot.
+- Implications:
+  - Vehicles can travel between relevant locations such as warehouses, factories, and loading areas.
+  - Vehicle movement can make industrial operations visible within the player's space.
+- Not decided by this entry:
+  - Whether routes are manually assigned or selected automatically.
+  - Traffic rules, pathfinding details, movement speed, and collision behavior.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
