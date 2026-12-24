@@ -291,7 +291,7 @@ def write_glb(mesh, path, label):
         file.write(struct.pack("<4sII", b"glTF", 2, total))
         file.write(struct.pack("<I4s", len(chunk), b"JSON"))
         file.write(chunk)
-        file.write(struct.pack("<I4s", len(binary), b"BIN\\0"))
+        file.write(struct.pack("<I4s", len(binary), b"BIN\0"))
         file.write(binary)
 
 def main():
