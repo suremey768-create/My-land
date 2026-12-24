@@ -353,6 +353,20 @@
   - Beach width, sand color, shoreline slope, and the exact curvature of the coast.
   - Whether small rocks or limited coastal vegetation appear as minor details.
 
+
+### WD-029 — Mostly Green Plains with Limited Dry-Grass Patches
+- Status: Approved
+- Decision: The open plains around the player's plot are predominantly green, with limited patches of dry grass in yellow and brown tones.
+- Implications:
+  - The surrounding landscape retains an overall green and lively appearance without looking uniformly saturated or artificial.
+  - Dry-grass patches provide restrained natural variation and visual texture.
+  - Vegetation remains part of the visual-only, non-interactive environment defined in WD-003.
+  - The same vegetation treatment is used for all players, consistent with WD-011.
+- Not decided by this entry:
+  - Exact proportions, distribution, and size of dry-grass patches.
+  - Seasonal variation, if any, in the future.
+  - Specific grass species and asset details.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
