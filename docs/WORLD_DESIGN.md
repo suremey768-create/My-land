@@ -107,6 +107,18 @@
   - Whether symmetry is maintained across both axes at every stage or in paired expansion steps.
   - The exact section grid and unlock sequence.
 
+### WD-010 — Diverse Natural Surroundings
+- Status: Approved
+- Decision: The visual environment surrounding each player's buildable plot uses varied natural regions, including mountains, forests, plains, and coastlines. These surroundings remain visual-only and non-interactive under WD-003.
+- Implications:
+  - The environment should feel geographically varied rather than using a single repeated backdrop.
+  - Natural regions provide visual identity, atmosphere, and a sense of place around the player's plot.
+  - Variation must not introduce buildable areas, resource extraction, harvesting, or other economic interactions outside the player's plot.
+- Not decided by this entry:
+  - Which natural region types appear together around one plot.
+  - Their exact positions, proportions, transitions, and visual density.
+  - Whether different players receive different surrounding-region combinations.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
@@ -121,3 +133,4 @@
 6. What are the initial area size and the number and dimensions of land sections?
 7. What progression requirements or costs unlock additional land?
 8. What is the precise section grid and unlock sequence needed to maintain symmetry around the central starting area?
+9. How are natural region types arranged, proportioned, and varied around player plots?
