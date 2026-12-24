@@ -600,6 +600,16 @@
 - Not decided by this entry:
   - The exact tutorial, starter objectives, and initial asset acquisition flow.
 
+
+### WD-050 — Guided First Industrial Setup
+- Status: Approved
+- Decision: The game guides the player through the first industrial setup in stages, while allowing the player to choose where buildings and equipment are placed.
+- Implications:
+  - Early guidance helps players understand the basic placement and setup loop.
+  - Guidance should teach rather than force exact coordinates or a single rigid layout.
+- Not decided by this entry:
+  - The exact tutorial steps, objectives, pacing, and whether guidance can be skipped.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
