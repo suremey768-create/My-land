@@ -294,7 +294,8 @@ placement = createAssetPlacementController({
   scene,
   getState: () => assetState,
   isWithinBounds: (position, footprint) => position.x >= 0 && position.z >= 0 &&
-    position.x + footprint.width <= 8 && position.z + footprint.depth <= 7,
+    position.x + footprint.width <= WORLD_CONFIG.map.initialGridCells &&
+    position.z + footprint.depth <= WORLD_CONFIG.map.initialGridCells,
   setState: setAssetState,
   getSelectedAssetId: selection.getSelectedAssetId,
   getAssetIdAt: selection.getAssetIdAt,
