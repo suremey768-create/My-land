@@ -234,7 +234,7 @@ function addRollingHills(parent: THREE.Object3D, centerX: number, centerZ: numbe
       for (let ix = 0; ix < nx; ix++) {
         const a = iz * (nx + 1) + ix;
         const b = a + nx + 1;
-        indices.push(a, a + 1, b, a + 1, b + 1, b);
+        indices.push(a, b, a + 1, a + 1, b, b + 1);
       }
     }
     const geometry = new THREE.BufferGeometry();
