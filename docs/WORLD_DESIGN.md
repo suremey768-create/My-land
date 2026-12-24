@@ -381,6 +381,20 @@
   - Exact number, species, size variation, and placement of individual trees.
   - Whether scattered trees are concentrated near forest edges, riverbanks, or distributed more broadly across the plains.
 
+### WD-031 — Graduated Hill Heights Around the Plains
+- Status: Approved
+- Decision: The surrounding terrain uses a progression of hill heights: shorter, gentler hills nearer the player's plot and taller, more pronounced hills farther away.
+- Implications:
+  - The gradual height progression adds depth and visual scale to the landscape.
+  - The open plain buffer remains between the plot and the more varied raised terrain, consistent with WD-022.
+  - Hill silhouettes and slopes must preserve visibility of the player's plot and important gameplay objects from the isometric camera.
+  - The same terrain-height arrangement is used for all players, consistent with WD-011.
+  - The player's buildable plot remains completely flat, consistent with WD-021.
+- Not decided by this entry:
+  - Exact hill heights, slope profiles, spacing, and placement.
+  - The transition from the nearer hills to the separate distant mountain masses defined in WD-024.
+  - Whether the hills form continuous ridges or separate low rolling forms.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
