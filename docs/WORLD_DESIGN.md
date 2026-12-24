@@ -640,6 +640,16 @@
 - Not decided by this entry:
   - Exact height ranges and which building categories use each height.
 
+
+### WD-054 — Restrained Building Animations
+- Status: Approved
+- Decision: A limited number of important buildings may have subtle animated details, such as rotating fans, chimney smoke, or warning lights.
+- Implications:
+  - Animation is selective and supports visual identity rather than making every building continuously animated.
+  - Effects should remain restrained and must not distract from gameplay or impair mobile performance.
+- Not decided by this entry:
+  - Which specific buildings receive animations and the exact effects used.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
