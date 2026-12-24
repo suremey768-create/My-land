@@ -16,6 +16,20 @@
   - Resource distribution.
   - Land ownership and multiplayer boundaries.
 
+### WD-002 — Independent Player Plots and Natural Surroundings
+- Status: Approved
+- Decision: Each player owns or controls a separate, independent, flat buildable plot. Player plots are not physically contiguous with one another. Natural features such as mountains, forests, and seas belong to the surrounding world and are outside the player's buildable plot.
+- Implications:
+  - The player's primary development area is a level, buildable surface suitable for placing and expanding facilities.
+  - Natural surroundings provide geographic context and visual identity, but are not part of the player's construction area.
+  - The world design must not assume that neighboring players' plots share borders.
+  - Multiplayer interaction can still exist through systems such as trade, markets, transport, and events; independent plots do not imply a single-player game.
+- Still open:
+  - Whether natural surroundings are purely visual or contain interactive resource/activity locations.
+  - How players travel, trade, and interact across separate plots.
+  - The shape, dimensions, and expansion rules of each player's plot.
+  - Whether players can visit one another's plots and what permissions apply.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
@@ -24,4 +38,6 @@
 ## Open Questions
 1. What is the macro-structure of the world: one large continent, multiple continents, or an archipelago?
 2. How should the playable world expand: fixed world, staged expansion, or procedurally generated regions?
-3. What is the intended relationship between natural geography, resource locations, and player development areas?
+3. Are natural surroundings purely visual, or do they contain interactive resource and activity locations?
+4. How do players travel, trade, and interact across separate plots?
+5. What are the shape, dimensions, and expansion rules of a player's buildable plot?
