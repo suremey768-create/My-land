@@ -1008,3 +1008,12 @@
 - Not decided by this entry:
   - Handling simultaneous requests and partial shipments.
   - Whether waiting requests retain their position after a configuration change.
+
+### WD-086 — Partial Supply Shipments
+- Status: Approved
+- Decision: If the source has insufficient materials to fulfill a replenishment request in full, the available quantity is dispatched rather than waiting for the full requested amount.
+- Implications:
+  - Partial deliveries can support continued production.
+  - Existing supply priorities and request-order rules still apply.
+- Not decided by this entry:
+  - Minimum shipment size and handling of the unfulfilled remainder.
