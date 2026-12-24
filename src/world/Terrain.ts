@@ -151,6 +151,7 @@ function addTreeForest(parent: THREE.Object3D, bounds: {
 
   const trunks = new THREE.InstancedMesh(trunkGeometry, trunkMaterial, trunkMatrices.length);
   trunkMatrices.forEach((matrix, index) => trunks.setMatrixAt(index, matrix));
+  trunks.instanceMatrix.needsUpdate = true;
   trunks.castShadow = true;
   trunks.receiveShadow = true;
   parent.add(trunks);
@@ -158,6 +159,7 @@ function addTreeForest(parent: THREE.Object3D, bounds: {
   crownMatrices.forEach((matrices, index) => {
     const crowns = new THREE.InstancedMesh(crownGeometry, crownMaterials[index], matrices.length);
     matrices.forEach((matrix, instanceIndex) => crowns.setMatrixAt(instanceIndex, matrix));
+    crowns.instanceMatrix.needsUpdate = true;
     crowns.castShadow = true;
     crowns.receiveShadow = true;
     parent.add(crowns);
