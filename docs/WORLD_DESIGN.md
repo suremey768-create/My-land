@@ -314,6 +314,20 @@
   - Exact river route, width, distance from the plot, and whether it connects visually to a coastline or lake.
   - Riverbank shape, vegetation, and water material details.
 
+
+### WD-026 — Coastal Sea Area in the Surrounding Environment
+- Status: Approved
+- Decision: A portion of the shared natural environment includes a sea and coastline, adding a coastal region alongside the plains, forests, hills, distant mountains, and major river.
+- Implications:
+  - The coastline and sea are visual features outside the player's buildable plot.
+  - The sea remains non-interactive and has no economic or resource-gathering gameplay under WD-003.
+  - The coastal region should contribute to geographic variety without reducing the visual prominence of the player's plot.
+  - The same coastline and sea arrangement is used for all players, consistent with WD-011.
+- Not decided by this entry:
+  - Exact coastline location, shape, visibility, and distance from the plot.
+  - Whether the major river visually meets the sea.
+  - Shoreline materials, beach width, and coastal vegetation.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
