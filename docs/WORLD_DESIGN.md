@@ -483,6 +483,17 @@
   - Exact footprint dimensions, proportions, and the number of size variants.
   - Whether any buildings may use irregular footprints or special placement rules.
 
+
+### WD-039 — Right-Angle Building Rotation
+- Status: Approved
+- Decision: Buildings may be rotated in 90-degree increments during placement.
+- Implications:
+  - The four-direction rotation rule keeps placement predictable and easy to operate on touch screens.
+  - Rotation must remain compatible with each building's grid-aligned footprint.
+- Not decided by this entry:
+  - Whether every building supports rotation or some have a fixed orientation.
+  - The exact rotation control and placement-preview behavior.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
