@@ -55,7 +55,7 @@ function createParcelTexture(): THREE.CanvasTexture {
 }
 
 function addSurfaceLine(
-  scene: THREE.Scene,
+  scene: THREE.Object3D,
   z: number,
   width: number,
   color: string,
@@ -78,7 +78,7 @@ function addSurfaceLine(
  * Builds the natural ground backdrop and the player's full rectangular land.
  * The land itself is flat; surrounding natural relief is added in a later pass.
  */
-export function addTerrain(scene: THREE.Scene): void {
+export function addTerrain(scene: THREE.Object3D): void {
   const { centerX, centerZ, landWidth, landDepth, initialGridCells } = WORLD_CONFIG.map;
   const tileSize = 0.8;
   const initialDepth = initialGridCells * tileSize;
