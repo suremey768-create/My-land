@@ -806,3 +806,14 @@
 - Rationale: This keeps destination access predictable and avoids introducing a mission-priority system in the initial version.
 - Not decided by this entry: Exact retry timing and how the system detects newly available stopping positions.
 
+### WD-068 — Fixed Road Width in Initial Version
+- Status: Approved
+- Decision: Road width is fixed in the initial version; players cannot choose or customize the width of individual roads.
+- Implications:
+  - Road construction and vehicle routing use a consistent, predefined road width.
+  - The initial road-building system remains simpler to understand, implement, and balance.
+  - Vehicle dimensions and traffic capacity must be designed around the selected standard road width.
+- Not decided by this entry:
+  - The exact standard road width.
+  - Whether multiple road classes or customizable widths may be introduced in a later version.
+
