@@ -168,6 +168,20 @@
   - The exact world-space direction and camera azimuth.
   - The camera angle, field of view, and framing.
 
+
+### WD-015 — Adaptive Camera Framing for Overview and Construction
+- Status: Approved
+- Decision: The default entry view centers the player's plot within the larger natural environment while keeping the plot large enough to read clearly. Players can zoom in for construction, making the plot occupy more of the screen, and zoom out for a broader view that reveals more of the surrounding environment. These are two framing ranges of the same camera, not separate scenes.
+- Implications:
+  - The initial composition must balance visibility of the plot with the visual context of the surrounding natural environment.
+  - Construction zoom must prioritize readable buildings, placement areas, and interaction targets.
+  - Overview zoom must reveal more of the surrounding environment without making the player's plot too small to recognize.
+  - Both framing ranges must remain usable on mobile screens and work with the pan-and-zoom camera defined in WD-013.
+- Not decided by this entry:
+  - Exact default zoom, minimum and maximum zoom levels, and transition behavior.
+  - The precise amount of natural environment visible at each zoom level.
+  - Whether zoom levels snap to presets or remain continuous.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
