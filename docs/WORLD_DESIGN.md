@@ -977,3 +977,15 @@
   - Whether the player sets a target stock level, a minimum threshold, or another replenishment rule.
   - How the system prioritizes multiple factories competing for the same source inventory or vehicles.
   - How it behaves when the source has insufficient stock, vehicles are unavailable, or a route is blocked.
+
+### WD-083 — Player-Defined Target Stock for Automatic Replenishment
+- Status: Approved
+- Decision: The player sets a target stock level for the input materials required by each factory. The automatic supply system uses that target to determine when and how much material to replenish.
+- Implications:
+  - Replenishment is planned before a factory's input stock is completely depleted.
+  - Players can tune inventory buffers to balance production continuity against storage usage and transport activity.
+  - The game handles routine replenishment deliveries after the player configures the target.
+- Not decided by this entry:
+  - Whether the target is configured separately for each input material or as a combined factory setting.
+  - Whether replenishment fills all the way to the target or uses shipment batches.
+  - How target stock is constrained by available storage, source inventory, vehicle capacity, and transport availability.
