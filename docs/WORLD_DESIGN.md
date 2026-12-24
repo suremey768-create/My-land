@@ -952,3 +952,15 @@
   - Whether a factory can use capacity in a separate warehouse directly or must transfer goods through vehicles.
   - Whether production resumes automatically as soon as sufficient space becomes available.
   - Whether partially completed production cycles pause and resume or restart.
+
+### WD-081 — Warehouse Transfers Require Vehicles
+- Status: Approved
+- Decision: Materials and products are transferred between factories and separate warehouses by vehicles. Factories do not have direct, instantaneous access to inventory stored in separate warehouses.
+- Implications:
+  - Transfers between facilities are part of the physical logistics system and use the road network and vehicle operations.
+  - Storage in a separate warehouse does not automatically make goods available to a factory; a vehicle transfer is required.
+  - Vehicle capacity, loading and unloading, destination access, and travel time can meaningfully affect production supply and continuity.
+- Not decided by this entry:
+  - Whether a factory's own built-in storage is directly available to its production process.
+  - Whether warehouse-to-factory and factory-to-warehouse transfers are automatically dispatched or require player configuration.
+  - The exact loading, unloading, and transfer-capacity rules.
