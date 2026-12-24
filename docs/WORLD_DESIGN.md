@@ -828,3 +828,14 @@
   - Exact road connection and intersection shapes.
   - Whether curved or diagonal roads may be introduced in a later version.
 
+### WD-070 — Roads Cannot Pass Under Buildings
+- Status: Approved
+- Decision: In the initial version, roads cannot be placed beneath or pass through buildings. Road segments must occupy clear, buildable space that is not covered by a building footprint.
+- Implications:
+  - Road placement validation must prevent overlap with building footprints.
+  - Vehicle routes remain on an explicit road network with clear spatial separation from buildings.
+  - Players must plan access routes and building placement together.
+- Not decided by this entry:
+  - Whether roads may pass beneath other non-building assets.
+  - Whether buildings require a road connection or direct access to a road.
+
