@@ -788,3 +788,15 @@
   - The number and dimensions of stopping positions at each destination.
   - What happens when all stopping positions are occupied.
 
+### WD-066 — Retry Destination When All Stopping Positions Are Occupied
+- Status: Approved
+- Decision: If all designated stopping positions at a destination are occupied, an arriving vehicle does not wait in the entrance route. It leaves the immediate destination area and retries the delivery or task later.
+- Implications:
+  - Vehicles should not block the destination entrance or obstruct other traffic while waiting for capacity.
+  - The logistics system must retain the pending task and arrange a later retry.
+  - Retry behavior should avoid unnecessary repeated trips or excessive route calculations.
+- Not decided by this entry:
+  - The retry interval and whether it uses a fixed delay or availability checks.
+  - Where the vehicle waits or what other task it may perform before retrying.
+  - How the system prioritizes multiple vehicles waiting to access the same destination.
+
