@@ -730,3 +730,15 @@
   - How vehicles behave when routes cross, become blocked, or have no valid alternative.
   - Detailed right-of-way, waiting, and rerouting rules.
 
+### WD-061 — Automatic Vehicle Route Finding
+- Status: Approved
+- Decision: The game automatically determines suitable routes for vehicles moving between their relevant origin and destination points within the player's plot. Players do not need to manually draw or assign each vehicle's route.
+- Implications:
+  - Vehicle routing should use the player's road and traffic-area network defined in WD-043 and WD-044.
+  - The system should reduce routine route-management work for players.
+  - Route finding and movement must remain predictable and efficient for mobile performance.
+- Not decided by this entry:
+  - How destinations and origin points are assigned.
+  - The pathfinding algorithm and route optimization criteria.
+  - Behavior when no valid route exists or a route becomes blocked.
+
