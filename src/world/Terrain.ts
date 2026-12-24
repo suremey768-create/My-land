@@ -79,7 +79,8 @@ function addRibbon(
     positions.push(left.x, y, left.z, right.x, y, right.z);
     if (index < segments) {
       const a = index * 2;
-      indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+      // Winding order faces upward so the water and sand ribbons render from above.
+      indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
     }
   });
 
