@@ -800,3 +800,9 @@
   - Where the vehicle waits or what other task it may perform before retrying.
   - How the system prioritizes multiple vehicles waiting to access the same destination.
 
+### WD-067 — First-Come-First-Served Destination Retry Priority
+- Status: Approved
+- Decision: When multiple vehicles are waiting to retry access to the same destination, priority is given to the vehicle that arrived and became pending earlier.
+- Rationale: This keeps destination access predictable and avoids introducing a mission-priority system in the initial version.
+- Not decided by this entry: Exact retry timing and how the system detects newly available stopping positions.
+
