@@ -301,6 +301,19 @@
   - Whether any individual mountain groups overlap visually from the default camera angle.
   - Exact atmospheric perspective, color, and detail level for distant mountains.
 
+
+### WD-025 — One Major Winding River in the Surrounding Environment
+- Status: Approved
+- Decision: The natural environment includes one prominent, relatively large winding river as a visual feature. It passes through part of the surrounding landscape, among plains and forest areas.
+- Implications:
+  - The river adds a recognizable geographic feature and visual variety to the shared environment.
+  - The river remains outside the player's buildable plot and is visual-only and non-interactive under WD-003.
+  - Its placement must not obscure the player's plot or compromise the isometric composition.
+  - The same river layout is used for all players, consistent with WD-011.
+- Not decided by this entry:
+  - Exact river route, width, distance from the plot, and whether it connects visually to a coastline or lake.
+  - Riverbank shape, vegetation, and water material details.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
