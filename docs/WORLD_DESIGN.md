@@ -207,6 +207,20 @@
   - Exact texture pattern, color palette, scale, and material response.
   - Whether roads, foundations, or player-placed landscaping use separate surface materials.
 
+
+### WD-018 — Combined Soil and Grass Base Surface
+- Status: Approved
+- Decision: The initial buildable plot uses a restrained combination of natural soil and grass as its base surface, rather than being covered entirely by grass or entirely by bare soil. The plot remains flat and fully buildable.
+- Implications:
+  - Soil and grass should form a coherent, natural-looking surface treatment.
+  - The combination is visual only and must not affect building placement, movement, or gameplay rules.
+  - Texture density and contrast must remain restrained to preserve the readability of buildings, machines, roads, and placement indicators.
+  - The same base-surface treatment is used consistently across players.
+- Not decided by this entry:
+  - The exact proportions and spatial distribution of soil and grass.
+  - Whether the pattern is irregular, patch-based, or follows a designed layout.
+  - Exact colors, texture scale, and material details.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
