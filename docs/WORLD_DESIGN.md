@@ -182,6 +182,18 @@
   - The precise amount of natural environment visible at each zoom level.
   - Whether zoom levels snap to presets or remain continuous.
 
+
+### WD-016 — Static Natural Environment in Initial Version
+- Status: Approved
+- Decision: The natural surroundings around the player's plot are static in the initial version. Environmental elements such as trees, mountains, plains, coastlines, and water do not have ambient motion or animation in this version.
+- Implications:
+  - Prioritize a clear, visually coherent environment with low rendering and performance overhead.
+  - Avoid ambient animation systems for the surrounding environment in the initial release.
+  - Keep the asset and scene architecture open to adding selected environmental animations in a later version if justified.
+- Not decided by this entry:
+  - Whether buildings, machines, vehicles, characters, or other gameplay objects will animate.
+  - Whether selected environmental animations will be introduced in a future update.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
