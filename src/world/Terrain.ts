@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { WORLD_CONFIG } from '../core/WorldConfig';
-import { WORLD_PALETTE } from '../core/WorldPalette';
+import { GRID_CONFIG } from '../core/GridSystem';
 
 /**
  * Creates the first complete parcel layout.
@@ -80,8 +80,7 @@ function addSurfaceLine(
  */
 export function addTerrain(scene: THREE.Object3D): void {
   const { centerX, centerZ, landWidth, landDepth, initialGridCells } = WORLD_CONFIG.map;
-  const tileSize = 0.8;
-  const initialDepth = initialGridCells * tileSize;
+  const initialDepth = initialGridCells * GRID_CONFIG.tileSize;
   const lockedDepth = (landDepth - initialDepth) / 2;
   const landTexture = createParcelTexture();
 
