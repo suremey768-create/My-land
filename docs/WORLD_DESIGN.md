@@ -873,3 +873,14 @@
   - Which in-game resource or currency pays for road construction.
   - Whether road removal refunds any construction cost.
 
+### WD-074 — No Refund for Road Removal
+- Status: Approved
+- Decision: Removing or demolishing a road does not refund its original construction cost.
+- Implications:
+  - Road construction remains a committed expenditure.
+  - Players should review the planned route and displayed construction cost before confirming.
+  - The rule prevents repeated build-and-remove actions from being used to recover or exploit construction costs.
+- Not decided by this entry:
+  - Whether road removal itself has an additional demolition cost.
+  - Whether removed road materials have any separate salvage value.
+
