@@ -754,3 +754,14 @@
   - How blockages are detected and what qualifies as a valid alternative route.
   - Whether players receive a notification when no alternative route is available.
 
+### WD-063 — Fixed Vehicle Speeds by Vehicle Type
+- Status: Approved
+- Decision: In the initial version, vehicle speeds are predefined by vehicle type. Players cannot directly adjust individual vehicle speeds.
+- Implications:
+  - Different vehicle classes may have different fixed speeds appropriate to their roles and characteristics.
+  - Vehicle movement remains predictable and requires less micromanagement.
+  - Speed values should be balanced with route length, gameplay pacing, and mobile simulation performance.
+- Not decided by this entry:
+  - Exact speed values for each vehicle class.
+  - Whether temporary effects or later upgrades may modify vehicle speed.
+
