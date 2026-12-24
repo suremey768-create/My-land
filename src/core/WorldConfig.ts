@@ -11,8 +11,8 @@ export const WORLD_CONFIG = {
     exposure: 1.15,
   },
   fog: {
-    near: 42,
-    far: 108,
+    near: 30,
+    far: 78,
   },
   map: {
     // Broad rectangular land surrounded by a complete natural environment.
@@ -24,7 +24,7 @@ export const WORLD_CONFIG = {
     landDepth: 18,
   },
   camera: {
-    frustumSize: 22,
+    frustumSize: 19.5,
     minZoom: 0.72,
     maxZoom: 1.8,
   },
