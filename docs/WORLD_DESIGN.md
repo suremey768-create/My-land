@@ -526,6 +526,17 @@
   - Whether routes are manually assigned or selected automatically.
   - Traffic rules, pathfinding details, movement speed, and collision behavior.
 
+
+### WD-043 — Player-Built Roads and Traffic Areas
+- Status: Approved
+- Decision: Players can build roads and designated traffic areas on their own plots.
+- Implications:
+  - Players can organize movement between buildings, machinery, storage, and loading areas.
+  - Roads and traffic areas form part of the player's industrial layout.
+- Not decided by this entry:
+  - Road shapes, widths, surface types, and placement controls.
+  - Whether vehicles are required to follow roads or may also travel across open ground.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
