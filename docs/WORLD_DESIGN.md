@@ -580,6 +580,16 @@
 - Not decided by this entry:
   - Exact line color, thickness, opacity, and fade behavior.
 
+
+### WD-048 — Medium Starting Land Section
+- Status: Approved
+- Decision: The player's initial unlocked land section is medium-sized, providing room for several starter buildings, storage, and basic access routes.
+- Implications:
+  - The starting area supports a meaningful initial industrial layout without giving away too much of the land intended for progression.
+  - The initial section remains part of the central, symmetric expansion plan established in earlier decisions.
+- Not decided by this entry:
+  - Exact dimensions, grid-cell count, and the precise starter building capacity.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
