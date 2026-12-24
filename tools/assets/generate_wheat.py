@@ -107,7 +107,7 @@ def build_stage(stage):
                     cx=base[0]+.015*t
                     for side in (-1,1):
                         off=side*(.018*(1-.25*t))
-                        m.ellipsoid(3 if k%2 else 4,(cx+off*.65,y,base[2]+off*.45),(.013,.025,.012),4,6)
+                        m.ellipsoid(3 if k%2 else 4,(cx+off*.65,y,base[2]+off*.45),(.013,.025,.012),3,6)  # low-poly grain for mobile rendering
                 m.ellipsoid(4,tip,(.008,.016,.008),4,6)
     for start,end,radius in stems:
         m.tube(0,start,end,radius,radius*.58,7)
