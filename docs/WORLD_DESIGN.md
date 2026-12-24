@@ -861,3 +861,15 @@
   - The exact user-interface message and visual indicator.
   - The detailed criteria for a valid road connection.
 
+### WD-073 — Road Construction Cost Based on Length
+- Status: Approved
+- Decision: Building roads has an in-game cost calculated from the total length of road constructed, rather than charging separately for each placement action or individual segment.
+- Implications:
+  - Extending a road farther incurs a proportionally greater construction cost.
+  - The cost calculation should be consistent whether the player builds a road in one continuous action or several connected actions.
+  - The road-building interface should communicate the estimated cost before the player confirms construction.
+- Not decided by this entry:
+  - The exact cost per unit of road length.
+  - Which in-game resource or currency pays for road construction.
+  - Whether road removal refunds any construction cost.
+
