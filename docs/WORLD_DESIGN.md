@@ -367,6 +367,20 @@
   - Seasonal variation, if any, in the future.
   - Specific grass species and asset details.
 
+
+### WD-030 — Sparse Individual Trees Across Open Plains
+- Status: Approved
+- Decision: In addition to the large, dense forest clusters defined in WD-023, a limited number of individual trees may be scattered across the open plains. These trees are sparse accents, not a continuous or evenly distributed tree cover.
+- Implications:
+  - The scattered trees add natural variation and help the plains feel less empty.
+  - The large forest clusters remain the dominant areas of dense tree cover.
+  - Individual trees must be placed selectively so they do not obscure the player plot or important gameplay objects from the isometric camera.
+  - The same scattered-tree arrangement is used for all players, consistent with WD-011.
+  - All trees remain static and visual-only in the initial version, consistent with WD-003 and WD-016.
+- Not decided by this entry:
+  - Exact number, species, size variation, and placement of individual trees.
+  - Whether scattered trees are concentrated near forest edges, riverbanks, or distributed more broadly across the plains.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
