@@ -660,6 +660,16 @@
 - Not decided by this entry:
   - Specific equipment designs, material treatments, and category-specific visual differences.
 
+
+### WD-056 — Limited Machinery Animations
+- Status: Approved
+- Decision: Machinery may use simple, restrained animations during operation, such as rotating parts, moving components, and indicator lights.
+- Implications:
+  - Animations should communicate that equipment is operating without becoming visually distracting.
+  - Animation complexity and frequency should remain suitable for mobile performance.
+- Not decided by this entry:
+  - Which machine categories animate, exact animation behaviors, and performance budgets.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
