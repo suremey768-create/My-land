@@ -288,6 +288,19 @@
   - Tree species, variation, and internal density.
   - Whether smaller isolated trees appear outside the main clusters.
 
+
+### WD-024 — Separate Distant Mountain Massifs
+- Status: Approved
+- Decision: Distant mountains are presented as several separate mountain masses or peaks with natural valleys and visible gaps between them, rather than as one continuous unbroken mountain chain.
+- Implications:
+  - The distant horizon should have a varied silhouette with distinct mountain forms.
+  - Valleys and gaps between mountain masses create visual depth and prevent the horizon from reading as a single uniform wall.
+  - Mountain placement remains part of the shared visual environment used for all players.
+- Not decided by this entry:
+  - Number, height, shape, and exact placement of mountain masses.
+  - Whether any individual mountain groups overlap visually from the default camera angle.
+  - Exact atmospheric perspective, color, and detail level for distant mountains.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
