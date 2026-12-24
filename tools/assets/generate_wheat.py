@@ -144,10 +144,10 @@ def stem_point(t, height, lean_x=0.0, lean_z=0.0):
 def make_ear(mesh, stem_top):
     # One compact wheat ear: a slim rachis with alternating, readable kernels.
     x, y, z = stem_top
-    ear_height = 0.165
+    ear_height = 0.235
     top = (x + 0.012, y + ear_height, z + 0.004)
     p1 = (x + 0.004, y + ear_height*0.48, z + 0.002)
-    mesh.curved_stem(0, [stem_top, p1, top], 0.0052, 6)
+    mesh.curved_stem(0, [stem_top, p1, top], 0.0075, 7)
 
     # Kernels alternate along the rachis rather than forming a round cluster.
     for k in range(9):
@@ -157,19 +157,19 @@ def make_ear(mesh, stem_top):
         cz = z + 0.004*t
         taper = 0.88 - 0.34*t
         for side in (-1, 1):
-            center = (cx + side*0.0105*taper, cy, cz + side*0.002)
+            center = (cx + side*0.0145*taper, cy, cz + side*0.002)
             mesh.ellipsoid(
                 6 if k % 3 == 0 else 5,
                 center,
-                (0.0082*taper, 0.017*taper, 0.0078),
+                (0.0125*taper, 0.023*taper, 0.0105),
                 4, 6, side*0.18
             )
             # Fine awns angle upward from selected kernels.
             if k in (1, 3, 5, 7):
                 start = (center[0] + side*0.004, cy + 0.004, center[2])
-                end = (start[0] + side*0.012, cy + 0.046*(1-0.25*t), start[2] + side*0.004)
-                mesh.tube_between(7, start, end, 0.0015, 0.00055, 4)
-    mesh.ellipsoid(4, top, (0.006, 0.012, 0.006), 3, 6)
+                end = (start[0] + side*0.012, cy + 0.062*(1-0.25*t), start[2] + side*0.004)
+                mesh.tube_between(7, start, end, 0.0020, 0.00075, 5)
+    mesh.ellipsoid(4, top, (0.008, 0.016, 0.008), 3, 6)
 
 def add_attached_leaf(mesh, attachment, angle, reach, rise, width, material,
                       bend=0.0, lift=0.018):
@@ -189,11 +189,11 @@ def build_stage(stage):
         base = (0.0, 0.0, 0.0)
         mid = stem_point(0.52, height, lean_x, lean_z)
         top = stem_point(1.0, height, lean_x, lean_z)
-        mesh.curved_stem(0, [base, mid, top], 0.0062, 6)
+        mesh.curved_stem(0, [base, mid, top], 0.0080, 7)
         for angle, reach, rise, width, mat in [
-            (-2.45, 0.105, 0.085, 0.020, 2),
-            (-0.25, 0.095, 0.105, 0.019, 1),
-            (1.55, 0.082, 0.090, 0.018, 2),
+            (-2.45, 0.105, 0.085, 0.024, 2),
+            (-0.25, 0.095, 0.105, 0.023, 1),
+            (1.55, 0.082, 0.090, 0.022, 2),
         ]:
             add_attached_leaf(mesh, (0.0, 0.025, 0.0), angle,
                               reach, rise, width, mat, 0.012)
@@ -207,14 +207,14 @@ def build_stage(stage):
         p1 = stem_point(0.42, height, lean_x, lean_z)
         p2 = stem_point(0.78, height, lean_x, lean_z)
         top = stem_point(1.0, height, lean_x, lean_z)
-        mesh.curved_stem(0, [base, p1, p2, top], 0.0072, 7)
+        mesh.curved_stem(0, [base, p1, p2, top], 0.0105, 8)
 
         leaves = [
-            (0.12, -2.55, 0.205, 0.205, 0.027, 1, -0.025),
-            (0.21, -0.35, 0.190, 0.190, 0.029, 2, 0.018),
-            (0.30, 2.45, 0.165, 0.175, 0.027, 1, -0.018),
-            (0.38, 0.05, 0.125, 0.145, 0.024, 2, 0.012),
-            (0.445, -2.0, 0.095, 0.105, 0.021, 1, -0.012),
+            (0.12, -2.55, 0.205, 0.205, 0.033, 1, -0.025),
+            (0.21, -0.35, 0.190, 0.190, 0.035, 2, 0.018),
+            (0.30, 2.45, 0.165, 0.175, 0.033, 1, -0.018),
+            (0.38, 0.05, 0.125, 0.145, 0.029, 2, 0.012),
+            (0.445, -2.0, 0.095, 0.105, 0.026, 1, -0.012),
         ]
         for t, angle, reach, rise, width, mat, bend in leaves:
             attachment = stem_point(t, height, lean_x, lean_z)
@@ -230,13 +230,13 @@ def build_stage(stage):
     p1 = stem_point(0.42, height, lean_x, lean_z)
     p2 = stem_point(0.78, height, lean_x, lean_z)
     top = stem_point(1.0, height, lean_x, lean_z)
-    mesh.curved_stem(0, [base, p1, p2, top], 0.0070, 7)
+    mesh.curved_stem(0, [base, p1, p2, top], 0.0110, 8)
 
     mature_leaves = [
-        (0.13, -2.55, 0.190, 0.180, 0.026, 3, -0.022),
-        (0.23, -0.35, 0.175, 0.165, 0.027, 1, 0.016),
-        (0.34, 2.45, 0.145, 0.145, 0.025, 3, -0.016),
-        (0.435, 0.05, 0.112, 0.112, 0.022, 1, 0.010),
+        (0.13, -2.55, 0.190, 0.180, 0.032, 3, -0.022),
+        (0.23, -0.35, 0.175, 0.165, 0.033, 1, 0.016),
+        (0.34, 2.45, 0.145, 0.145, 0.030, 3, -0.016),
+        (0.435, 0.05, 0.112, 0.112, 0.027, 1, 0.010),
     ]
     for t, angle, reach, rise, width, mat, bend in mature_leaves:
         attachment = stem_point(t, height, lean_x, lean_z)
