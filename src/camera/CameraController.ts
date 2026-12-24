@@ -17,9 +17,9 @@ const camera = new THREE.OrthographicCamera(
   0.1,
   100,
 );
-const cameraTarget = new THREE.Vector3(WORLD_CONFIG.map.centerX, 0, WORLD_CONFIG.map.centerZ);
-// Align the long parcel axis with the depth of the screen while keeping an orthographic 3D view.
-const cameraOffset = new THREE.Vector3(0, 8, 10);
+const cameraTarget = new THREE.Vector3(WORLD_CONFIG.map.centerX, 0, WORLD_CONFIG.map.centerZ)
+  .applyAxisAngle(new THREE.Vector3(0, 1, 0), WORLD_CONFIG.map.rotationY);
+const cameraOffset = new THREE.Vector3(10, 12, 10);
 camera.position.copy(cameraTarget).add(cameraOffset);
 camera.lookAt(cameraTarget);
 
