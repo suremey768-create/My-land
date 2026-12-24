@@ -718,3 +718,15 @@
   - Which vehicle classes support idle effects and which specific effects they use.
   - Exact animation intensity, timing, and operating-state rules.
 
+### WD-060 — Basic Vehicle Route Separation
+- Status: Approved
+- Decision: In the initial version, vehicles follow defined routes within the player's plot and avoid colliding with one another. Advanced coordination for shared routes and traffic management is not required.
+- Implications:
+  - Vehicle routes and movement rules should support predictable operation without introducing a full traffic simulation.
+  - Collision avoidance should prevent vehicles from physically overlapping or blocking one another during normal operation.
+  - The system should remain lightweight and suitable for mobile performance.
+- Not decided by this entry:
+  - Whether routes are assigned manually or generated automatically.
+  - How vehicles behave when routes cross, become blocked, or have no valid alternative.
+  - Detailed right-of-way, waiting, and rerouting rules.
+
