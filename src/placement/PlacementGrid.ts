@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GRID_CONFIG } from '../core/GridSystem';
+import { WORLD_CONFIG } from '../core/WorldConfig';
 
 /**
  * Shared placement/build grid. Minor cells show fine positioning;
@@ -12,10 +13,10 @@ export function createPlacementGrid(scene: THREE.Scene) {
   scene.add(group);
 
   const tile = GRID_CONFIG.tileSize;
-  const minX = -16;
-  const maxX = 24;
-  const minZ = -12;
-  const maxZ = 20;
+  const minX = 0;
+  const maxX = WORLD_CONFIG.map.initialGridCells;
+  const minZ = 0;
+  const maxZ = WORLD_CONFIG.map.initialGridCells;
   const y = 0.035;
   const minor: THREE.Vector3[] = [];
   const major: THREE.Vector3[] = [];
