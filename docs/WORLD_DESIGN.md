@@ -558,6 +558,17 @@
 - Not decided by this entry:
   - The exact visual treatment used to distinguish locked sections from unlocked sections.
 
+
+### WD-046 — Darkened Natural Surface for Locked Land
+- Status: Approved
+- Decision: Locked land sections use the same soil-and-grass surface treatment as unlocked land, but with a darker appearance.
+- Implications:
+  - Locked sections remain visually consistent with the overall plot surface.
+  - The darker treatment distinguishes unavailable sections without adding prominent icons or extra visual clutter.
+- Not decided by this entry:
+  - Exact color values and the strength of the darkening.
+  - Whether a subtle boundary or other secondary cue is also needed for accessibility.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
