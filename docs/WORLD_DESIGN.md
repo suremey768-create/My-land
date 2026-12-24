@@ -569,6 +569,17 @@
   - Exact color values and the strength of the darkening.
   - Whether a subtle boundary or other secondary cue is also needed for accessibility.
 
+
+### WD-047 — Subtle Boundaries for Locked Land Sections
+- Status: Approved
+- Decision: Locked land sections are separated by very subtle surface boundary lines. When a section is unlocked, its internal boundary line fades away so the expanded buildable area reads as one continuous plot.
+- Implications:
+  - Players can understand the expansion sections without prominent grid lines across the whole land.
+  - The unlocked area remains visually cohesive as it grows.
+  - Boundary treatment should remain understated and consistent with the soil-and-grass surface.
+- Not decided by this entry:
+  - Exact line color, thickness, opacity, and fade behavior.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
