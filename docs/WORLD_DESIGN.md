@@ -1032,6 +1032,7 @@
 - Status: Approved
 - Decision: Restart after an input shortage is configurable, supporting both automatic resumption when production conditions are met and manual resumption on player command.
 - Default mode: Manual. The player must issue a restart command after an input shortage unless automatic restart has been enabled.
+- Configuration scope: Each factory has its own independent restart setting.
 - Not decided by this entry:
-  - Whether configuration is per factory or global.
+  - None for this decision.
   - Handling of partially completed production cycles.
