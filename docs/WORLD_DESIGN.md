@@ -85,6 +85,17 @@
   - The exact order and direction in which sections unlock.
   - Whether every section has the same dimensions.
 
+### WD-008 — Central Starting Area
+- Status: Approved
+- Decision: The player's initial unlocked land section is positioned at the center of the eventual full rectangular plot. Further sections unlock progressively around and adjacent to this central starting area.
+- Implications:
+  - The player begins near the center of the eventual development area rather than at one end.
+  - The expansion plan should allow coherent growth outward from the central starting area.
+- Not decided by this entry:
+  - The exact shape and dimensions of the initial section.
+  - The precise order and symmetry of later unlocks.
+  - How the central starting section and expansion sections are arranged while preserving the overall 3:1 footprint.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
@@ -98,3 +109,4 @@
 5. Which camera/screen direction aligns with the plot's long axis?
 6. What are the initial area size and the number and dimensions of land sections?
 7. What progression requirements or costs unlock additional land?
+8. What is the precise order and symmetry of land unlocks around the central starting area?
