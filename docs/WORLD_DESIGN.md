@@ -21,7 +21,7 @@
 - Decision: Each player owns or controls a separate, independent, flat buildable plot. Player plots are not physically contiguous with one another. Natural features such as mountains, forests, and seas belong to the surrounding world and are outside the player's buildable plot.
 - Implications:
   - The player's primary development area is a level, buildable surface suitable for placing and expanding facilities.
-  - Natural surroundings provide geographic context and visual identity, but are not part of the player's construction area.
+  - Natural surroundings provide geographic context and visual identity, but are not part of the player's buildable plot.
   - The world design must not assume that neighboring players' plots share borders.
   - Multiplayer interaction can still exist through systems such as trade, markets, transport, and events; independent plots do not imply a single-player game.
 - Still open:
@@ -73,6 +73,18 @@
   - The progression requirements or costs for unlocking additional land.
   - Whether unlocking is based on levels, milestones, in-game currency, or a combination.
 
+### WD-007 — Adjacent Rectangular Land Expansion
+- Status: Approved
+- Decision: The player's buildable plot is divided into rectangular land sections. Starting from the initial unlocked section, the player unlocks adjacent sections progressively. The sections must form a coherent contiguous buildable area and preserve the overall 3:1 plot footprint as expansion proceeds.
+- Implications:
+  - Newly unlocked sections connect directly to the player's existing buildable area; scattered isolated sections are not used.
+  - Expansion is represented as a clear, staged enlargement of the player's usable land.
+  - The section layout must be planned together with the overall rectangular plot boundary.
+- Not decided by this entry:
+  - The number and dimensions of sections.
+  - The exact order and direction in which sections unlock.
+  - Whether every section has the same dimensions.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
@@ -84,5 +96,5 @@
 3. How do players travel, trade, and interact across separate plots?
 4. What are the exact length and width of a player's plot?
 5. Which camera/screen direction aligns with the plot's long axis?
-6. What are the initial area size and the number, size, and order of land-expansion areas?
+6. What are the initial area size and the number and dimensions of land sections?
 7. What progression requirements or costs unlock additional land?
