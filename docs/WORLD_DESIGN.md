@@ -650,6 +650,16 @@
 - Not decided by this entry:
   - Which specific buildings receive animations and the exact effects used.
 
+
+### WD-055 — Stylized Semi-Realistic Industrial Equipment
+- Status: Approved
+- Decision: Industrial machinery and equipment use a stylized semi-realistic visual style with simplified forms and restrained detail, consistent with the industrial buildings.
+- Implications:
+  - Equipment should remain recognizable and visually coherent with the established world art direction.
+  - Detail density should be controlled for clear readability and efficient mobile rendering.
+- Not decided by this entry:
+  - Specific equipment designs, material treatments, and category-specific visual differences.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
