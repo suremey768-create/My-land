@@ -137,82 +137,113 @@ def quadratic(p0, p1, p2, t):
     u = 1-t
     return tuple(u*u*p0[i] + 2*u*t*p1[i] + t*t*p2[i] for i in range(3))
 
-def make_leaf_cluster(mesh, x, z, index, stage):
-    # Leaf blades emerge from the base in varied directions and heights.
-    count = 2 if stage == 1 else 3
-    for j in range(count):
-        angle = (index*2.399 + j*2.18 + 0.35)
-        reach = (0.105 if stage == 1 else 0.19) + 0.018*((index+j) % 3)
-        rise = (0.15 if stage == 1 else 0.27) + 0.025*((index+2*j) % 3)
-        base = (x, 0.035 + 0.012*j, z)
-        tip = (x + math.cos(angle)*reach, rise,
-               z + math.sin(angle)*reach)
-        bend = math.cos(angle*1.7)*0.035
-        mesh.leaf(base, tip, 0.022 if stage == 1 else 0.032,
-                  bend, 0.018, 2 if (index+j) % 3 == 0 else 1)
+def stem_point(t, height, lean_x=0.0, lean_z=0.0):
+    # Shared centerline: every growth stage is one individual plant.
+    return (lean_x*t*t, height*t, lean_z*t*t)
 
-def make_ear(mesh, stem_top, index):
-    # A compact, tapered rachis with alternating kernels and fine awns.
+def make_ear(mesh, stem_top):
+    # One compact wheat ear: a slim rachis with alternating, readable kernels.
     x, y, z = stem_top
-    lean = ((index % 3)-1)*0.018
-    bottom = (x, y-0.015, z)
-    top = (x+lean, y+0.205, z+lean*0.45)
-    mesh.curved_stem(0, [bottom, (x+lean*0.4, y+0.075, z), top], 0.006, 6)
+    ear_height = 0.165
+    top = (x + 0.012, y + ear_height, z + 0.004)
+    p1 = (x + 0.004, y + ear_height*0.48, z + 0.002)
+    mesh.curved_stem(0, [stem_top, p1, top], 0.0052, 6)
 
-    for k in range(8):
-        t = (k+0.55)/8
-        cy = bottom[1] + (top[1]-bottom[1])*t
-        cx = bottom[0] + (top[0]-bottom[0])*t
-        cz = bottom[2] + (top[2]-bottom[2])*t
-        taper = 1.0 - 0.28*t
+    # Kernels alternate along the rachis rather than forming a round cluster.
+    for k in range(9):
+        t = (k + 0.55) / 9
+        cy = y + ear_height*t
+        cx = x + 0.004*t + 0.012*t*t
+        cz = z + 0.004*t
+        taper = 0.88 - 0.34*t
         for side in (-1, 1):
-            offset = side*(0.018*taper)
-            center = (cx+offset, cy, cz+side*0.004)
-            mesh.ellipsoid(6 if (k+index) % 3 == 0 else 5,
-                           center, (0.0105*taper, 0.022*taper, 0.010),
-                           4, 6, side*0.22)
-            # Awns are short enough to remain readable without becoming a spiky ball.
+            center = (cx + side*0.0105*taper, cy, cz + side*0.002)
+            mesh.ellipsoid(
+                6 if k % 3 == 0 else 5,
+                center,
+                (0.0082*taper, 0.017*taper, 0.0078),
+                4, 6, side*0.18
+            )
+            # Fine awns angle upward from selected kernels.
             if k in (1, 3, 5, 7):
-                start = (cx+offset*1.25, cy+0.006, cz+side*0.006)
-                end = (cx+offset*2.1, cy+0.055*taper, cz+side*0.014)
-                mesh.tube_between(7, start, end, 0.0018, 0.0007, 4)
-    mesh.ellipsoid(4, top, (0.008, 0.018, 0.008), 3, 6)
+                start = (center[0] + side*0.004, cy + 0.004, center[2])
+                end = (start[0] + side*0.012, cy + 0.046*(1-0.25*t), start[2] + side*0.004)
+                mesh.tube_between(7, start, end, 0.0015, 0.00055, 4)
+    mesh.ellipsoid(4, top, (0.006, 0.012, 0.006), 3, 6)
+
+def add_attached_leaf(mesh, attachment, angle, reach, rise, width, material,
+                      bend=0.0, lift=0.018):
+    # Leaves attach at distinct points along the single stem.
+    dx = math.cos(angle)*reach
+    dz = math.sin(angle)*reach
+    tip = (attachment[0] + dx, attachment[1] + rise, attachment[2] + dz)
+    mesh.leaf(attachment, tip, width, bend, lift, material)
 
 def build_stage(stage):
     mesh = Mesh()
+
     if stage == 1:
-        centers = [(0.0, 0.0), (-0.035, 0.018), (0.028, -0.025)]
-        for i, (x, z) in enumerate(centers):
-            make_leaf_cluster(mesh, x, z, i, 1)
-            top = (x*0.45, 0.19 + i*0.012, z*0.45)
-            mesh.curved_stem(0, [(x, 0.0, z), (x*0.5, 0.09, z*0.5), top], 0.006, 6)
+        # A single short sprout, with three small blades from one base.
+        height = 0.205
+        lean_x, lean_z = 0.008, -0.004
+        base = (0.0, 0.0, 0.0)
+        mid = stem_point(0.52, height, lean_x, lean_z)
+        top = stem_point(1.0, height, lean_x, lean_z)
+        mesh.curved_stem(0, [base, mid, top], 0.0062, 6)
+        for angle, reach, rise, width, mat in [
+            (-2.45, 0.105, 0.085, 0.020, 2),
+            (-0.25, 0.095, 0.105, 0.019, 1),
+            (1.55, 0.082, 0.090, 0.018, 2),
+        ]:
+            add_attached_leaf(mesh, (0.0, 0.025, 0.0), angle,
+                              reach, rise, width, mat, 0.012)
         return mesh
 
-    # A dense but controlled clump: distinct tillers, not a single oversized tuft.
-    centers = [
-        (-0.105, -0.045), (-0.055, 0.075), (0.015, -0.105),
-        (0.095, -0.035), (0.085, 0.085), (-0.015, 0.015),
-        (-0.12, 0.045), (0.025, 0.115),
+    if stage == 2:
+        # One taller stem with five leaves attached at staggered heights.
+        height = 0.505
+        lean_x, lean_z = 0.018, -0.008
+        base = (0.0, 0.0, 0.0)
+        p1 = stem_point(0.42, height, lean_x, lean_z)
+        p2 = stem_point(0.78, height, lean_x, lean_z)
+        top = stem_point(1.0, height, lean_x, lean_z)
+        mesh.curved_stem(0, [base, p1, p2, top], 0.0072, 7)
+
+        leaves = [
+            (0.12, -2.55, 0.205, 0.205, 0.027, 1, -0.025),
+            (0.21, -0.35, 0.190, 0.190, 0.029, 2, 0.018),
+            (0.30, 2.45, 0.165, 0.175, 0.027, 1, -0.018),
+            (0.38, 0.05, 0.125, 0.145, 0.024, 2, 0.012),
+            (0.445, -2.0, 0.095, 0.105, 0.021, 1, -0.012),
+        ]
+        for t, angle, reach, rise, width, mat, bend in leaves:
+            attachment = stem_point(t, height, lean_x, lean_z)
+            add_attached_leaf(mesh, attachment, angle, reach, rise,
+                              width, mat, bend, 0.022)
+        return mesh
+
+    # Mature plant: same single-stem architecture, slightly shorter lower
+    # foliage, and exactly one ear at the tip.
+    height = 0.585
+    lean_x, lean_z = 0.020, -0.010
+    base = (0.0, 0.0, 0.0)
+    p1 = stem_point(0.42, height, lean_x, lean_z)
+    p2 = stem_point(0.78, height, lean_x, lean_z)
+    top = stem_point(1.0, height, lean_x, lean_z)
+    mesh.curved_stem(0, [base, p1, p2, top], 0.0070, 7)
+
+    mature_leaves = [
+        (0.13, -2.55, 0.190, 0.180, 0.026, 3, -0.022),
+        (0.23, -0.35, 0.175, 0.165, 0.027, 1, 0.016),
+        (0.34, 2.45, 0.145, 0.145, 0.025, 3, -0.016),
+        (0.435, 0.05, 0.112, 0.112, 0.022, 1, 0.010),
     ]
-    for i, (x, z) in enumerate(centers):
-        height = 0.47 + (i % 4)*0.025
-        lean_x = math.cos(i*2.4)*0.055
-        lean_z = math.sin(i*2.4)*0.045
-        base = (x, 0.0, z)
-        mid = (x+lean_x*0.35, height*0.55, z+lean_z*0.35)
-        top = (x+lean_x, height, z+lean_z)
-        mesh.curved_stem(0, [base, mid, top], 0.008, 7)
-        make_leaf_cluster(mesh, x, z, i, 2)
+    for t, angle, reach, rise, width, mat, bend in mature_leaves:
+        attachment = stem_point(t, height, lean_x, lean_z)
+        add_attached_leaf(mesh, attachment, angle, reach, rise,
+                          width, mat, bend, 0.018)
 
-        # A few longer leaves arch outward to create a readable natural silhouette.
-        if i % 2 == 0:
-            mesh.leaf((x, 0.17, z),
-                      (x+lean_x*1.8-0.12, 0.31+(i%3)*0.025, z+0.09),
-                      0.036, -0.025, 0.025, 1)
-
-        if stage == 3:
-            make_ear(mesh, top, i)
-
+    make_ear(mesh, top)
     return mesh
 
 def write_glb(mesh, path, label):
