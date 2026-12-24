@@ -817,3 +817,14 @@
   - The exact standard road width.
   - Whether multiple road classes or customizable widths may be introduced in a later version.
 
+### WD-069 — Orthogonal Road Layout in Initial Version
+- Status: Approved
+- Decision: In the initial version, roads are built using straight horizontal and vertical segments aligned to the construction grid. Diagonal road segments are not supported.
+- Implications:
+  - Road placement and connectivity remain simple and predictable.
+  - Vehicle routing can use a consistent orthogonal road network.
+  - The rule aligns with the fixed road width defined in WD-068.
+- Not decided by this entry:
+  - Exact road connection and intersection shapes.
+  - Whether curved or diagonal roads may be introduced in a later version.
+
