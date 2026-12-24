@@ -119,6 +119,17 @@
   - Their exact positions, proportions, transitions, and visual density.
   - Whether different players receive different surrounding-region combinations.
 
+### WD-011 — Consistent Natural Surroundings Across Players
+- Status: Approved
+- Decision: All players have the same natural surroundings arranged in the same way around their independent buildable plots.
+- Implications:
+  - Players share a consistent visual setting and environmental identity.
+  - The surrounding environment does not create different starting advantages or disadvantages.
+  - The same visual layout can be reused across player plots, supporting predictable presentation and asset reuse.
+- Not decided by this entry:
+  - The exact arrangement and proportions of mountains, forests, plains, and coastlines.
+  - Whether the environment has purely static visuals or limited ambient animation.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
@@ -133,4 +144,4 @@
 6. What are the initial area size and the number and dimensions of land sections?
 7. What progression requirements or costs unlock additional land?
 8. What is the precise section grid and unlock sequence needed to maintain symmetry around the central starting area?
-9. How are natural region types arranged, proportioned, and varied around player plots?
+9. What is the exact arrangement and proportion of natural region types around the shared player-plot environment?
