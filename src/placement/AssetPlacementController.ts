@@ -7,7 +7,7 @@ import { createPlacementGrid } from './PlacementGrid';
 interface Options {
   canvas: HTMLCanvasElement;
   camera: THREE.Camera;
-  scene: THREE.Scene;
+  worldRoot: THREE.Object3D;
   getState: () => AssetState;
   setState: (state: AssetState) => void;
   getSelectedAssetId: () => string | null;
@@ -19,7 +19,7 @@ interface Options {
 }
 
 export function createAssetPlacementController(options: Options) {
-  const { canvas, camera, scene, getState, setState, getSelectedAssetId, getAssetIdAt, selectAsset, moveVisual } = options;
+  const { canvas, camera, worldRoot, getState, setState, getSelectedAssetId, getAssetIdAt, selectAsset, moveVisual } = options;
   const withinBounds = options.isWithinBounds ?? (() => true);
   const actions = document.querySelector<HTMLDivElement>('#placement-actions');
   const confirm = document.querySelector<HTMLButtonElement>('#confirm-move');
@@ -42,7 +42,7 @@ export function createAssetPlacementController(options: Options) {
   let placementPointerId: number | null = null;
   let ignoreNextTap = false;
   let preview: THREE.LineSegments | null = null;
-  const placementGrid = createPlacementGrid(scene);
+  const placementGrid = createPlacementGrid(worldRoot);
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -55,7 +55,7 @@ export function createAssetPlacementController(options: Options) {
 
   function makePreview(asset: WorldAsset) {
     if (preview) {
-      scene.remove(preview);
+      worldRoot.remove(preview);
       preview.geometry.dispose();
       (preview.material as THREE.Material).dispose();
     }
@@ -66,7 +66,7 @@ export function createAssetPlacementController(options: Options) {
       new THREE.LineBasicMaterial({ color: 0x78d68b, transparent: true, opacity: 0.95 }),
     );
     preview.position.y = 0.2;
-    scene.add(preview);
+    worldRoot.add(preview);
   }
 
   function setActive(value: boolean) {
@@ -118,11 +118,12 @@ export function createAssetPlacementController(options: Options) {
     raycaster.setFromCamera(pointer, camera);
     const point = new THREE.Vector3();
     if (!raycaster.ray.intersectPlane(ground, point)) return null;
+    const localPoint = worldRoot.worldToLocal(point);
     const asset = selectedAsset();
     if (!asset) return null;
     return {
-      x: Math.floor(point.x / GRID_CONFIG.tileSize + GRID_CONFIG.originCellX) - Math.floor(asset.footprint.width / 2),
-      z: Math.floor(point.z / GRID_CONFIG.tileSize + GRID_CONFIG.originCellZ) - Math.floor(asset.footprint.depth / 2),
+      x: Math.floor(localPoint.x / GRID_CONFIG.tileSize + GRID_CONFIG.originCellX) - Math.floor(asset.footprint.width / 2),
+      z: Math.floor(localPoint.z / GRID_CONFIG.tileSize + GRID_CONFIG.originCellZ) - Math.floor(asset.footprint.depth / 2),
     };
   }
 
@@ -162,10 +163,16 @@ export function createAssetPlacementController(options: Options) {
     ];
     let top = Number.POSITIVE_INFINITY;
     let centerX = 0;
-    projected.set(preview.position.x, 0.28, preview.position.z).project(camera);
+    const previewWorld = worldRoot.localToWorld(preview.position.clone());
+    projected.set(previewWorld.x, previewWorld.y + 0.28, previewWorld.z).project(camera);
     centerX = (projected.x * 0.5 + 0.5) * canvas.clientWidth + canvas.getBoundingClientRect().left - shellRect.left;
     for (const [dx, dy, dz] of corners) {
-      projected.set(preview.position.x + dx, dy, preview.position.z + dz).project(camera);
+      const cornerWorld = worldRoot.localToWorld(new THREE.Vector3(
+        preview.position.x + dx,
+        dy,
+        preview.position.z + dz,
+      ));
+      projected.copy(cornerWorld).project(camera);
       const screenY = (1 - (projected.y * 0.5 + 0.5)) * canvas.clientHeight + canvas.getBoundingClientRect().top - shellRect.top;
       top = Math.min(top, screenY);
     }
