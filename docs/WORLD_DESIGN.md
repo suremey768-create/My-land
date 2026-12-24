@@ -340,6 +340,19 @@
 - Not decided by this entry:
   - Exact river route, mouth location, delta or estuary form, and coastline geometry.
 
+
+### WD-028 — Curved Sandy Coastline
+- Status: Approved
+- Decision: The coastline is primarily sandy, with a natural curved shoreline rather than a predominantly rocky or cliff-like edge.
+- Implications:
+  - The sandy shore provides a soft visual transition between land and sea.
+  - The coastline should use natural curves and avoid an overly geometric shoreline.
+  - The beach remains outside the player's buildable plot and visual-only under WD-003.
+  - The river mouth should transition plausibly into the sandy coast and sea.
+- Not decided by this entry:
+  - Beach width, sand color, shoreline slope, and the exact curvature of the coast.
+  - Whether small rocks or limited coastal vegetation appear as minor details.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
