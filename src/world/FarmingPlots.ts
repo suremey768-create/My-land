@@ -8,6 +8,7 @@ import { WORLD_PALETTE } from '../core/WorldPalette';
 
 export interface FarmingPlots {
   hitAreas: THREE.Mesh[];
+  worldRoot?: THREE.Group;
   setSelectedPlot(plotIndex: number | null): void;
   setPlotGridPosition(plotIndex: number, position: GridPosition): void;
   setPlotVisible(plotIndex: number, visible: boolean): void;
@@ -19,7 +20,7 @@ export interface FarmingPlots {
  * Unlike the previous three repeated soil mounds, the soil is one continuous
  * piece of geometry with four broad cultivation channels shaped into it.
  */
-export function createFarmingPlots(scene: THREE.Scene): FarmingPlots {
+export function createFarmingPlots(scene: THREE.Object3D): FarmingPlots {
   const root = new THREE.Group();
   scene.add(root);
 
