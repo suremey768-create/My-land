@@ -409,6 +409,19 @@
   - The precise balance between standalone hills and connected formations.
   - Detailed slope profiles and terrain transitions.
 
+### WD-033 — Mixed Grass, Shrub, and Exposed-Soil Hill Cover
+- Status: Approved
+- Decision: The surrounding hills use a mixed natural ground cover consisting primarily of grass, with low shrubs and limited exposed-soil patches.
+- Implications:
+  - The mixed cover distinguishes the hills from the predominantly green open plains while keeping the landscape naturally vegetated.
+  - Shrubs and exposed soil should be distributed in restrained, irregular patches rather than as uniform bands or dense continuous cover.
+  - Vegetation and ground detail must preserve visibility of the player's plot and important gameplay objects from the isometric camera.
+  - The same hill-cover treatment is used for all players, consistent with WD-011.
+  - Hill vegetation remains static and visual-only in the initial version, consistent with WD-003 and WD-016.
+- Not decided by this entry:
+  - Exact proportions, colors, density, and distribution of grass, shrubs, and exposed soil.
+  - Specific shrub species, asset variation, and placement density.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
