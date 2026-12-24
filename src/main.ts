@@ -291,7 +291,7 @@ INITIAL_PLOTS.forEach(({ id }) => {
 placement = createAssetPlacementController({
   canvas: renderer.domElement,
   camera,
-  scene,
+  worldRoot: farmingPlots.worldRoot ?? scene,
   getState: () => assetState,
   isWithinBounds: (position, footprint) => position.x >= 0 && position.z >= 0 &&
     position.x + footprint.width <= WORLD_CONFIG.map.initialGridCells &&
