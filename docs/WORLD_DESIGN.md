@@ -620,6 +620,16 @@
 - Not decided by this entry:
   - Specific architectural language, material palette, color scheme, and individual building designs.
 
+
+### WD-052 — Varied but Cohesive Industrial Colors
+- Status: Approved
+- Decision: Industrial buildings use a broader range of colors while maintaining a coordinated visual palette.
+- Implications:
+  - Different facilities can be visually distinguishable without making the industrial area feel chaotic.
+  - Color choices should remain consistent with the stylized semi-realistic art direction in WD-051.
+- Not decided by this entry:
+  - The exact palette, color assignments by industry, and material-specific color rules.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
