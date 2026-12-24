@@ -259,6 +259,20 @@
   - Whether distant terrain forms a continuous horizon or separate landforms.
   - The detailed transition between the flat plot edge and surrounding terrain.
 
+
+### WD-022 — Open Plain Buffer Around the Buildable Plot
+- Status: Approved
+- Decision: A band of open, relatively level plain separates the player's buildable plot from the more varied natural terrain beyond it. Hills, forests, and distant mountains begin beyond this open buffer rather than immediately at the plot boundary.
+- Implications:
+  - The open plain creates visual breathing room between the developed plot and surrounding natural features.
+  - The buffer helps preserve visual focus on buildings and other gameplay objects while adding depth to the isometric scene.
+  - The buffer is part of the non-interactive, visual-only surroundings defined in WD-003; it is not additional buildable land.
+  - Its width must be balanced against mobile screen space so the player's plot remains sufficiently prominent.
+- Not decided by this entry:
+  - Exact buffer width and whether it is uniform on all four sides.
+  - Exact ground material and vegetation density within the buffer.
+  - Precise locations where hills, forests, and distant mountains begin.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
