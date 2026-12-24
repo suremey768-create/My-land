@@ -19,7 +19,7 @@ The generator uses only the Python standard library. It requires no Blender, net
 ## Placement contract
 
 - Y-up; origin is at ground contact.
-- Compact crop footprint, approximately 0.35 × 0.35 world units.
+- Compact, elongated crop footprint; approximately 0.6 × 0.25 world units after the current visual-scale pass.
 - Sits on the existing soil surface; no soil base, pot, planter, or duplicate plot geometry.
 - The game owns crop state and swaps the model at each growth transition.
 - All stages share the same origin and compatible footprint.
