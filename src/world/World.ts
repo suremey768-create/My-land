@@ -19,6 +19,12 @@ export function createWorld(scene: THREE.Scene): FarmingPlots {
   );
 
   addWorldLighting(scene);
-  addTerrain(scene);
-  return createFarmingPlots(scene);
+  const worldRoot = new THREE.Group();
+  worldRoot.rotation.y = WORLD_CONFIG.map.rotationY;
+  scene.add(worldRoot);
+  addTerrain(worldRoot);
+  const farmingPlots = createFarmingPlots(worldRoot);
+  farmingPlots.worldRoot = worldRoot;
+  worldRoot.updateMatrixWorld(true);
+  return farmingPlots;
 }
