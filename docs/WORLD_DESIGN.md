@@ -156,6 +156,18 @@
   - Zoom limits and pan boundaries.
   - Whether the underlying camera architecture should support rotation in a future version.
 
+
+### WD-014 — Long Axis Aligned with Image Depth
+- Status: Approved
+- Decision: The player's rectangular buildable plot is oriented with its long 3:1 axis aligned to the scene's depth direction in the isometric view, extending from the foreground toward the background rather than horizontally from left to right across the screen.
+- Implications:
+  - The isometric composition should present the elongated plot as extending into the scene.
+  - Camera framing and the surrounding natural environment must be designed around this orientation.
+  - The orientation is shared by all players, consistent with the common world layout.
+- Not decided by this entry:
+  - The exact world-space direction and camera azimuth.
+  - The camera angle, field of view, and framing.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
@@ -166,7 +178,6 @@
 2. How should the playable world expand: fixed world, staged expansion, or procedurally generated regions?
 3. How do players travel, trade, and interact across separate plots?
 4. What are the exact length and width of a player's plot?
-5. Which camera/screen direction aligns with the plot's long axis?
 6. What are the initial area size and the number and dimensions of land sections?
 7. What progression requirements or costs unlock additional land?
 8. What is the precise section grid and unlock sequence needed to maintain symmetry around the central starting area?
