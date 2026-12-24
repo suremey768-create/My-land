@@ -194,6 +194,19 @@
   - Whether buildings, machines, vehicles, characters, or other gameplay objects will animate.
   - Whether selected environmental animations will be introduced in a future update.
 
+
+### WD-017 — Subtle Surface Texture on Buildable Plot
+- Status: Approved
+- Decision: The player's flat, buildable plot uses a subtle soil or grass texture rather than a completely featureless uniform surface. The surface remains level and fully suitable for construction.
+- Implications:
+  - Surface detail is visual only and must not create uneven terrain, obstacles, or restrictions on building placement.
+  - Texture contrast and visual density should remain restrained so buildings, machines, roads, and placement indicators stay easy to read.
+  - The surface treatment should be consistent across all players.
+- Not decided by this entry:
+  - Whether the base material is soil, grass, or a restrained combination.
+  - Exact texture pattern, color palette, scale, and material response.
+  - Whether roads, foundations, or player-placed landscaping use separate surface materials.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
