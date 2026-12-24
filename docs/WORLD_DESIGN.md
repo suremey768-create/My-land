@@ -422,6 +422,19 @@
   - Exact proportions, colors, density, and distribution of grass, shrubs, and exposed soil.
   - Specific shrub species, asset variation, and placement density.
 
+### WD-034 — Sparse Trees on Hills
+- Status: Approved
+- Decision: A limited number of individual trees are scattered across the hills.
+- Implications:
+  - Hill trees are sparse accents, not dense clusters or continuous woodland.
+  - The main dense forest masses remain the dominant tree formations in the surrounding landscape.
+  - Tree placement must preserve visibility of the player's plot and important gameplay objects from the isometric camera.
+  - The arrangement is identical for all players, consistent with WD-011.
+  - Hill trees remain static and visual-only in the initial version, consistent with WD-003 and WD-016.
+- Not decided by this entry:
+  - Exact tree count, species, scale, spacing, and placement.
+  - Whether any hill areas should remain entirely tree-free.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
