@@ -25,10 +25,20 @@
   - The world design must not assume that neighboring players' plots share borders.
   - Multiplayer interaction can still exist through systems such as trade, markets, transport, and events; independent plots do not imply a single-player game.
 - Still open:
-  - Whether natural surroundings are purely visual or contain interactive resource/activity locations.
   - How players travel, trade, and interact across separate plots.
   - The shape, dimensions, and expansion rules of each player's plot.
   - Whether players can visit one another's plots and what permissions apply.
+
+### WD-003 — Natural Surroundings Are Visual Only
+- Status: Approved
+- Decision: Natural surroundings around a player's buildable plot are visual environment only. They are non-interactive and cannot be built on, harvested, mined, or otherwise used for resource extraction or economic activity.
+- Implications:
+  - Mountains, forests, seas, rivers, and other surrounding natural features serve visual, atmospheric, and geographic-identity purposes.
+  - No resource nodes, harvesting systems, extraction mechanics, or ownership rules are required for these surroundings in the current design.
+  - The player's development and economic activity take place on the player's own buildable plot.
+  - Environmental assets should be designed primarily for visual quality and mobile performance, not interactive simulation.
+- Scope note:
+  - This decision applies to the natural surroundings outside the player's plot. It does not decide whether decorative objects or landscaping features can be placed inside the player's plot.
 
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
@@ -38,6 +48,5 @@
 ## Open Questions
 1. What is the macro-structure of the world: one large continent, multiple continents, or an archipelago?
 2. How should the playable world expand: fixed world, staged expansion, or procedurally generated regions?
-3. Are natural surroundings purely visual, or do they contain interactive resource and activity locations?
-4. How do players travel, trade, and interact across separate plots?
-5. What are the shape, dimensions, and expansion rules of a player's buildable plot?
+3. How do players travel, trade, and interact across separate plots?
+4. What are the shape, dimensions, and expansion rules of a player's buildable plot?
