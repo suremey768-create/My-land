@@ -1017,3 +1017,13 @@
   - Existing supply priorities and request-order rules still apply.
 - Not decided by this entry:
   - Minimum shipment size and handling of the unfulfilled remainder.
+
+### WD-087 — Production Stops on Input Shortage
+- Status: Approved
+- Decision: If a factory runs out of required input materials, production stops until new materials arrive. The game does not automatically purchase replacement inputs from the market.
+- Implications:
+  - Market purchases remain a player-controlled economic decision.
+  - Production can continue only when required inputs are available.
+- Not decided by this entry:
+  - Whether production resumes automatically when inputs arrive.
+  - How partially completed production cycles are handled.
