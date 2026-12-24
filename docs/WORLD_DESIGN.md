@@ -610,6 +610,16 @@
 - Not decided by this entry:
   - The exact tutorial steps, objectives, pacing, and whether guidance can be skipped.
 
+
+### WD-051 — Stylized Semi-Realistic Industrial Buildings
+- Status: Approved
+- Decision: Industrial buildings use a stylized semi-realistic visual style with simplified forms and restrained detail.
+- Implications:
+  - Building designs remain recognizable as industrial facilities while fitting the established world art direction.
+  - Detail density should be controlled for clear readability and efficient mobile rendering.
+- Not decided by this entry:
+  - Specific architectural language, material palette, color scheme, and individual building designs.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
