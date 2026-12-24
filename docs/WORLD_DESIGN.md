@@ -221,6 +221,18 @@
   - Whether the pattern is irregular, patch-based, or follows a designed layout.
   - Exact colors, texture scale, and material details.
 
+
+### WD-019 — Clearly Defined Geometric Plot Boundary
+- Status: Approved
+- Decision: The boundary between the player's rectangular buildable plot and the surrounding natural environment is clearly defined and geometric, with straight, deliberate edges rather than an irregular or gradual natural transition.
+- Implications:
+  - The buildable plot must read as a distinct, precisely bounded area within the surrounding landscape.
+  - The boundary should align with the rectangular plot geometry and remain consistent for all players.
+  - The visual treatment must make the buildable limit easy to recognize without unnecessarily dominating the scene.
+- Not decided by this entry:
+  - Whether the boundary is marked by a low wall, curb, fence, material change, or another visual treatment.
+  - Exact boundary thickness, height, color, and material.
+
 ## Working Principles
 - Record approved decisions separately from temporary assumptions and open questions.
 - Validate major world rules against gameplay, technical feasibility, and mobile performance before implementation.
