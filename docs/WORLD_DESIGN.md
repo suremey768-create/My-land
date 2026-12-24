@@ -776,3 +776,15 @@
   - How the next task is assigned and how long a vehicle may wait.
   - Whether vehicles use dedicated parking or staging positions at destinations.
 
+### WD-065 — Designated Vehicle Stopping Positions
+- Status: Approved
+- Decision: Each operational destination that receives vehicles must provide designated stopping positions for them.
+- Implications:
+  - Vehicles stop at defined positions rather than choosing arbitrary free space near a destination.
+  - Stopping positions help prevent vehicle overlap and preserve orderly movement around facilities.
+  - Destination layouts should account for the stopping capacity needed by their expected vehicle traffic.
+- Not decided by this entry:
+  - Whether stopping positions are built separately, included in facility footprints, or provided by road/loading-area assets.
+  - The number and dimensions of stopping positions at each destination.
+  - What happens when all stopping positions are occupied.
+
