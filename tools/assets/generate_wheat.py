@@ -13,11 +13,12 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "public/assets/crops/wheat"
 TAU = math.tau
 MATERIALS = [
-    ("stem_green", (0.24, 0.39, 0.13, 1), 0.92),
-    ("leaf_green", (0.34, 0.52, 0.18, 1), 0.90),
-    ("leaf_light", (0.49, 0.62, 0.25, 1), 0.90),
-    ("grain_gold", (0.78, 0.56, 0.20, 1), 0.88),
-    ("grain_light", (0.91, 0.72, 0.34, 1), 0.86),
+    # Darker, earthier colors tuned for the game's bright outdoor lighting.
+    ("stem_green", (0.13, 0.25, 0.07, 1), 0.96),
+    ("leaf_green", (0.19, 0.32, 0.09, 1), 0.94),
+    ("leaf_light", (0.29, 0.40, 0.12, 1), 0.94),
+    ("grain_gold", (0.62, 0.39, 0.11, 1), 0.93),
+    ("grain_light", (0.74, 0.53, 0.19, 1), 0.92),
 ]
 
 class Mesh:
@@ -115,6 +116,29 @@ def build_stage(stage):
         m.leaf(2 if stage==1 else 1,base,tip,width,bend)
     return m
 
+def scale_mesh(mesh, sx, sy, sz):
+    """Scale crop proportions while keeping ground contact at y=0."""
+    for group in mesh.groups:
+        scaled = []
+        for a, b, c, _normal in group:
+            points = [
+                (p[0] * sx, p[1] * sy, p[2] * sz)
+                for p in (a, b, c)
+            ]
+            a2, b2, c2 = points
+            ab = tuple(b2[i] - a2[i] for i in range(3))
+            ac = tuple(c2[i] - a2[i] for i in range(3))
+            n = (
+                ab[1] * ac[2] - ab[2] * ac[1],
+                ab[2] * ac[0] - ab[0] * ac[2],
+                ab[0] * ac[1] - ab[1] * ac[0],
+            )
+            length = math.sqrt(sum(v * v for v in n)) or 1
+            normal = tuple(v / length for v in n)
+            scaled.append((a2, b2, c2, normal))
+        group[:] = scaled
+
+
 def write_glb(mesh,path,label):
     binary=bytearray()
     views=[]
@@ -179,9 +203,16 @@ def main():
         (2,"wheat_stage_02_growing.glb","Wheat — Growing"),
         (3,"wheat_stage_03_ready.glb","Wheat — Ready to harvest"),
     ]
+    proportions = {
+        1: (1.55, 1.30, 1.55),
+        2: (1.55, 1.20, 1.55),
+        3: (1.55, 1.10, 1.55),
+    }
     for stage,name,label in stages:
         path=OUT/name
-        write_glb(build_stage(stage),path,label)
+        mesh = build_stage(stage)
+        scale_mesh(mesh, *proportions[stage])
+        write_glb(mesh,path,label)
         print(f"Generated {path.relative_to(ROOT)} ({path.stat().st_size:,} bytes)")
 
 if __name__=="__main__":
