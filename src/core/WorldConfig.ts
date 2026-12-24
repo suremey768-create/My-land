@@ -19,6 +19,7 @@ export const WORLD_CONFIG = {
     initialGridCells: 7,
     centerX: -0.4,
     centerZ: 1.2,
+    rotationY: Math.PI / 4,
     landWidth: 5.6,
     landDepth: 16.8,
   },
