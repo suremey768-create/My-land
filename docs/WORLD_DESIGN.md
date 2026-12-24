@@ -765,3 +765,14 @@
   - Exact speed values for each vehicle class.
   - Whether temporary effects or later upgrades may modify vehicle speed.
 
+### WD-064 — Stop and Wait at Assigned Destination
+- Status: Approved
+- Decision: When a vehicle reaches its assigned destination, it stops at the designated location and waits for its next task. It does not automatically return to its origin after completing a trip.
+- Implications:
+  - Vehicle destinations can serve as meaningful operational positions within the player's industrial layout.
+  - The next task or movement is determined by the game's logistics and production systems.
+  - Vehicles should remain stationary at the destination until another valid task is assigned.
+- Not decided by this entry:
+  - How the next task is assigned and how long a vehicle may wait.
+  - Whether vehicles use dedicated parking or staging positions at destinations.
+
