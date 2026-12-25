@@ -468,12 +468,11 @@ export function createIronOreMine(): THREE.Group {
   const tunnelWallCenterX = tunnelWallInnerX + tunnelWallThickness / 2;
   const tunnelWallCourseHeight = 0.68;
   const tunnelWallBlockLength = 0.66;
-  // Three staggered blocks per course stay within the 4x4 footprint.
-  // Their front ends overlap the portal's rear face, physically joining the walls
-  // to the entrance while the tunnel continues toward negative Z only in appearance.
-  const tunnelWallStartZ = 0.27;
+  // The portal faces +Z, so the tunnel interior must extend toward -Z.
+  // Start the first wall block just behind the portal's rear face, then step inward.
+  const tunnelWallStartZ = -0.18;
   const tunnelWallBlockCount = 3;
-  const tunnelWallStep = 0.60;
+  const tunnelWallStep = -0.60;
 
   for (const side of [-1, 1]) {
     const sideName = side < 0 ? 'left' : 'right';
