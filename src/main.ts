@@ -245,7 +245,11 @@ function loadAssetState(): AssetState {
     const mergedAssets = [...parsed.assets];
     for (const fallback of defaultAssetState.assets) if (!mergedAssets.some((asset) => asset.id === fallback.id)) mergedAssets.push(fallback);
     const mine = mergedAssets.find((asset) => asset.id === 'mine-1');
-    if (mine && (mine.kind !== 'mine' || !mine.mine)) Object.assign(mine, { kind: 'mine', footprint: MINE_FOOTPRINT, mine: { resource: 'ironOre', remainingOre: 1200, extractionLevel: 1 } });
+    if (mine) {
+      // Migrate saved mines to the current footprint without changing their grid anchor.
+      mine.footprint = MINE_FOOTPRINT;
+      if (mine.kind !== 'mine' || !mine.mine) Object.assign(mine, { kind: 'mine', footprint: MINE_FOOTPRINT, mine: { resource: 'ironOre', remainingOre: 1200, extractionLevel: 1 } });
+    }
     return { assets: mergedAssets, inventory: { seeds: parsed.inventory.seeds, ironOre: Number.isFinite(parsed.inventory.ironOre) ? Math.max(0, parsed.inventory.ironOre) : 0 } };
   } catch {
     return defaultAssetState;
