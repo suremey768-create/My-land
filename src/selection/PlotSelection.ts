@@ -1,20 +1,30 @@
 import * as THREE from 'three';
 import type { createWorld } from '../world/World';
+import type { IronMineWorldSystem } from '../world/IronMine';
 
 type FarmingPlots = ReturnType<typeof createWorld>;
 
-export function createPlotSelection(canvas: HTMLCanvasElement, camera: THREE.Camera, farmingPlots: FarmingPlots) {
+export function createPlotSelection(
+  canvas: HTMLCanvasElement,
+  camera: THREE.Camera,
+  farmingPlots: FarmingPlots,
+  ironMine?: IronMineWorldSystem,
+) {
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   let selectedPlot: number | null = null;
+  let selectedAssetId: string | null = null;
 
-  function setSelectedPlot(plotIndex: number | null): void {
-    selectedPlot = plotIndex;
-    farmingPlots.setSelectedPlot(plotIndex);
+  function setSelectedAsset(assetId: string | null): void {
+    selectedAssetId = assetId;
+    const plotMatch = assetId ? /^plot-(\d+)$/.exec(assetId) : null;
+    selectedPlot = plotMatch ? Number(plotMatch[1]) : null;
+    farmingPlots.setSelectedPlot(selectedPlot);
+    ironMine?.setSelected(assetId === 'mine-1');
     document.querySelectorAll<HTMLButtonElement>('.plot-button').forEach((button) => {
-      const isSelected = plotIndex !== null && Number(button.dataset.plot) === plotIndex;
-      button.classList.toggle('is-selected', isSelected);
-      button.setAttribute('aria-pressed', String(isSelected));
+      const active = selectedPlot !== null && Number(button.dataset.plot) === selectedPlot;
+      button.classList.toggle('is-selected', active);
+      button.setAttribute('aria-pressed', String(active));
     });
   }
 
@@ -23,40 +33,36 @@ export function createPlotSelection(canvas: HTMLCanvasElement, camera: THREE.Cam
     pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointer, camera);
-    const hit = raycaster.intersectObjects(farmingPlots.hitAreas, false)[0];
+    const targets = [...farmingPlots.hitAreas, ...(ironMine?.hitAreas ?? [])];
+    const hit = raycaster.intersectObjects(targets, false)[0];
     if (!hit) return null;
     const plotIndex = Number(hit.object.userData.plotIndex);
-    return Number.isFinite(plotIndex) ? `plot-${plotIndex}` : null;
+    if (Number.isFinite(plotIndex)) return `plot-${plotIndex}`;
+    return typeof hit.object.userData.worldAssetId === 'string'
+      ? hit.object.userData.worldAssetId
+      : null;
   }
 
   function selectAsset(assetId: string): void {
-    const match = /^plot-(\d+)$/.exec(assetId);
-    if (!match) return;
-    const plotIndex = Number(match[1]);
-    if (Number.isFinite(plotIndex)) setSelectedPlot(plotIndex);
+    if (/^plot-\d+$/.test(assetId) || assetId === 'mine-1') setSelectedAsset(assetId);
   }
 
   function selectPlot(clientX: number, clientY: number): void {
-    const assetId = getAssetIdAt(clientX, clientY);
-    if (assetId) {
-      selectAsset(assetId);
-      return;
-    }
-    setSelectedPlot(null);
+    setSelectedAsset(getAssetIdAt(clientX, clientY));
   }
 
   document.querySelectorAll<HTMLButtonElement>('.plot-button').forEach((button) => {
     button.addEventListener('click', () => {
       const plotIndex = Number(button.dataset.plot);
-      if (Number.isFinite(plotIndex)) setSelectedPlot(plotIndex);
+      if (Number.isFinite(plotIndex)) setSelectedAsset(`plot-${plotIndex}`);
     });
   });
 
   return {
     selectPlot,
-    setSelectedPlot,
+    setSelectedPlot: (plotIndex: number | null) => setSelectedAsset(plotIndex === null ? null : `plot-${plotIndex}`),
     getSelectedPlot: () => selectedPlot,
-    getSelectedAssetId: () => selectedPlot === null ? null : `plot-${selectedPlot}`,
+    getSelectedAssetId: () => selectedAssetId,
     getAssetIdAt,
     selectAsset,
   };

@@ -250,3 +250,68 @@ button.stored-plot-card:active { background: #354a38; }
 @media (prefers-reduced-motion: reduce) {
   .inventory-screen > .inventory-sheet { animation: none; transition: none; }
 }
+
+
+/* Environment placement editor */
+.environment-toggle {
+  position: absolute; z-index: 6; top: 16px; left: 16px;
+  min-height: 38px; padding: 0 13px; border: 1px solid #e4ce8c88;
+  border-radius: 12px; color: #f7edcf; background: #203629e8;
+  font-size: 11px; font-weight: 700; cursor: pointer; backdrop-filter: blur(8px);
+}
+.environment-toggle.is-active { color: #263326; background: #e1cc91; }
+.environment-tools {
+  position: absolute; z-index: 9; right: 10px; bottom: 56px; left: 10px;
+  display: flex; flex-direction: column; gap: 9px; padding: 12px;
+  border: 1px solid #d7bd7766; border-radius: 16px;
+  color: #f5f0df; background: #1b2b21f2; box-shadow: 0 8px 26px #0008;
+  backdrop-filter: blur(12px); pointer-events: auto;
+}
+.environment-tools[hidden] { display: none !important; }
+.environment-tools-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.environment-tools-heading strong { color: #f0d99c; font-size: 12px; }
+.environment-tools-heading span { color: #b7c5b3; font-size: 9px; }
+.environment-add-row, .environment-edit-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.environment-tools button {
+  min-height: 34px; padding: 0 10px; border: 1px solid #ffffff22;
+  border-radius: 9px; color: #f4edda; background: #ffffff0d;
+  font-size: 10px; cursor: pointer; touch-action: manipulation;
+}
+.environment-tools button:disabled { opacity: .35; cursor: default; }
+.environment-tools [data-env-add] { border-color: #9ab77a66; background: #47634266; }
+.environment-tools p { min-height: 16px; margin: 0; color: #e8d69e; font-size: 10px; }
+@media (max-width: 430px) {
+  .environment-tools { right: 7px; left: 7px; bottom: 52px; padding: 9px; gap: 7px; }
+  .environment-tools button { min-height: 32px; padding: 0 8px; font-size: 9px; }
+  .environment-tools-heading span { max-width: 58%; text-align: left; }
+}
+
+
+/* First-class mine interaction panel */
+.mine-panel {
+  position: absolute; z-index: 8; right: 12px; top: 52px; width: min(260px, calc(100% - 24px));
+  display: flex; flex-direction: column; gap: 9px; padding: 12px;
+  border: 1px solid #c58b5266; border-radius: 14px; color: #f5f0df;
+  background: #1b2b21f2; box-shadow: 0 8px 26px #0008; backdrop-filter: blur(12px);
+  pointer-events: auto;
+}
+.mine-panel[hidden] { display: none !important; }
+.mine-panel-heading, .mine-stats { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.mine-panel-heading strong { color: #e7b27c; font-size: 13px; }
+.mine-panel-heading span, .mine-stats { color: #c5cdbd; font-size: 10px; }
+.mine-stats span { display: flex; flex-direction: column; gap: 3px; }
+.mine-stats b { color: #fff0cf; font-size: 13px; }
+.mine-panel button {
+  min-height: 36px; border: 1px solid #c58b5266; border-radius: 9px;
+  color: #fff3df; background: #895b3866; font-size: 11px; cursor: pointer;
+}
+.mine-panel button:disabled { opacity: .4; cursor: default; }
+.stored-mines-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 9px; }
+.stored-mine-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  padding: 12px; border: 1px solid #c58b5255; border-radius: 12px;
+  color: #e8e4d8; background: #76553a22; text-align: right; cursor: pointer;
+}
+.stored-mine-card strong { color: #e8b47d; font-size: 12px; }
+.stored-mine-card span, .stored-mine-card small { color: #b7c5b3; font-size: 10px; }
+.stored-mine-card b { margin-top: 3px; color: #f0d99c; font-size: 10px; }

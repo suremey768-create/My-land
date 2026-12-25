@@ -2,10 +2,13 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { WORLD_CONFIG } from './core/WorldConfig';
 import { INITIAL_PLOTS } from './core/PlotDefinitions';
-import { storeWorldAsset, type AssetState } from './core/AssetSystem';
+import { isFootprintWithinWorldBounds } from './core/GridSystem';
+import { extractIronOre, storeWorldAsset, type AssetState } from './core/AssetSystem';
+import { createIronMineWorldSystem, MINE_FOOTPRINT } from './world/IronMine';
 import { createCameraController } from './camera/CameraController';
 import { createPlotSelection } from './selection/PlotSelection';
 import { createAssetPlacementController } from './placement/AssetPlacementController';
+import { createEnvironmentEditor } from './placement/EnvironmentEditor';
 import { createWorld } from './world/World';
 import { createFarmingPlotVariantGallery } from './world/FarmingPlotVariants';
 import './style.css';
@@ -19,9 +22,17 @@ const inventoryPanels = {
   seeds: document.querySelector<HTMLElement>('#seeds-panel'),
   fertilizers: document.querySelector<HTMLElement>('#fertilizers-panel'),
   plots: document.querySelector<HTMLElement>('#plots-panel'),
+  mines: document.querySelector<HTMLElement>('#mines-panel'),
 };
 const storedPlotsList = document.querySelector<HTMLDivElement>('#stored-plots-list');
 const storedPlotCount = document.querySelector<HTMLElement>('#stored-plot-count');
+const storedMinesList = document.querySelector<HTMLDivElement>('#stored-mines-list');
+const storedMineCount = document.querySelector<HTMLElement>('#stored-mine-count');
+const inventoryIronOreTotal = document.querySelector<HTMLElement>('#inventory-iron-ore-total');
+const minePanel = document.querySelector<HTMLElement>('#mine-panel');
+const mineRemaining = document.querySelector<HTMLElement>('#mine-remaining');
+const ironOreTotal = document.querySelector<HTMLElement>('#iron-ore-total');
+const extractMineButton = document.querySelector<HTMLButtonElement>('#extract-iron-ore');
 const plotPreviewLoader = new GLTFLoader();
 const plotPreviewCache = new Map<number, Promise<string | null>>();
 let plotPreviewRenderer: THREE.WebGLRenderer | undefined;
@@ -150,6 +161,7 @@ function showInventory(): void {
   inventorySheet?.classList.remove('is-expanded');
   inventorySheet?.querySelector('.inventory-resize-handle')?.setAttribute('aria-expanded', 'false');
   renderStoredPlots();
+  renderStoredMines();
   inventoryScreen.hidden = false;
   document.body.style.overflow = 'hidden';
   closeInventory?.focus();
@@ -201,25 +213,25 @@ if (showPlotVariants) {
   if (sceneHint) sceneHint.textContent = 'از چپ به راست: روستیک · حرفه‌ای · ارگانیک';
 }
 let placement: ReturnType<typeof createAssetPlacementController> | undefined;
+let environmentEditor: ReturnType<typeof createEnvironmentEditor> | undefined;
 let onCanvasTap = (_x: number, _y: number): void => {};
 const cameraController = createCameraController(
   container,
   renderer.domElement,
   (x, y) => onCanvasTap(x, y),
-  () => !placement?.isActive() && !placement?.isHolding(),
+  () => !placement?.isActive() && !placement?.isHolding() && (environmentEditor?.canPan() ?? true),
 );
 const { camera } = cameraController;
-const selection = createPlotSelection(renderer.domElement, camera, farmingPlots);
+environmentEditor = createEnvironmentEditor(scene, camera, renderer.domElement);
+const ironMine = createIronMineWorldSystem(scene);
+const selection = createPlotSelection(renderer.domElement, camera, farmingPlots, ironMine);
 
 const defaultAssetState: AssetState = {
-  assets: INITIAL_PLOTS.map((plot) => ({
-    id: `plot-${plot.id}`,
-    kind: 'plot',
-    footprint: plot.footprint,
-    location: { type: 'world', gridPosition: plot.gridPosition },
-    level: 1,
-  })),
-  inventory: { seeds: {} },
+  assets: [
+    ...INITIAL_PLOTS.map((plot) => ({ id: `plot-${plot.id}`, kind: 'plot' as const, footprint: plot.footprint, location: { type: 'world' as const, gridPosition: plot.gridPosition }, level: 1 })),
+    { id: 'mine-1', kind: 'mine' as const, footprint: MINE_FOOTPRINT, location: { type: 'storage' as const }, level: 1, mine: { resource: 'ironOre' as const, remainingOre: 1200, extractionLevel: 1 } },
+  ],
+  inventory: { seeds: {}, ironOre: 0 },
 };
 
 function loadAssetState(): AssetState {
@@ -228,11 +240,12 @@ function loadAssetState(): AssetState {
     if (!raw) return defaultAssetState;
     const parsed = JSON.parse(raw) as AssetState;
     if (!Array.isArray(parsed.assets) || !parsed.inventory || !parsed.inventory.seeds) return defaultAssetState;
-    const validIds = new Set(defaultAssetState.assets.map((asset) => asset.id));
-    if (parsed.assets.length !== defaultAssetState.assets.length ||
-      parsed.assets.some((asset) => !validIds.has(asset.id) ||
-        (asset.location.type !== 'storage' && asset.location.type !== 'world'))) return defaultAssetState;
-    return parsed;
+    if (parsed.assets.some((asset) => !asset.id || !asset.footprint || (asset.location.type !== 'storage' && asset.location.type !== 'world'))) return defaultAssetState;
+    const mergedAssets = [...parsed.assets];
+    for (const fallback of defaultAssetState.assets) if (!mergedAssets.some((asset) => asset.id === fallback.id)) mergedAssets.push(fallback);
+    const mine = mergedAssets.find((asset) => asset.id === 'mine-1');
+    if (mine && (mine.kind !== 'mine' || !mine.mine)) Object.assign(mine, { kind: 'mine', footprint: MINE_FOOTPRINT, mine: { resource: 'ironOre', remainingOre: 1200, extractionLevel: 1 } });
+    return { assets: mergedAssets, inventory: { seeds: parsed.inventory.seeds, ironOre: Number.isFinite(parsed.inventory.ironOre) ? Math.max(0, parsed.inventory.ironOre) : 0 } };
   } catch {
     return defaultAssetState;
   }
@@ -272,6 +285,42 @@ function renderStoredPlots(): void {
   hydratePlotPreviews();
 }
 
+function renderStoredMines(): void {
+  if (!storedMinesList) return;
+  const stored = assetState.assets.filter((asset) => asset.kind === 'mine' && asset.location.type === 'storage');
+  if (storedMineCount) storedMineCount.textContent = new Intl.NumberFormat('fa-IR').format(stored.length) + ' عدد';
+  if (inventoryIronOreTotal) inventoryIronOreTotal.textContent = new Intl.NumberFormat('fa-IR').format(assetState.inventory.ironOre);
+  storedMinesList.innerHTML = stored.length
+    ? stored.map((asset) => '<button type="button" class="stored-mine-card" data-restore-mine="' + asset.id + '"><strong>معدن سنگ‌آهن</strong><span>سطح ' + (asset.level ?? 1) + '</span><small>ذخیره باقی‌مانده: ' + new Intl.NumberFormat('fa-IR').format(asset.mine?.remainingOre ?? 0) + '</small><b>قرار دادن در زمین</b></button>').join('')
+    : '<div class="storage-empty">معدنی در انبار نیست.</div>';
+}
+
+function updateMinePanel(): void {
+  const mine = assetState.assets.find((asset) => asset.id === 'mine-1');
+  const active = selection.getSelectedAssetId() === 'mine-1' && mine?.location.type === 'world';
+  if (minePanel) minePanel.hidden = !active;
+  if (mineRemaining) mineRemaining.textContent = new Intl.NumberFormat('fa-IR').format(mine?.mine?.remainingOre ?? 0);
+  if (ironOreTotal) ironOreTotal.textContent = new Intl.NumberFormat('fa-IR').format(assetState.inventory.ironOre);
+  if (extractMineButton) extractMineButton.disabled = !active || (mine?.mine?.remainingOre ?? 0) <= 0;
+}
+
+storedMinesList?.addEventListener('click', (event) => {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const button = target.closest<HTMLButtonElement>('[data-restore-mine]');
+  if (!button?.dataset.restoreMine || !placement) return;
+  hideInventory();
+  placement.startRestore(button.dataset.restoreMine);
+});
+
+extractMineButton?.addEventListener('click', () => {
+  const result = extractIronOre(assetState, 'mine-1');
+  if (!result.ok) return;
+  setAssetState(result.state);
+  renderStoredMines();
+  updateMinePanel();
+});
+
 storedPlotsList?.addEventListener('click', (event) => {
   const target = event.target;
   if (!(target instanceof Element)) return;
@@ -287,14 +336,16 @@ INITIAL_PLOTS.forEach(({ id }) => {
   const asset = assetState.assets.find((item) => item.id === `plot-${id}`);
   farmingPlots.setPlotVisible(id, asset?.location.type !== 'storage');
 });
+const mineAsset = assetState.assets.find((item) => item.id === 'mine-1');
+ironMine.setVisible(mineAsset?.location.type === 'world');
+if (mineAsset?.location.type === 'world') ironMine.setGridPosition(mineAsset.location.gridPosition);
 
 placement = createAssetPlacementController({
   canvas: renderer.domElement,
   camera,
   scene,
   getState: () => assetState,
-  isWithinBounds: (position, footprint) => position.x >= 0 && position.z >= 0 &&
-    position.x + footprint.width <= 8 && position.z + footprint.depth <= 7,
+  isWithinBounds: isFootprintWithinWorldBounds,
   setState: setAssetState,
   getSelectedAssetId: selection.getSelectedAssetId,
   getAssetIdAt: selection.getAssetIdAt,
@@ -304,6 +355,9 @@ placement = createAssetPlacementController({
     if (match) {
       farmingPlots.setPlotGridPosition(Number(match[1]), position);
       farmingPlots.setPlotVisible(Number(match[1]), true);
+    } else if (assetId === 'mine-1') {
+      ironMine.setGridPosition(position);
+      ironMine.setVisible(true);
     }
   },
   storeAsset: (assetId) => {
@@ -311,16 +365,21 @@ placement = createAssetPlacementController({
     if (!result.ok) return false;
     setAssetState(result.state);
     const match = /^plot-(\d+)$/.exec(assetId);
-    if (match) {
-      farmingPlots.setPlotVisible(Number(match[1]), false);
-      selection.setSelectedPlot(null);
-    }
+    if (match) farmingPlots.setPlotVisible(Number(match[1]), false);
+    if (assetId === 'mine-1') ironMine.setVisible(false);
+    selection.setSelectedPlot(null);
     renderStoredPlots();
+    renderStoredMines();
+    updateMinePanel();
     return true;
   },
 });
 onCanvasTap = (x, y) => {
-  if (!placement?.handleTap(x, y)) selection.selectPlot(x, y);
+  if (environmentEditor?.handleTap(x, y)) return;
+  if (!placement?.handleTap(x, y)) {
+    selection.selectPlot(x, y);
+    updateMinePanel();
+  }
 };
 
 function resize(): void {
@@ -336,6 +395,7 @@ function animate(): void {
   requestAnimationFrame(animate);
   cameraController.update();
   placement?.update();
+  environmentEditor?.update();
   renderer.render(scene, camera);
 }
 animate();
