@@ -349,3 +349,36 @@ button.stored-plot-card:active { background: #354a38; }
 @media (prefers-reduced-motion: reduce) {
   .asset-toast { transition: none; }
 }
+
+
+/* Free camera orbit mode */
+.camera-rotate-toggle {
+  position: absolute;
+  z-index: 7;
+  top: 62px;
+  left: 16px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #e4ce8c88;
+  border-radius: 12px;
+  color: #f7edcf;
+  background: #203629e8;
+  box-shadow: 0 4px 14px #0004;
+  backdrop-filter: blur(8px);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.camera-rotate-toggle.is-active {
+  color: #263326;
+  background: #e1cc91;
+  border-color: #f6e5ad;
+}
+.camera-rotate-toggle:focus-visible {
+  outline: 3px solid #f6e5ad;
+  outline-offset: 3px;
+}
+.camera-rotate-toggle:active { transform: scale(.97); }
