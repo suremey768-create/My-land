@@ -396,10 +396,32 @@ export function createIronOreMine(): THREE.Group {
     stoneUnit(entranceFrame, `portal-${label}-cap`, [0.56, 0.48, 0.62], [x - side * 0.01, 1.31, 0.005], side < 0 ? 2 : 1, side * -0.012);
   }
 
-  // Three fitted crown stones span the piers; no arch or hill is added yet.
-  stoneUnit(entranceFrame, 'portal-crown-left', [0.82, 0.48, 0.64], [-0.66, 1.78, -0.015], 1, -0.035);
-  stoneUnit(entranceFrame, 'portal-crown-center', [0.82, 0.52, 0.66], [0, 1.80, -0.035], 0, 0.012);
-  stoneUnit(entranceFrame, 'portal-crown-right', [0.82, 0.48, 0.64], [0.66, 1.78, -0.015], 2, 0.028);
+  // MODULE 01B — segmented stone arch. Wedge-like blocks follow a true semicircle
+  // above the opening; the center of the arch is kept hollow.
+  const arch = new THREE.Group();
+  arch.name = 'mine-module-01b-stone-arch';
+  arch.userData.module = 'stone-arch';
+  arch.userData.clearOpening = { width: 1.38, height: 1.62 };
+  entranceFrame.add(arch);
+
+  const archCenterY = 0.96;
+  const archRadius = 0.82;
+  const archSegments = 7;
+  for (let i = 0; i < archSegments; i++) {
+    const angle = (i / (archSegments - 1)) * Math.PI;
+    const x = Math.cos(angle) * archRadius;
+    const y = archCenterY + Math.sin(angle) * archRadius;
+    const isKeystone = i === Math.floor(archSegments / 2);
+    const block = addPart(
+      arch,
+      isKeystone ? 'portal-arch-keystone' : `portal-arch-stone-${i + 1}`,
+      new THREE.BoxGeometry(isKeystone ? 0.39 : 0.36, isKeystone ? 0.34 : 0.31, 0.68),
+      stoneMaterials[i % stoneMaterials.length],
+      [x, y, -0.005],
+      [0, 0, angle - Math.PI / 2],
+    );
+    block.userData.archAngle = angle;
+  }
 
   // MODULE 02 — rails and ore cart remain separate from the entrance structure.
   const equipment = new THREE.Group();
