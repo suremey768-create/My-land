@@ -437,7 +437,7 @@ export function createIronOreMine(): THREE.Group {
     const joint = addPart(
       arch,
       `portal-arch-mortar-joint-${i + 1}`,
-      new THREE.BoxGeometry(0.065, 0.33, 0.675),
+      new THREE.BoxGeometry(0.12, 0.37, 0.70),
       archMortar,
       [jointX, jointY, -0.005],
       [0, 0, jointAngle - Math.PI / 2],
