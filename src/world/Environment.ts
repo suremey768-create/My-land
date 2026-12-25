@@ -649,6 +649,35 @@ export function createIronOreMine(): THREE.Group {
     rock.rotation.set(i * 0.31, i * 0.73, i * 0.19);
   });
 
+  // MODULE 03 — ore stockpile beside the entrance.
+  // It remains hidden until the cart reaches the entrance and unloads.
+  // The pile sits to the right of the track, clear of the portal opening,
+  // and stays within the mine's 4x4 model footprint.
+  const stockpile = new THREE.Group();
+  stockpile.name = 'ore-stockpile-root';
+  stockpile.userData.module = 'ore-stockpile';
+  stockpile.position.set(1.20, 0, 1.22);
+  stockpile.visible = false;
+  mine.add(stockpile);
+
+  const stockpileRockPositions: Array<readonly [number, number, number]> = [
+    [-0.16, 0.12, 0.02], [0.02, 0.15, -0.08], [0.17, 0.11, 0.06],
+    [-0.07, 0.25, 0.10], [0.11, 0.23, -0.13], [0.01, 0.34, 0.00],
+    [-0.22, 0.10, -0.15], [0.22, 0.10, -0.10],
+  ];
+  stockpileRockPositions.forEach(([x, y, z], i) => {
+    const rock = addPart(
+      stockpile,
+      `ore-stockpile-rock-${i + 1}`,
+      new THREE.DodecahedronGeometry(1, 0),
+      ore,
+      [x, y, z],
+    );
+    const size = [0.18, 0.15, 0.17, 0.14, 0.16, 0.13, 0.12, 0.13][i];
+    rock.scale.set(size * 1.15, size * 0.78, size);
+    rock.rotation.set(i * 0.37, i * 0.81, i * 0.23);
+  });
+
   return mine;
 }
 
