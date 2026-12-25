@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import { createRock, createShrub, createTree } from '../world/Environment';
 
 type EnvironmentAssetType = 'broadleaf' | 'conifer' | 'shrub' | 'rock';
-const STORAGE_KEY = 'my-land.environment-layout.v1';
+const STORAGE_KEY = 'my-land.environment-layout.v2';
+const LEGACY_STORAGE_KEY = 'my-land.environment-layout.v1';
+const ENVIRONMENT_SCALE = 0.82;
 
 interface SavedAsset {
   id: string;
@@ -76,10 +78,25 @@ export function createEnvironmentEditor(scene: THREE.Scene, camera: THREE.Camera
 
   function restore() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const currentRaw = localStorage.getItem(STORAGE_KEY);
+      const legacyRaw = currentRaw ? null : localStorage.getItem(LEGACY_STORAGE_KEY);
+      const raw = currentRaw ?? legacyRaw;
       if (!raw) return;
       const saved = JSON.parse(raw) as SavedAsset[];
       if (!Array.isArray(saved)) return;
+      // Migrate the previous layout exactly once so existing placements shrink too.
+      if (!currentRaw && legacyRaw) {
+        for (const item of saved) {
+          if (item && Array.isArray(item.scale) && item.scale.length === 3) {
+            item.scale = [
+              item.scale[0] * ENVIRONMENT_SCALE,
+              item.scale[1] * ENVIRONMENT_SCALE,
+              item.scale[2] * ENVIRONMENT_SCALE,
+            ];
+          }
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      }
       const byId = new Map(saved.map((item) => [item.id, item]));
       const existing = new Map(getAssets().map((asset) => [String(asset.userData.assetId), asset]));
       for (const asset of getAssets()) {
@@ -170,8 +187,11 @@ export function createEnvironmentEditor(scene: THREE.Scene, camera: THREE.Camera
     clone.name = 'placed-' + type + '-' + clone.userData.assetId;
     clone.position.set(point.x, 0, point.z);
     clone.rotation.y = 0;
-    if (type === 'broadleaf' || type === 'conifer' || type === 'shrub') clone.scale.setScalar(type === 'shrub' ? 0.82 : 0.9);
-    else clone.scale.multiplyScalar(0.82);
+    if (type === 'broadleaf' || type === 'conifer' || type === 'shrub') {
+      clone.scale.setScalar((type === 'shrub' ? 0.82 : 0.9) * ENVIRONMENT_SCALE);
+    } else {
+      clone.scale.multiplyScalar(0.82 * ENVIRONMENT_SCALE);
+    }
     scene.add(clone);
     selected = clone;
     pendingType = null;
