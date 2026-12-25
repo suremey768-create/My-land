@@ -477,9 +477,20 @@ export function createIronOreMine(): THREE.Group {
     x: number, y: number, z: number, material: THREE.Material) =>
     addPart(equipment, name, new THREE.BoxGeometry(width, height, depth), material, [x, y, z]);
 
-  for (const x of [-0.27, 0.27]) beam('rail', 0.065, 0.055, 1.62, x, 0.065, 0.90, metal);
-  for (let i = 0; i < 6; i++) {
-    beam(`sleeper-${i + 1}`, 0.78, 0.065, 0.11, 0, 0.045, 0.25 + i * 0.27, timber);
+  // Rails run from just outside the portal threshold through the entrance
+  // and deep into the mine. The cart stays in its existing position.
+  const railStartZ = -0.08;
+  const railEndZ = 1.92;
+  const railLength = railEndZ - railStartZ;
+  const railCenterZ = (railStartZ + railEndZ) / 2;
+  for (const x of [-0.27, 0.27]) {
+    beam('rail', 0.065, 0.055, railLength, x, 0.065, railCenterZ, metal);
+  }
+  // Evenly spaced sleepers support the full visible rail run.
+  const sleeperCount = 9;
+  for (let i = 0; i < sleeperCount; i++) {
+    const z = railStartZ + 0.08 + i * ((railLength - 0.16) / (sleeperCount - 1));
+    beam(`sleeper-${i + 1}`, 0.78, 0.065, 0.11, 0, 0.045, z, timber);
   }
 
   // A recognisable open-top mine cart: narrow floor, outward-sloped timber sides,
