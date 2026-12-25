@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { WORLD_PALETTE } from '../core/WorldPalette';
 
 type TreeKind = 'broadleaf' | 'conifer';
@@ -24,20 +23,6 @@ const rockMaterials = [
 ];
 
 const trunkMaterial = barkMaterial;
-
-const broadleafLoader = new GLTFLoader();
-let broadleafAssetPromise: Promise<THREE.Group> | null = null;
-
-function loadBroadleafAsset(): Promise<THREE.Group> {
-  broadleafAssetPromise ??= broadleafLoader
-    .loadAsync('/assets/trees/broadleaf_oak_01.gltf')
-    .then((gltf) => gltf.scene)
-    .catch((error: unknown) => {
-      broadleafAssetPromise = null;
-      throw error;
-    });
-  return broadleafAssetPromise;
-}
 
 function makeMesh(geometry: THREE.BufferGeometry, material: THREE.Material, position: THREE.Vector3): THREE.Mesh {
   const mesh = new THREE.Mesh(geometry, material);
@@ -86,6 +71,115 @@ const shrubGeometries = [makeCanopyGeometry(1.4), makeCanopyGeometry(3.2), makeC
 const rockGeometries = [makeRockGeometry(0), makeRockGeometry(1), makeRockGeometry(2)];
 
 
+/**
+ * A purpose-designed stylized broadleaf tree.
+ * One continuous, asymmetrical crown gives it a readable city-builder silhouette;
+ * restrained limbs remain visible beneath the canopy instead of forming spikes.
+ */
+function createBroadleafTree(): THREE.Group {
+  const tree = new THREE.Group();
+  tree.name = 'environment-tree-broadleaf';
+  tree.userData.environmentAsset = true;
+  tree.userData.assetType = 'broadleaf';
+
+  const trunk = makeMesh(
+    new THREE.CylinderGeometry(0.105, 0.205, 1.82, 9, 2),
+    barkMaterial,
+    new THREE.Vector3(-0.025, 0.91, 0.015),
+  );
+  trunk.rotation.z = 0.035;
+  tree.add(trunk);
+
+  const addLimb = (start: THREE.Vector3, end: THREE.Vector3, radius: number) => {
+    const direction = new THREE.Vector3().subVectors(end, start);
+    const limb = new THREE.Mesh(
+      new THREE.CylinderGeometry(radius * 0.28, radius, direction.length(), 7, 1),
+      branchMaterial,
+    );
+    limb.position.copy(start).add(end).multiplyScalar(0.5);
+    limb.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+    limb.castShadow = true;
+    limb.receiveShadow = true;
+    tree.add(limb);
+  };
+
+  const limbs = [
+    [[-0.02, 0.95, 0.0], [-0.73, 1.72, 0.10], 0.105],
+    [[0.00, 1.08, 0.0], [0.76, 1.83, 0.16], 0.10],
+    [[-0.02, 1.18, 0.0], [-0.12, 2.02, -0.66], 0.085],
+    [[0.00, 1.25, 0.0], [0.16, 2.08, 0.68], 0.08],
+    [[-0.01, 1.32, 0.0], [0.08, 2.35, -0.08], 0.075],
+  ] as const;
+  for (const [a, b, radius] of limbs) {
+    addLimb(new THREE.Vector3(...a), new THREE.Vector3(...b), radius);
+  }
+
+  // Build the foliage as one closed radial surface, not overlapping spheres.
+  const sectors = 28;
+  const rings = 9;
+  const vertices: number[] = [];
+  const colors: number[] = [];
+  const indices: number[] = [];
+  const baseColor = new THREE.Color('#56894a');
+  const lightColor = new THREE.Color('#78a957');
+  const shadeColor = new THREE.Color('#3f713f');
+  const centerX = 0.055;
+  const centerZ = -0.035;
+
+  for (let ring = 0; ring <= rings; ring++) {
+    const t = ring / rings;
+    const profile = Math.pow(Math.sin(Math.PI * (0.035 + t * 0.93)), 0.72);
+    const radiusX = 1.17 * profile * (1 + 0.10 * Math.sin(t * Math.PI * 1.3));
+    const radiusZ = 1.02 * profile * (1 - 0.06 * Math.cos(t * Math.PI));
+    const y = 1.36 + t * 1.72;
+    for (let sector = 0; sector <= sectors; sector++) {
+      const angle = (sector / sectors) * Math.PI * 2;
+      const edgeWave =
+        1 +
+        0.055 * Math.sin(angle * 3 + 0.65) +
+        0.032 * Math.cos(angle * 5 - 1.1) +
+        0.018 * Math.sin(angle * 7 + 0.3);
+      const x = centerX + Math.cos(angle) * radiusX * edgeWave;
+      const z = centerZ + Math.sin(angle) * radiusZ * edgeWave;
+      const crownLift = 0.055 * Math.sin(angle * 2 + 0.8) * (1 - t);
+      vertices.push(x, y + crownLift, z);
+
+      const variation = 0.5 + 0.24 * Math.sin(angle * 2.2 + t * 3.4) + 0.16 * Math.cos(angle * 4.1 - t * 2.3);
+      const color = variation > 0.58 ? baseColor.clone().lerp(lightColor, (variation - 0.58) * 1.5)
+        : shadeColor.clone().lerp(baseColor, Math.max(0, variation) * 1.7);
+      const topLight = 0.92 + 0.08 * t;
+      color.multiplyScalar(topLight);
+      colors.push(color.r, color.g, color.b);
+    }
+  }
+
+  for (let ring = 0; ring < rings; ring++) {
+    for (let sector = 0; sector < sectors; sector++) {
+      const a = ring * (sectors + 1) + sector;
+      const b = a + sectors + 1;
+      indices.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  }
+
+  const crownGeometry = new THREE.BufferGeometry();
+  crownGeometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  crownGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  crownGeometry.setIndex(indices);
+  crownGeometry.computeVertexNormals();
+  const crownMaterial = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 1,
+    side: THREE.DoubleSide,
+  });
+  const crown = new THREE.Mesh(crownGeometry, crownMaterial);
+  crown.name = 'broadleaf-single-canopy';
+  crown.castShadow = true;
+  crown.receiveShadow = true;
+  tree.add(crown);
+
+  return tree;
+}
+
 /** Broadleaf canopy uses irregular flattened masses with visible branching, not smooth spheres. */
 export function createTree(kind: TreeKind = 'broadleaf'): THREE.Group {
   const tree = new THREE.Group();
@@ -94,20 +188,7 @@ export function createTree(kind: TreeKind = 'broadleaf'): THREE.Group {
   tree.userData.assetType = kind;
 
   if (kind === 'broadleaf') {
-    // The broadleaf tree is a standalone authored glTF asset, not a stack of
-    // primitive canopy blobs. Load once, then clone for every placed instance.
-    void loadBroadleafAsset().then((asset) => {
-      const model = asset.clone(true);
-      model.traverse((object) => {
-        if (!(object instanceof THREE.Mesh)) return;
-        object.castShadow = true;
-        object.receiveShadow = true;
-      });
-      tree.add(model);
-    }).catch((error: unknown) => {
-      console.error('Unable to load broadleaf_oak_01.gltf', error);
-    });
-    return tree;
+    return createBroadleafTree();
   }
 
   const trunk = makeMesh(
