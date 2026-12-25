@@ -47,7 +47,7 @@ export function createIronMineWorldSystem(scene: THREE.Scene): IronMineWorldSyst
   if (!oreCart) throw new Error('Iron mine model is missing its ore cart root.');
   let cartDirection = -1;
   let cartPause = 0;
-  const cartTravelLimit = 0.45;
+  const cartTravelLimit = 0.82;
   const cartSpeed = 0.34;
 
   return {
