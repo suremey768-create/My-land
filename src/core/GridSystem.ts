@@ -7,7 +7,26 @@ export const GRID_CONFIG = {
   visualGap: 0.16,
   originCellX: 4,
   originCellZ: 2,
+  worldWidth: 34,
+  worldDepth: 28,
+  edgeMargin: 0.2,
 } as const;
+
+/** Keeps an asset's complete footprint on the playable terrain surface. */
+export function isFootprintWithinWorldBounds(
+  position: GridPosition,
+  footprint: GridFootprint,
+): boolean {
+  const minX = -GRID_CONFIG.worldWidth / 2 + GRID_CONFIG.edgeMargin;
+  const maxX = GRID_CONFIG.worldWidth / 2 - GRID_CONFIG.edgeMargin;
+  const minZ = -GRID_CONFIG.worldDepth / 2 + GRID_CONFIG.edgeMargin;
+  const maxZ = GRID_CONFIG.worldDepth / 2 - GRID_CONFIG.edgeMargin;
+  const left = (position.x - GRID_CONFIG.originCellX) * GRID_CONFIG.tileSize;
+  const right = (position.x + footprint.width - GRID_CONFIG.originCellX) * GRID_CONFIG.tileSize;
+  const top = (position.z - GRID_CONFIG.originCellZ) * GRID_CONFIG.tileSize;
+  const bottom = (position.z + footprint.depth - GRID_CONFIG.originCellZ) * GRID_CONFIG.tileSize;
+  return left >= minX && right <= maxX && top >= minZ && bottom <= maxZ;
+}
 
 export interface GridPosition {
   x: number;
