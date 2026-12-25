@@ -16,4 +16,14 @@ export const WORLD_PALETTE = {
   hemisphereSky: '#f4ffe9',
   hemisphereGround: '#637b58',
   selection: '#f0d477',
+  // Terrain surface family: grass keeps a natural value range while soil
+  // stays warm, matte, and in-family with the farming plot earth.
+  grassLight: '#8dbd76',
+  grassShade: '#5e8a4f',
+  grassDry: '#a3a86a',
+  terrainSoilLight: '#ad8158',
+  terrainSoilDeep: '#5d4632',
+  terrainGrassRoot: '#4f6a42',
+  grassBladeShade: '#4a6b3d',
+  grassSunlit: '#bcda8f',
 } as const;
