@@ -459,34 +459,12 @@ export function createIronOreMine(): THREE.Group {
     archGroup.add(voussoir);
   }
 
-  // A slightly larger central keystone makes the crown legible at phone scale.
-  const keystoneShape = new THREE.Shape();
-  const keyOuterLeft = [-0.17, springHeight + Math.sqrt(outerRadius * outerRadius - 0.17 * 0.17)] as const;
-  const keyOuterRight = [0.17, springHeight + Math.sqrt(outerRadius * outerRadius - 0.17 * 0.17)] as const;
-  const keyInnerRight = [0.12, springHeight + Math.sqrt(innerRadius * innerRadius - 0.12 * 0.12)] as const;
-  const keyInnerLeft = [-0.12, springHeight + Math.sqrt(innerRadius * innerRadius - 0.12 * 0.12)] as const;
-  keystoneShape.moveTo(keyOuterLeft[0], keyOuterLeft[1]);
-  keystoneShape.lineTo(keyOuterRight[0], keyOuterRight[1]);
-  keystoneShape.lineTo(keyInnerRight[0], keyInnerRight[1]);
-  keystoneShape.lineTo(keyInnerLeft[0], keyInnerLeft[1]);
-  keystoneShape.closePath();
-  const keystone = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(keystoneShape, {
-      depth: portalDepth + 0.025,
-      bevelEnabled: true,
-      bevelSegments: 1,
-      bevelSize: 0.012,
-      bevelThickness: 0.012,
-      curveSegments: 1,
-    }),
-    stoneMaterials[1],
-  );
-  keystone.name = 'portal-crown-keystone';
-  keystone.position.z = -portalDepth / 2 - 0.0125;
-  keystone.castShadow = true;
-  keystone.receiveShadow = true;
-  keystone.userData.portalPart = true;
-  archGroup.add(keystone);
+  // The center voussoir is the keystone; keep it integrated with the arch
+  // instead of layering a second overlapping stone over the opening.
+  const crownStone = archGroup.children[Math.floor(segmentCount / 2)] as THREE.Mesh;
+  crownStone.name = 'portal-crown-keystone';
+  crownStone.material = stoneMaterials[1];
+  crownStone.userData.connection = 'crown';
 
   return mine;
 }
