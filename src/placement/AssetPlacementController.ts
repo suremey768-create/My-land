@@ -28,6 +28,39 @@ export function createAssetPlacementController(options: Options) {
   const feedback = document.querySelector<HTMLParagraphElement>('#move-feedback');
   const hold = document.querySelector<HTMLDivElement>('#hold-feedback');
   const shell = document.querySelector<HTMLElement>('.game-shell');
+  const assetToast = document.createElement('div');
+  assetToast.className = 'asset-toast';
+  assetToast.setAttribute('role', 'status');
+  assetToast.setAttribute('aria-live', 'polite');
+  assetToast.setAttribute('aria-atomic', 'true');
+  shell?.append(assetToast);
+  let toastTimer: number | null = null;
+
+  function showAssetToast(asset: WorldAsset, action: 'moved' | 'stored' | 'restored') {
+    const assetName = asset.kind === 'plot'
+      ? 'پلات کشاورزی'
+      : asset.kind === 'mine'
+        ? 'معدن سنگ‌آهن'
+        : asset.kind === 'building'
+          ? 'ساختمان'
+          : 'دارایی تزئینی';
+    const message = action === 'stored'
+      ? `${assetName} به انبار منتقل شد.`
+      : action === 'restored'
+        ? `${assetName} از انبار به زمین منتقل شد.`
+        : `${assetName} جابه‌جا شد.`;
+
+    if (toastTimer !== null) window.clearTimeout(toastTimer);
+    assetToast.textContent = message;
+    assetToast.classList.remove('is-visible');
+    // Restart the entrance transition when notifications arrive in quick succession.
+    void assetToast.offsetWidth;
+    assetToast.classList.add('is-visible');
+    toastTimer = window.setTimeout(() => {
+      assetToast.classList.remove('is-visible');
+      toastTimer = null;
+    }, 2500);
+  }
   if (!actions || !confirm || !cancel || !store || !feedback || !hold || !shell) {
     throw new Error('Missing asset placement controls');
   }
@@ -245,15 +278,19 @@ export function createAssetPlacementController(options: Options) {
   store.addEventListener('click', () => {
     const id = activeAssetId;
     if (!active || !id) return;
-    if (options.storeAsset(id)) {
+    const asset = selectedAsset();
+    if (asset && options.storeAsset(id)) {
       setActive(false);
-      feedback!.textContent = 'دارایی به انبار منتقل شد.';
+      showAssetToast(asset, 'stored');
+      feedback!.textContent = '';
     }
   });
   confirm!.addEventListener('click', () => {
     const id = activeAssetId;
     if (!active || !id || !candidate || !valid) return;
-    const result = restoring ? restoreStoredAsset(getState(), id, candidate) : moveWorldAsset(getState(), id, candidate);
+    const wasRestoring = restoring;
+    const asset = selectedAsset();
+    const result = wasRestoring ? restoreStoredAsset(getState(), id, candidate) : moveWorldAsset(getState(), id, candidate);
     if (!result.ok) {
       valid = false;
       confirm!.disabled = true;
@@ -263,7 +300,8 @@ export function createAssetPlacementController(options: Options) {
     setState(result.state);
     moveVisual(id, candidate);
     setActive(false);
-    feedback!.textContent = 'دارایی با موفقیت جابه‌جا شد.';
+    if (asset) showAssetToast(asset, wasRestoring ? 'restored' : 'moved');
+    feedback!.textContent = '';
   });
   window.addEventListener('keydown', (event) => {
     if (!active) return;
