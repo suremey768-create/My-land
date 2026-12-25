@@ -411,15 +411,15 @@ export function createIronOreMine(): THREE.Group {
     x: number, y: number, z: number, material: THREE.Material) =>
     addPart(equipment, name, new THREE.BoxGeometry(width, height, depth), material, [x, y, z]);
 
-  for (const x of [-0.27, 0.27]) beam('rail', 0.065, 0.055, 1.62, x, 0.065, 1.35, metal);
+  for (const x of [-0.27, 0.27]) beam('rail', 0.065, 0.055, 1.62, x, 0.065, 0.90, metal);
   for (let i = 0; i < 6; i++) {
-    beam(`sleeper-${i + 1}`, 0.78, 0.065, 0.11, 0, 0.045, 0.70 + i * 0.27, timber);
+    beam(`sleeper-${i + 1}`, 0.78, 0.065, 0.11, 0, 0.045, 0.25 + i * 0.27, timber);
   }
 
-  beam('ore-cart-underframe', 0.68, 0.12, 0.62, 0, 0.27, 1.28, metal);
-  beam('ore-cart-body', 0.62, 0.28, 0.56, 0, 0.49, 1.28, timber);
+  beam('ore-cart-underframe', 0.68, 0.12, 0.62, 0, 0.27, 0.88, metal);
+  beam('ore-cart-body', 0.62, 0.28, 0.56, 0, 0.49, 0.88, timber);
   for (const x of [-0.34, 0.34]) {
-    for (const z of [0.98, 1.58]) {
+    for (const z of [0.58, 1.18]) {
       const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.085, 10), metal);
       wheel.name = 'ore-cart-wheel';
       wheel.position.set(x, 0.2075, z);
@@ -431,7 +431,7 @@ export function createIronOreMine(): THREE.Group {
   }
 
   const oreCartRockPositions: Array<readonly [number, number, number]> = [
-    [-0.16, 1.15, 0.68], [0.02, 1.27, 0.68], [0.17, 1.39, 0.68], [0, 1.47, 0.68],
+    [-0.16, 0.75, 0.68], [0.02, 0.87, 0.68], [0.17, 0.99, 0.68], [0, 1.07, 0.68],
   ];
   oreCartRockPositions.forEach(([x, z, y], i) => {
     const rock = addPart(equipment, `ore-cart-rock-${i + 1}`,
