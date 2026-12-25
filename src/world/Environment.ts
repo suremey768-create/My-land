@@ -380,69 +380,91 @@ export function createIronOreMine(): THREE.Group {
     [0, 0, rotationZ],
   );
 
-  // MODULE 01 — entrance frame. The clear opening is kept free of geometry.
+  // MODULE 01 — rebuilt mine entrance.
+  // The portal is a clean masonry assembly: two piers and a true segmented
+  // annular arch. No mortar overlays or intersecting box blocks are used.
   const entranceFrame = new THREE.Group();
   entranceFrame.name = 'mine-module-01-entrance-frame';
   entranceFrame.userData.module = 'entrance-frame';
-  entranceFrame.userData.clearOpening = { width: 1.42, height: 1.58 };
+  entranceFrame.userData.clearOpening = { width: 1.48, height: 1.36 };
   mine.add(entranceFrame);
 
-  // Each pier is assembled from three individually named stone courses.
+  const pierWidth = 0.50;
+  const pierDepth = 0.70;
+  const pierX = 0.99;
+  const pierCourses = [
+    { name: 'base', y: 0.34, height: 0.68 },
+    { name: 'upper', y: 1.02, height: 0.68 },
+  ];
   for (const side of [-1, 1]) {
-    const x = side * 0.98;
     const label = side < 0 ? 'left' : 'right';
-    stoneUnit(entranceFrame, `portal-${label}-base`, [0.58, 0.48, 0.62], [x, 0.26, 0.02], side < 0 ? 1 : 0, side * -0.025);
-    stoneUnit(entranceFrame, `portal-${label}-middle`, [0.52, 0.58, 0.58], [x + side * 0.015, 0.78, -0.015], side < 0 ? 0 : 2, side * 0.018);
-    stoneUnit(entranceFrame, `portal-${label}-cap`, [0.56, 0.48, 0.62], [x - side * 0.01, 1.31, 0.005], side < 0 ? 2 : 1, side * -0.012);
+    for (let i = 0; i < pierCourses.length; i++) {
+      const course = pierCourses[i];
+      const stone = addPart(
+        entranceFrame,
+        `portal-${label}-${course.name}`,
+        new THREE.BoxGeometry(pierWidth, course.height, pierDepth),
+        stoneMaterials[(i + (side < 0 ? 1 : 0)) % stoneMaterials.length],
+        [side * pierX, course.y, 0],
+        [0, 0, side * (i === 0 ? -0.012 : 0.009)],
+      );
+      stone.userData.portalPier = label;
+    }
   }
 
-  // MODULE 01B — segmented stone arch. Wedge-like blocks follow a true semicircle
-  // above the opening; the center of the arch is kept hollow.
+  // Nine real voussoirs form a continuous semicircular ring around the opening.
+  // Each segment is an extruded annular sector, not a rotated rectangular block.
   const arch = new THREE.Group();
   arch.name = 'mine-module-01b-stone-arch';
   arch.userData.module = 'stone-arch';
-  arch.userData.clearOpening = { width: 1.38, height: 1.62 };
+  arch.userData.clearOpening = { width: 1.48, height: 1.36 };
   entranceFrame.add(arch);
 
-  const archCenterY = 0.96;
-  const archRadius = 0.82;
-  const archSegments = 7;
+  const archCenterY = 1.36;
+  const innerRadius = 0.74;
+  const outerRadius = 1.06;
+  const archSegments = 9;
+  const archDepth = 0.70;
   for (let i = 0; i < archSegments; i++) {
-    const angle = (i / (archSegments - 1)) * Math.PI;
-    const x = Math.cos(angle) * archRadius;
-    const y = archCenterY + Math.sin(angle) * archRadius;
-    const isKeystone = i === Math.floor(archSegments / 2);
-    const block = addPart(
-      arch,
-      isKeystone ? 'portal-arch-keystone' : `portal-arch-stone-${i + 1}`,
-      new THREE.BoxGeometry(isKeystone ? 0.39 : 0.36, isKeystone ? 0.34 : 0.31, 0.68),
-      stoneMaterials[i % stoneMaterials.length],
-      [x, y, -0.005],
-      [0, 0, angle - Math.PI / 2],
-    );
-    block.userData.archAngle = angle;
-  }
+    const a0 = (i / archSegments) * Math.PI;
+    const a1 = ((i + 1) / archSegments) * Math.PI;
+    const shape = new THREE.Shape();
+    const outerPoints: THREE.Vector2[] = [];
+    const innerPoints: THREE.Vector2[] = [];
+    const subdivisions = 3;
 
-  // Mortar fills the narrow joints between neighboring arch stones.
-  // Each joint follows the local tangent of the arch and stays within its depth.
-  const archMortar = new THREE.MeshStandardMaterial({
-    color: '#514d44',
-    roughness: 1,
-    flatShading: true,
-  });
-  for (let i = 0; i < archSegments - 1; i++) {
-    const jointAngle = ((i + 0.5) / (archSegments - 1)) * Math.PI;
-    const jointX = Math.cos(jointAngle) * archRadius;
-    const jointY = archCenterY + Math.sin(jointAngle) * archRadius;
-    const joint = addPart(
+    for (let step = 0; step <= subdivisions; step++) {
+      const angle = a0 + (a1 - a0) * (step / subdivisions);
+      outerPoints.push(new THREE.Vector2(
+        Math.cos(angle) * outerRadius,
+        archCenterY + Math.sin(angle) * outerRadius,
+      ));
+    }
+    for (let step = subdivisions; step >= 0; step--) {
+      const angle = a0 + (a1 - a0) * (step / subdivisions);
+      innerPoints.push(new THREE.Vector2(
+        Math.cos(angle) * innerRadius,
+        archCenterY + Math.sin(angle) * innerRadius,
+      ));
+    }
+
+    shape.moveTo(outerPoints[0].x, outerPoints[0].y);
+    for (let p = 1; p < outerPoints.length; p++) shape.lineTo(outerPoints[p].x, outerPoints[p].y);
+    for (const point of innerPoints) shape.lineTo(point.x, point.y);
+    shape.closePath();
+
+    const voussoir = addPart(
       arch,
-      `portal-arch-mortar-joint-${i + 1}`,
-      new THREE.BoxGeometry(0.12, 0.37, 0.70),
-      archMortar,
-      [jointX, jointY, -0.005],
-      [0, 0, jointAngle - Math.PI / 2],
+      i === Math.floor(archSegments / 2) ? 'portal-arch-keystone' : `portal-arch-stone-${i + 1}`,
+      new THREE.ExtrudeGeometry(shape, {
+        depth: archDepth,
+        bevelEnabled: false,
+        curveSegments: 2,
+      }),
+      stoneMaterials[(i + 1) % stoneMaterials.length],
+      [0, 0, -archDepth / 2],
     );
-    joint.userData.archJoint = i + 1;
+    voussoir.userData.archSegment = i + 1;
   }
 
   // MODULE 02 — rails and ore cart remain separate from the entrance structure.
