@@ -585,6 +585,15 @@ export function createIronOreMine(): THREE.Group {
     { name: 'east-shoulder-middle', position: [1.12, 1.10, -1.14], scale: [0.72, 0.98, 0.84], variant: 1, rotation: [0.10, 0.24, -0.12] },
     { name: 'east-shoulder-rear', position: [1.24, 1.34, -1.70], scale: [0.66, 1.12, 0.78], variant: 2, rotation: [-0.08, 1.02, 0.10] },
 
+    // Ground-contacting lower rock skirt: these broad, low boulders descend to Y=0
+    // and overlap the upper shoulders, closing the visible daylight gaps at ground level.
+    { name: 'west-foot-front', position: [-1.40, 0.36, -0.30], scale: [0.62, 0.58, 0.52], variant: 0, rotation: [0.02, 0.28, -0.035] },
+    { name: 'west-foot-middle', position: [-1.43, 0.36, -1.02], scale: [0.66, 0.58, 0.56], variant: 1, rotation: [-0.02, 0.72, 0.025] },
+    { name: 'west-foot-rear', position: [-1.35, 0.36, -1.76], scale: [0.64, 0.58, 0.52], variant: 2, rotation: [0.025, 0.42, -0.02] },
+    { name: 'east-foot-front', position: [1.42, 0.36, -0.34], scale: [0.62, 0.58, 0.50], variant: 2, rotation: [-0.02, 0.54, 0.025] },
+    { name: 'east-foot-middle', position: [1.40, 0.36, -1.08], scale: [0.66, 0.58, 0.56], variant: 0, rotation: [0.02, 0.22, -0.025] },
+    { name: 'east-foot-rear', position: [1.43, 0.36, -1.78], scale: [0.64, 0.58, 0.52], variant: 1, rotation: [-0.025, 0.88, 0.02] },
+
     // Irregular rear rock face. Its front surface sits just beyond the rail terminus.
     { name: 'rear-core', position: [0.02, 1.48, -2.13], scale: [1.46, 1.52, 0.40], variant: 2, rotation: [0.04, 0.38, -0.06] },
     { name: 'rear-west-buttress', position: [-0.88, 1.72, -2.02], scale: [0.82, 1.18, 0.48], variant: 0, rotation: [0.08, 0.74, -0.16] },
