@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { WORLD_CONFIG } from './core/WorldConfig';
 import { INITIAL_PLOTS } from './core/PlotDefinitions';
+import { isFootprintWithinWorldBounds } from './core/GridSystem';
 import { extractIronOre, storeWorldAsset, type AssetState } from './core/AssetSystem';
 import { createIronMineWorldSystem, MINE_FOOTPRINT } from './world/IronMine';
 import { createCameraController } from './camera/CameraController';
@@ -344,8 +345,7 @@ placement = createAssetPlacementController({
   camera,
   scene,
   getState: () => assetState,
-  isWithinBounds: (position, footprint) => position.x >= 0 && position.z >= 0 &&
-    position.x + footprint.width <= 8 && position.z + footprint.depth <= 7,
+  isWithinBounds: isFootprintWithinWorldBounds,
   setState: setAssetState,
   getSelectedAssetId: selection.getSelectedAssetId,
   getAssetIdAt: selection.getAssetIdAt,
