@@ -615,6 +615,34 @@ export function createIronOreMine(): THREE.Group {
     { name: 'rear-crown', position: [0.12, 2.54, -1.98], scale: [1.04, 0.72, 0.50], variant: 1, rotation: [0.12, 0.94, 0.04] },
   ];
 
+  // A continuous upper rock cap buries the exposed extruded tunnel ceiling.
+  // These unflattened faceted volumes overlap each other and the ridge stones;
+  // their lower faces sit below the ceiling crown while staying above the portal opening.
+  const roofCapGeometry = new THREE.IcosahedronGeometry(1, 1);
+  const roofCapPieces: Array<{
+    name: string;
+    position: readonly [number, number, number];
+    scale: readonly [number, number, number];
+    rotation: readonly [number, number, number];
+    material: number;
+  }> = [
+    { name: 'roof-cap-core', position: [0.02, 3.18, -0.92], scale: [1.34, 1.48, 1.46], rotation: [0.10, 0.42, -0.06], material: 2 },
+    { name: 'roof-cap-front-shoulder', position: [-0.38, 3.02, -0.18], scale: [1.02, 1.22, 0.86], rotation: [0.08, 0.78, -0.14], material: 0 },
+    { name: 'roof-cap-rear-shoulder', position: [0.38, 3.10, -1.70], scale: [1.04, 1.30, 0.92], rotation: [-0.08, 0.18, 0.12], material: 1 },
+  ];
+  for (const piece of roofCapPieces) {
+    const cap = new THREE.Mesh(roofCapGeometry, rockMaterials[piece.material]);
+    cap.name = `mine-rock-mass-\u0024{piece.name}`;
+    cap.position.set(piece.position[0], piece.position[1], piece.position[2]);
+    cap.scale.set(piece.scale[0], piece.scale[1], piece.scale[2]);
+    cap.rotation.set(piece.rotation[0], piece.rotation[1], piece.rotation[2]);
+    cap.castShadow = true;
+    cap.receiveShadow = true;
+    cap.userData.rockMassPiece = true;
+    cap.userData.coversTunnelCeiling = true;
+    tunnelRockCover.add(cap);
+  }
+
   const rearSeal = new THREE.Mesh(
     new THREE.IcosahedronGeometry(1, 1),
     rockMaterials[2],
