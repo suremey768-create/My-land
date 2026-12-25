@@ -374,10 +374,11 @@ export function createIronOreMine(): THREE.Group {
   };
   const outer = makeArch(0.94, 1.02, 1.76);
   const hole = new THREE.Path();
-  hole.moveTo(-0.76, 0.015); hole.lineTo(-0.76, 0.91);
-  hole.quadraticCurveTo(-0.76, 1.48, 0, 1.48);
-  hole.quadraticCurveTo(0.76, 1.48, 0.76, 0.91);
-  hole.lineTo(0.76, 0.015); hole.closePath();
+  // Hole winding is opposite to the outer contour, as required by ShapeUtils.
+  hole.moveTo(0.76, 0.015); hole.lineTo(0.76, 0.91);
+  hole.quadraticCurveTo(0.76, 1.48, 0, 1.48);
+  hole.quadraticCurveTo(-0.76, 1.48, -0.76, 0.91);
+  hole.lineTo(-0.76, 0.015); hole.closePath();
   outer.holes.push(hole);
 
   const portal = new THREE.Mesh(
