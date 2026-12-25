@@ -364,22 +364,6 @@ export function createIronOreMine(): THREE.Group {
     return mesh;
   };
 
-  const stoneUnit = (
-    parent: THREE.Group,
-    name: string,
-    size: readonly [number, number, number],
-    position: readonly [number, number, number],
-    materialIndex: number,
-    rotationZ = 0,
-  ) => addPart(
-    parent,
-    name,
-    new THREE.BoxGeometry(size[0], size[1], size[2]),
-    stoneMaterials[materialIndex % stoneMaterials.length],
-    position,
-    [0, 0, rotationZ],
-  );
-
   // MODULE 01 — rebuilt mine entrance.
   // The portal is a clean masonry assembly: two piers and a true segmented
   // annular arch. No mortar overlays or intersecting box blocks are used.
