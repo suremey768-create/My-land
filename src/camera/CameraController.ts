@@ -29,6 +29,8 @@ let lastY = 0;
 let pinchDistance = 0;
 let isPinching = false;
 let zoom = 1;
+let rotationMode = false;
+const sphericalOffset = new THREE.Spherical().setFromVector3(cameraOffset);
 const targetPan = new THREE.Vector3();
 const currentPan = new THREE.Vector3();
 
@@ -67,7 +69,11 @@ function pointerMove(event: PointerEvent): void {
   const dx = event.clientX - lastX;
   const dy = event.clientY - lastY;
   if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
-  if (moved) {
+  if (moved && rotationMode) {
+    sphericalOffset.theta -= dx * 0.006;
+    sphericalOffset.phi = THREE.MathUtils.clamp(sphericalOffset.phi + dy * 0.006, 0.12, Math.PI / 2 - 0.08);
+    cameraOffset.setFromSpherical(sphericalOffset);
+  } else if (moved) {
     // Convert screen-space mouse movement into the camera's ground-plane axes.
     // This keeps dragging aligned with the isometric view instead of world X/Z.
     camera.updateMatrixWorld();
@@ -89,7 +95,7 @@ function pointerMove(event: PointerEvent): void {
   lastY = event.clientY;
 }
 function pointerUp(event: PointerEvent): void {
-  if (!moved) selectPlot(event.clientX, event.clientY);
+  if (!moved && !rotationMode) selectPlot(event.clientX, event.clientY);
   dragging = false;
   if (canvas.hasPointerCapture(event.pointerId)) {
     canvas.releasePointerCapture(event.pointerId);
@@ -138,5 +144,12 @@ canvas.addEventListener('touchend', (event) => {
 
   resize();
   update();
-  return { camera, resize, update };
+  function setRotationMode(enabled: boolean): void {
+    rotationMode = enabled;
+    if (enabled) sphericalOffset.setFromVector3(cameraOffset);
+    dragging = false;
+    moved = false;
+  }
+
+  return { camera, resize, update, setRotationMode, isRotationMode: () => rotationMode };
 }
