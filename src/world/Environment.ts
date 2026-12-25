@@ -554,6 +554,76 @@ export function createIronOreMine(): THREE.Group {
   ceilingStone.userData.clearWidth = 1.48;
   ceilingStone.userData.ceilingThickness = ceilingOuterRadius - ceilingInnerRadius;
 
+  // MODULE 01d2 — natural rock overburden above the tunnel.
+  // The lower contour follows the outside of the arched ceiling, so the rock
+  // covers the roof without closing the portal opening. It ends flush with
+  // the rear face of the entrance arch and stays within the mine footprint.
+  const tunnelOverburden = new THREE.Group();
+  tunnelOverburden.name = 'mine-module-01d2-rock-overburden';
+  tunnelOverburden.userData.module = 'rock-overburden';
+  mine.add(tunnelOverburden);
+
+  const overburdenProfile = new THREE.Shape();
+  const overburdenInnerRadius = 1.06;
+  const overburdenCenterY = 1.36;
+  const overburdenArcSegments = 20;
+  for (let i = 0; i <= overburdenArcSegments; i++) {
+    const angle = Math.PI - (i / overburdenArcSegments) * Math.PI;
+    const x = Math.cos(angle) * overburdenInnerRadius;
+    const y = overburdenCenterY + Math.sin(angle) * overburdenInnerRadius;
+    if (i === 0) overburdenProfile.moveTo(x, y);
+    else overburdenProfile.lineTo(x, y);
+  }
+
+  // An uneven ridge gives the cover a natural excavated-rock silhouette.
+  const overburdenRidge: Array<readonly [number, number]> = [
+    [1.34, 1.72], [1.68, 2.02], [1.72, 2.28], [1.34, 2.66],
+    [0.78, 2.98], [0.18, 3.14], [-0.48, 3.10], [-1.08, 2.88],
+    [-1.56, 2.52], [-1.72, 2.16], [-1.48, 1.78],
+  ];
+  for (const [x, y] of overburdenRidge) overburdenProfile.lineTo(x, y);
+  overburdenProfile.closePath();
+
+  const overburdenDepth = 1.80;
+  const overburdenStone = addPart(
+    tunnelOverburden,
+    'tunnel-rock-overburden-main-mass',
+    new THREE.ExtrudeGeometry(overburdenProfile, {
+      depth: overburdenDepth,
+      bevelEnabled: false,
+      curveSegments: 3,
+    }),
+    stoneMaterials[0],
+    [0, 0, -1.65],
+  );
+  overburdenStone.userData.coversTunnelCeiling = true;
+  overburdenStone.userData.portalOpeningPreserved = true;
+
+  // A few embedded angular outcrops break up the long, uniform ridge.
+  const overburdenOutcrops: Array<{
+    position: readonly [number, number, number];
+    scale: readonly [number, number, number];
+    variant: number;
+    rotation: number;
+  }> = [
+    { position: [-1.12, 2.48, -0.48], scale: [0.48, 0.34, 0.52], variant: 1, rotation: 0.35 },
+    { position: [-0.42, 2.88, -1.08], scale: [0.55, 0.30, 0.48], variant: 2, rotation: 0.82 },
+    { position: [0.48, 2.86, -0.62], scale: [0.52, 0.33, 0.50], variant: 1, rotation: 1.18 },
+    { position: [1.12, 2.40, -1.28], scale: [0.46, 0.31, 0.48], variant: 2, rotation: 0.56 },
+  ];
+  for (let i = 0; i < overburdenOutcrops.length; i++) {
+    const spec = overburdenOutcrops[i];
+    const outcrop = addPart(
+      tunnelOverburden,
+      `tunnel-rock-overburden-outcrop-${i + 1}`,
+      rockGeometries[spec.variant],
+      rockMaterials[spec.variant],
+      spec.position,
+      [0.04, spec.rotation, -0.03],
+    );
+    outcrop.scale.set(spec.scale[0], spec.scale[1], spec.scale[2]);
+  }
+
   // MODULE 01e — left-side exterior ground and rubble.
   // Keep the full rail corridor and the right-hand ore stockpile zone unobstructed.
   const exterior = new THREE.Group();
