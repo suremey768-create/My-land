@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GRID_CONFIG } from '../core/GridSystem';
 import { createRock, createShrub, createTree } from '../world/Environment';
 
 type EnvironmentAssetType = 'broadleaf' | 'conifer' | 'shrub' | 'rock';
@@ -208,7 +209,10 @@ export function createEnvironmentEditor(scene: THREE.Scene, camera: THREE.Camera
     if (!enabled) return false;
     const point = worldPoint(clientX, clientY);
     if (!point) return true;
-    if (Math.abs(point.x) > 16.5 || Math.abs(point.z) > 13.5) {
+    if (
+      Math.abs(point.x) > GRID_CONFIG.worldWidth / 2 - GRID_CONFIG.edgeMargin ||
+      Math.abs(point.z) > GRID_CONFIG.worldDepth / 2 - GRID_CONFIG.edgeMargin
+    ) {
       setStatus('این نقطه خارج از محدوده‌ی زمین است.');
       return true;
     }
