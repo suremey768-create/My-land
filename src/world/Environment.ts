@@ -86,13 +86,6 @@ const shrubGeometries = [makeCanopyGeometry(1.4), makeCanopyGeometry(3.2), makeC
 const rockGeometries = [makeRockGeometry(0), makeRockGeometry(1), makeRockGeometry(2)];
 
 
-function addCanopyCluster(parent: THREE.Group, x: number, y: number, z: number, sx: number, sy: number, sz: number, material: number, seed: number): void {
-  const mesh = makeMesh(canopyGeometries[seed % canopyGeometries.length], leafMaterials[material], new THREE.Vector3(x, y, z));
-  mesh.scale.set(sx, sy, sz);
-  mesh.rotation.y = seed * 0.73;
-  parent.add(mesh);
-}
-
 /** Broadleaf canopy uses irregular flattened masses with visible branching, not smooth spheres. */
 export function createTree(kind: TreeKind = 'broadleaf'): THREE.Group {
   const tree = new THREE.Group();
