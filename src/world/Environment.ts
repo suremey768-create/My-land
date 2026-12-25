@@ -541,7 +541,7 @@ export function createIronOreMine(): THREE.Group {
       curveSegments: 4,
     }),
     stoneMaterials[1],
-    [0, 0, -0.15 - ceilingDepth],
+    [0, 0, 0.15 - ceilingDepth],
   );
   ceilingStone.userData.clearWidth = 1.48;
   ceilingStone.userData.ceilingThickness = ceilingOuterRadius - ceilingInnerRadius;
