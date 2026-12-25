@@ -52,6 +52,11 @@ export function createIronMineWorldSystem(scene: THREE.Scene): IronMineWorldSyst
   const cartMinZ = -0.85;
   const cartMaxZ = 2.35;
   const cartSpeed = 0.34;
+  // The cart starts empty while travelling deeper into the mine.
+  // Ore becomes visible when it reaches the loading end, then is hidden
+  // again after the full cart reaches the entrance and unloads.
+  const cartOre = oreCart.children.filter((child) => child.name.startsWith('ore-cart-rock-'));
+  for (const rock of cartOre) rock.visible = false;
 
   return {
     hitAreas: [hit],
@@ -66,10 +71,12 @@ export function createIronMineWorldSystem(scene: THREE.Scene): IronMineWorldSyst
       oreCart.position.z += cartDirection * cartSpeed * delta;
       if (oreCart.position.z <= cartMinZ) {
         oreCart.position.z = cartMinZ;
+        for (const rock of cartOre) rock.visible = true;
         cartDirection = 1;
         cartPause = 0.9;
       } else if (oreCart.position.z >= cartMaxZ) {
         oreCart.position.z = cartMaxZ;
+        for (const rock of cartOre) rock.visible = false;
         cartDirection = -1;
         cartPause = 0.9;
       }
