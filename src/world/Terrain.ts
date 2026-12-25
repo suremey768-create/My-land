@@ -168,7 +168,7 @@ function normalizeShapeUvs(geometry: THREE.BufferGeometry): void {
  * organically warped boundary; the rectangular carrier plane remains invisible.
  */
 function createSoilPrototypeTexture(): THREE.CanvasTexture {
-  const size = 512;
+  const size = 768;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -176,59 +176,76 @@ function createSoilPrototypeTexture(): THREE.CanvasTexture {
   if (!context) throw new Error('Unable to create soil prototype texture canvas');
 
   const random = seededRandom(20261225);
-  const broad = makeNoiseGrid(6, random);
-  const medium = makeNoiseGrid(17, random);
-  const fine = makeNoiseGrid(71, random);
+  const broad = makeNoiseGrid(7, random);
+  const medium = makeNoiseGrid(23, random);
+  const fine = makeNoiseGrid(91, random);
+  const grain = makeNoiseGrid(181, random);
   const image = context.createImageData(size, size);
+
+  const smoothstep = (edge0: number, edge1: number, value: number): number => {
+    const t = THREE.MathUtils.clamp((value - edge0) / (edge1 - edge0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
 
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
       const u = (x / (size - 1)) * 2 - 1;
       const v = (y / (size - 1)) * 2 - 1;
-      const angle = Math.atan2(v, u);
+      const nx = x / (size - 1);
+      const ny = y / (size - 1);
 
-      // Warp the boundary at several scales so it does not read as an ellipse.
-      const warpX = u + (sampleNoise(broad, 6, x / (size - 1), y / (size - 1)) - 0.5) * 0.22;
-      const warpY = v + (sampleNoise(medium, 17, x / (size - 1), y / (size - 1)) - 0.5) * 0.18;
-      const warpedRadius = Math.sqrt(warpX * warpX + warpY * warpY);
-      const edgeNoise =
-        (sampleNoise(medium, 17, x / (size - 1), y / (size - 1)) - 0.5) * 0.24 +
-        (sampleNoise(broad, 6, x / (size - 1), y / (size - 1)) - 0.5) * 0.16;
-      const lobes =
-        Math.sin(angle * 3 + 0.7) * 0.075 +
-        Math.sin(angle * 5 - 1.2) * 0.045 +
-        Math.sin(angle * 8 + 0.4) * 0.025;
-      const boundary = 0.79 + edgeNoise + lobes;
-      const signedEdge = boundary - warpedRadius;
-      const t = THREE.MathUtils.clamp((signedEdge + 0.075) / 0.15, 0, 1);
-      const alpha = t * t * (3 - 2 * t);
+      // Asymmetric domain warping breaks the clean oval silhouette.
+      const broadX = sampleNoise(broad, 7, nx, ny) - 0.5;
+      const broadY = sampleNoise(medium, 23, nx, ny) - 0.5;
+      const mediumWarp = sampleNoise(medium, 23, nx, ny) - 0.5;
+      const fineWarp = sampleNoise(fine, 91, nx, ny) - 0.5;
+      const warpedX = (u + broadX * 0.19 + mediumWarp * 0.065) * 1.04 + v * 0.12;
+      const warpedY = (v + broadY * 0.17 + fineWarp * 0.045) * 0.91 - u * 0.055;
 
-      const grain = sampleNoise(fine, 71, x / (size - 1), y / (size - 1)) - 0.5;
-      const broadTone = sampleNoise(broad, 6, x / (size - 1), y / (size - 1)) - 0.5;
-      const warm = broadTone * 11 + grain * 15;
+      // A super-elliptic distance gives a less perfect, slightly broken-up footprint.
+      const shapeDistance =
+        Math.pow(Math.abs(warpedX), 1.62) +
+        Math.pow(Math.abs(warpedY), 1.78);
+      const edgeVariation =
+        (sampleNoise(broad, 7, nx, ny) - 0.5) * 0.22 +
+        (sampleNoise(medium, 23, nx, ny) - 0.5) * 0.105 +
+        (sampleNoise(fine, 91, nx, ny) - 0.5) * 0.035;
+      const boundaryField = 0.91 + edgeVariation - shapeDistance;
+
+      // Keep a soft transition, with a narrow broken fringe rather than a blurry halo.
+      const alpha = smoothstep(-0.075, 0.055, boundaryField);
+
+      const broadTone = sampleNoise(broad, 7, nx, ny) - 0.5;
+      const mediumTone = sampleNoise(medium, 23, nx, ny) - 0.5;
+      const fineTone = sampleNoise(fine, 91, nx, ny) - 0.5;
+      const grainTone = sampleNoise(grain, 181, nx, ny) - 0.5;
+
+      // Low-contrast warm soil with subtle darker compacted areas and dry mineral flecks.
+      const tone = broadTone * 13 + mediumTone * 10 + fineTone * 6 + grainTone * 5;
+      const dryWarmth = Math.max(0, mediumTone + fineTone * 0.45) * 5;
       const offset = (y * size + x) * 4;
-      image.data[offset] = Math.round(THREE.MathUtils.clamp(137 + warm, 0, 255));
-      image.data[offset + 1] = Math.round(THREE.MathUtils.clamp(94 + warm * 0.72, 0, 255));
-      image.data[offset + 2] = Math.round(THREE.MathUtils.clamp(58 + warm * 0.48, 0, 255));
+      image.data[offset] = Math.round(THREE.MathUtils.clamp(132 + tone + dryWarmth, 0, 255));
+      image.data[offset + 1] = Math.round(THREE.MathUtils.clamp(91 + tone * 0.72 + dryWarmth * 0.5, 0, 255));
+      image.data[offset + 2] = Math.round(THREE.MathUtils.clamp(57 + tone * 0.48 + dryWarmth * 0.25, 0, 255));
       image.data[offset + 3] = Math.round(alpha * 255);
     }
   }
 
   context.putImageData(image, 0, 0);
 
-  // Sparse fine grains add material scale without drawing visible repeated marks.
+  // Fine grains are composited only inside the soil alpha, never outside its silhouette.
   context.save();
   context.globalCompositeOperation = 'source-atop';
-  for (let i = 0; i < 4200; i += 1) {
+  for (let i = 0; i < 7600; i += 1) {
     const x = random() * size;
     const y = random() * size;
-    const grainAlpha = 0.035 + random() * 0.07;
-    context.fillStyle = random() > 0.5
-      ? `rgba(72, 47, 29, ${grainAlpha})`
-      : `rgba(214, 169, 111, ${grainAlpha})`;
-    const radius = 0.35 + random() * 0.75;
+    const grainAlpha = 0.025 + random() * 0.065;
+    const radius = 0.25 + random() * 0.85;
+    context.fillStyle = random() > 0.58
+      ? `rgba(75, 49, 30, ${grainAlpha})`
+      : `rgba(220, 178, 121, ${grainAlpha})`;
     context.beginPath();
-    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.ellipse(x, y, radius * 1.5, radius, random() * Math.PI, 0, Math.PI * 2);
     context.fill();
   }
   context.restore();
