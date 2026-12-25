@@ -325,9 +325,7 @@ export function createRock(variant = 0): THREE.Mesh {
 }
 
 
-/** Stylized underground iron mine entrance, built as a readable standalone game asset. */
-/** Iron mine: geometry translated from the Python GLB generator, Y-up. */
-/** Compact, solid-backed underground iron mine with a recessed readable tunnel. */
+/** A compact mine built around a genuinely open arched entrance. */
 export function createIronOreMine(): THREE.Group {
   const mine = new THREE.Group();
   mine.name = 'environment-iron-ore-mine';
@@ -335,34 +333,32 @@ export function createIronOreMine(): THREE.Group {
   mine.userData.assetType = 'ironMine';
 
   const material = (color: string, flat = true) =>
-    new THREE.MeshStandardMaterial({ color, roughness: 0.92, flatShading: flat });
+    new THREE.MeshStandardMaterial({ color, roughness: 0.94, flatShading: flat });
   const rock = material('#77766d');
   const rockLight = material('#918d80');
-  const rockDark = material('#55564f');
-  const tunnel = material('#252522');
+  const rockDark = material('#5e5d55');
+  const tunnel = material('#242522');
+  const lining = material('#393832');
   const timber = material('#765238', false);
   const timberLight = material('#98704b', false);
   const rail = material('#51585b', false);
   const ore = material('#a65b3c');
 
-  // One continuous low mound; its front edge stays behind the tunnel portal.
-  const hillGeometry = new THREE.IcosahedronGeometry(1, 2);
-  const positions = hillGeometry.getAttribute('position') as THREE.BufferAttribute;
-  for (let i = 0; i < positions.count; i++) {
-    const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i);
-    const n = 1 + 0.055 * Math.sin(x * 8 + z * 4) * Math.cos(y * 7);
-    positions.setXYZ(i, x * n, y * (0.94 + 0.04 * Math.sin(x * 5)), z * n);
-  }
-  positions.needsUpdate = true;
-  hillGeometry.computeVertexNormals();
-  const hill = new THREE.Mesh(hillGeometry, rock);
-  // Keep the rock mass behind the portal so it cannot cover the tunnel opening.
-  hill.position.set(0, 0.72, -0.82);
-  hill.scale.set(1.98, 0.94, 0.56);
-  hill.castShadow = true; hill.receiveShadow = true;
-  mine.add(hill);
+  const addMesh = (
+    geometry: THREE.BufferGeometry,
+    mat: THREE.Material,
+    x: number, y: number, z: number,
+    sx = 1, sy = 1, sz = 1,
+  ) => {
+    const mesh = new THREE.Mesh(geometry, mat);
+    mesh.position.set(x, y, z);
+    mesh.scale.set(sx, sy, sz);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mine.add(mesh);
+    return mesh;
+  };
 
-  // The portal is seated against the mound; the dark rear wall and lining create tunnel depth.
   const makeArch = (halfWidth: number, spring: number, crown: number) => {
     const shape = new THREE.Shape();
     shape.moveTo(-halfWidth, 0);
@@ -373,73 +369,94 @@ export function createIronOreMine(): THREE.Group {
     shape.closePath();
     return shape;
   };
-  const outer = makeArch(0.94, 1.02, 1.76);
-  const inner = makeArch(0.76, 0.91, 1.48);
-  const hole = new THREE.Path();
-  // Hole winding is opposite to the outer contour, as required by ShapeUtils.
-  hole.moveTo(0.76, 0.015); hole.lineTo(0.76, 0.91);
-  hole.quadraticCurveTo(0.76, 1.48, 0, 1.48);
-  hole.quadraticCurveTo(-0.76, 1.48, -0.76, 0.91);
-  hole.lineTo(-0.76, 0.015); hole.closePath();
-  outer.holes.push(hole);
 
-  // The dark arch is the tunnel's rear wall. The side lining below creates visible depth.
-  const portal = new THREE.Mesh(new THREE.ShapeGeometry(inner, 12), tunnel);
-  portal.position.set(0, 0.035, -0.20);
-  portal.castShadow = false;
-  portal.receiveShadow = true;
-  mine.add(portal);
+  // The stone portal is a thick arch-shaped ring. Its center is a real hole:
+  // no solid hill mesh sits behind or across the entrance.
+  const outer = makeArch(1.04, 1.12, 1.92);
+  const opening = new THREE.Path();
+  opening.moveTo(0.78, 0.015);
+  opening.lineTo(0.78, 0.94);
+  opening.quadraticCurveTo(0.78, 1.57, 0, 1.57);
+  opening.quadraticCurveTo(-0.78, 1.57, -0.78, 0.94);
+  opening.lineTo(-0.78, 0.015);
+  opening.closePath();
+  outer.holes.push(opening);
 
-  // Recessed tunnel lining: side walls and ceiling bridge the rear wall to the rock-mounted portal.
-  const lining = new THREE.MeshStandardMaterial({ color: '#34332f', roughness: 1, side: THREE.DoubleSide });
-  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.88, 0.48), lining);
-  leftWall.position.set(-0.77, 0.47, 0.04);
-  mine.add(leftWall);
-  const rightWall = leftWall.clone();
-  rightWall.position.x = 0.77;
-  mine.add(rightWall);
-  const ceiling = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.12, 0.48), lining);
-  ceiling.position.set(0, 1.43, 0.04);
-  mine.add(ceiling);
-
-  const frame = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(outer, { depth: 0.12, bevelEnabled: true, bevelSegments: 1, bevelSize: 0.025, bevelThickness: 0.025, curveSegments: 12 }),
+  const portalStone = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(outer, {
+      depth: 0.24,
+      bevelEnabled: true,
+      bevelSegments: 1,
+      bevelSize: 0.035,
+      bevelThickness: 0.035,
+      curveSegments: 16,
+    }),
     rockLight,
   );
-  frame.position.set(0, 0.025, -0.27);
-  frame.castShadow = true; frame.receiveShadow = true;
-  mine.add(frame);
+  portalStone.position.set(0, 0.025, 0.02);
+  portalStone.castShadow = true;
+  portalStone.receiveShadow = true;
+  mine.add(portalStone);
 
-  // Timber supports sit just ahead of the stone portal, without floating away from the rock mass.
-  const beam = (w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  // Two heavy shoulders and a crown make the entrance read as one rock formation.
+  addMesh(new THREE.DodecahedronGeometry(1, 1), rock, -1.25, 0.62, -0.22, 0.70, 0.82, 0.66);
+  addMesh(new THREE.DodecahedronGeometry(1, 1), rockDark, 1.25, 0.60, -0.24, 0.72, 0.78, 0.68);
+  addMesh(new THREE.DodecahedronGeometry(1, 1), rock, 0, 2.13, -0.28, 1.42, 0.48, 0.66);
+  addMesh(new THREE.DodecahedronGeometry(1, 0), rockLight, -1.46, 1.28, -0.12, 0.38, 0.42, 0.43);
+  addMesh(new THREE.DodecahedronGeometry(1, 0), rockDark, 1.48, 1.25, -0.16, 0.40, 0.44, 0.45);
+
+  // A dark arched end wall sits well behind the stone lip, giving the opening depth.
+  const rearWall = new THREE.Mesh(new THREE.ShapeGeometry(makeArch(0.775, 0.94, 1.57), 16), tunnel);
+  rearWall.position.set(0, 0.035, -0.58);
+  rearWall.receiveShadow = true;
+  mine.add(rearWall);
+
+  // Interior side walls and a curved roof are recessed between the portal and rear wall.
+  const sideWallGeometry = new THREE.BoxGeometry(0.10, 0.92, 0.58);
+  addMesh(sideWallGeometry, lining, -0.79, 0.48, -0.25);
+  addMesh(sideWallGeometry, lining, 0.79, 0.48, -0.25);
+  const roof = new THREE.Mesh(
+    new THREE.BoxGeometry(1.52, 0.10, 0.58),
+    lining,
+  );
+  roof.position.set(0, 1.48, -0.25);
+  roof.castShadow = true;
+  roof.receiveShadow = true;
+  mine.add(roof);
+
+  // Timber braces are placed just inside the stone mouth, not in front of the rock.
+  const beam = (w: number, h: number, d: number, x: number, y: number, z: number, mat: THREE.Material) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
     mesh.position.set(x, y, z);
-    mesh.castShadow = true; mesh.receiveShadow = true; mine.add(mesh);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mine.add(mesh);
     return mesh;
   };
-  beam(0.13, 1.24, 0.14, -0.78, 0.64, -0.08, timber);
-  beam(0.13, 1.24, 0.14, 0.78, 0.64, -0.08, timber);
-  beam(1.72, 0.14, 0.14, 0, 1.29, -0.08, timberLight);
+  beam(0.12, 1.18, 0.12, -0.69, 0.62, 0.12, timber);
+  beam(0.12, 1.18, 0.12, 0.69, 0.62, 0.12, timber);
+  beam(1.48, 0.13, 0.12, 0, 1.23, 0.12, timberLight);
 
-  // Rails leave the tunnel and stop before the cart; sleepers are perpendicular.
+  // Rails, sleepers and ore cart retain their established positions and proportions.
   for (const x of [-0.27, 0.27]) beam(0.065, 0.055, 1.62, x, 0.065, 1.43, rail);
   for (let i = 0; i < 6; i++) beam(0.78, 0.065, 0.11, 0, 0.045, 0.78 + i * 0.27, timber);
 
-  // Ore seams are embedded in the shoulders so they read as part of the deposit.
-  const addRock = (x: number, y: number, z: number, sx: number, sy: number, sz: number, m: THREE.Material) => {
-    const mesh = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), m);
-    mesh.position.set(x, y, z); mesh.scale.set(sx, sy, sz);
+  const addOre = (x: number, y: number, z: number, sx: number, sy: number, sz: number, mat: THREE.Material) => {
+    const mesh = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), mat);
+    mesh.position.set(x, y, z);
+    mesh.scale.set(sx, sy, sz);
     mesh.rotation.set(0.12, x * 0.4, -0.1);
-    mesh.castShadow = true; mesh.receiveShadow = true; mine.add(mesh);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mine.add(mesh);
   };
-  addRock(-1.42, 0.47, 0.12, 0.43, 0.32, 0.34, rockLight);
-  addRock(1.43, 0.42, 0.08, 0.45, 0.30, 0.38, rockDark);
-  addRock(-1.12, 1.02, -0.05, 0.48, 0.22, 0.28, rockLight);
-  addRock(1.18, 1.08, -0.10, 0.50, 0.24, 0.30, rockLight);
-  addRock(-1.48, 0.66, 0.31, 0.22, 0.12, 0.11, ore);
-  addRock(1.48, 0.62, 0.27, 0.24, 0.12, 0.12, ore);
+  addOre(-1.45, 0.45, 0.16, 0.30, 0.23, 0.28, rockLight);
+  addOre(1.45, 0.43, 0.14, 0.32, 0.24, 0.30, rockDark);
+  addOre(-1.22, 1.05, -0.02, 0.30, 0.20, 0.25, rockLight);
+  addOre(1.22, 1.02, -0.04, 0.32, 0.20, 0.26, rockLight);
+  addOre(-1.48, 0.63, 0.34, 0.18, 0.10, 0.10, ore);
+  addOre(1.48, 0.61, 0.31, 0.19, 0.10, 0.11, ore);
 
-  // The ore cart sits directly on the rails, centered on the track.
   beam(0.68, 0.12, 0.62, 0, 0.27, 1.32, rail);
   beam(0.62, 0.28, 0.56, 0, 0.49, 1.32, timber);
   for (const x of [-0.34, 0.34]) for (const z of [1.02, 1.62]) {
@@ -450,8 +467,8 @@ export function createIronOreMine(): THREE.Group {
     wheel.receiveShadow = true;
     mine.add(wheel);
   }
-  for (const [x, z] of [[-0.16,1.19],[0.02,1.31],[0.17,1.43],[0,1.51]]) {
-    addRock(x, 0.68, z, 0.15, 0.12, 0.14, ore);
+  for (const [x, z] of [[-0.16, 1.19], [0.02, 1.31], [0.17, 1.43], [0, 1.51]]) {
+    addOre(x, 0.68, z, 0.15, 0.12, 0.14, ore);
   }
 
   return mine;
