@@ -26,6 +26,26 @@
           <button id="confirm-move" class="placement-confirm" type="button" aria-label="تأیید محل جدید" title="تأیید" disabled>✓</button>
           <button id="store-plot" class="placement-store" type="button" aria-label="انتقال به انبار" title="انتقال به انبار">▤</button>
         </div>
+        <button id="toggle-environment-tools" class="environment-toggle" type="button">ویرایش محیط</button>
+        <section id="environment-tools" class="environment-tools" hidden aria-label="ابزار جانمایی محیط">
+          <div class="environment-tools-heading"><strong>جانمایی محیط</strong><span>یک دارایی انتخاب کن، سپس روی زمین قرار بده</span></div>
+          <div class="environment-add-row">
+            <button type="button" data-env-add="broadleaf">درخت پهن‌برگ +</button>
+            <button type="button" data-env-add="conifer">درخت سوزنی‌برگ +</button>
+            <button type="button" data-env-add="shrub">درختچه +</button>
+            <button type="button" data-env-add="rock">سنگ +</button>
+          </div>
+          <div class="environment-edit-row">
+            <button id="environment-move" type="button" disabled>جابه‌جایی</button>
+            <button id="environment-rotate-left" type="button" disabled>↶</button>
+            <button id="environment-rotate-right" type="button" disabled>↷</button>
+            <button id="environment-smaller" type="button" disabled>−</button>
+            <button id="environment-larger" type="button" disabled>+</button>
+            <button id="environment-delete" type="button" disabled>حذف</button>
+            <button id="environment-cancel" type="button">لغو عملیات</button>
+          </div>
+          <p id="environment-status" role="status" aria-live="polite">یک دارایی انتخاب کن یا روی زمین قرار بده.</p>
+        </section>
       </main>
       <nav class="bottom-dock" aria-label="ناوبری اصلی">
         <button id="open-inventory" class="inventory-entry" type="button" aria-haspopup="dialog" aria-controls="inventory-screen">
