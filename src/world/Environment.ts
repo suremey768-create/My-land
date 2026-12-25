@@ -32,7 +32,11 @@ const trunkGeometry = new THREE.CylinderGeometry(0.16, 0.24, 1.55, 7);
 const branchGeometry = new THREE.CylinderGeometry(0.055, 0.095, 0.78, 6);
 const crownGeometry = new THREE.IcosahedronGeometry(0.82, 1);
 const shrubGeometry = new THREE.IcosahedronGeometry(0.56, 1);
-const rockGeometry = new THREE.DodecahedronGeometry(0.7, 0);
+const rockGeometries = [
+  new THREE.DodecahedronGeometry(0.7, 0),
+  new THREE.IcosahedronGeometry(0.68, 0),
+  new THREE.OctahedronGeometry(0.72, 0),
+];
 const pineGeometry = new THREE.ConeGeometry(0.78, 1.45, 7);
 
 function makeMesh(
@@ -120,8 +124,9 @@ export function createShrub(): THREE.Group {
 }
 
 /** Reusable irregular rock; scale and rotation create distinct large and small silhouettes. */
-export function createRock(): THREE.Mesh {
-  const rock = makeMesh(rockGeometry, rockMaterials[0], new THREE.Vector3(0, 0.34, 0));
+export function createRock(variant = 0): THREE.Mesh {
+  const index = Math.abs(variant) % rockGeometries.length;
+  const rock = makeMesh(rockGeometries[index], rockMaterials[index], new THREE.Vector3(0, 0.34, 0));
   rock.name = 'environment-rock';
   rock.rotation.set(0.12, 0.4, -0.08);
   rock.scale.set(1.0, 0.72, 0.86);
@@ -175,22 +180,22 @@ export function addDecorativeVegetation(scene: THREE.Scene): void {
     scene.add(shrub);
   }
 
-  const rocks: Array<PlacedAsset & { size: 'large' | 'small' }> = [
-    { position: [-8.5, -5.4], scale: 1.15, rotation: 0.4, size: 'large' },
-    { position: [-6.1, 5.9], scale: 0.58, rotation: 1.0, size: 'small' },
-    { position: [8.4, -5.5], scale: 0.95, rotation: 0.7, size: 'large' },
-    { position: [6.0, 6.1], scale: 0.54, rotation: 0.2, size: 'small' },
-    { position: [-4.7, -7.6], scale: 0.68, rotation: 0.8, size: 'small' },
-    { position: [5.3, 7.7], scale: 0.72, rotation: 0.5, size: 'small' },
-    { position: [-9.0, -1.7], scale: 0.78, rotation: 0.3, size: 'large' },
-    { position: [9.0, 3.8], scale: 0.62, rotation: 1.2, size: 'small' },
-    { position: [0.8, -8.0], scale: 0.9, rotation: 0.6, size: 'large' },
+  const rocks: Array<PlacedAsset & { size: 'large' | 'small'; variant: number }> = [
+    { position: [-8.5, -5.4], scale: 1.15, rotation: 0.4, size: 'large', variant: 0 },
+    { position: [-6.1, 5.9], scale: 0.58, rotation: 1.0, size: 'small', variant: 1 },
+    { position: [8.4, -5.5], scale: 0.95, rotation: 0.7, size: 'large', variant: 2 },
+    { position: [6.0, 6.1], scale: 0.54, rotation: 0.2, size: 'small', variant: 0 },
+    { position: [-4.7, -7.6], scale: 0.68, rotation: 0.8, size: 'small', variant: 2 },
+    { position: [5.3, 7.7], scale: 0.72, rotation: 0.5, size: 'small', variant: 1 },
+    { position: [-9.0, -1.7], scale: 0.78, rotation: 0.3, size: 'large', variant: 1 },
+    { position: [9.0, 3.8], scale: 0.62, rotation: 1.2, size: 'small', variant: 2 },
+    { position: [0.8, -8.0], scale: 0.9, rotation: 0.6, size: 'large', variant: 0 },
   ];
 
   for (const spec of rocks) {
-    const rock = createRock();
+    const rock = createRock(spec.variant);
     rock.position.set(spec.position[0], 0, spec.position[1]);
-    rock.scale.setScalar(spec.scale * (spec.size === 'large' ? 1 : 0.72));
+    rock.scale.multiplyScalar(spec.scale * (spec.size === 'large' ? 1 : 0.72));
     rock.rotation.y = spec.rotation ?? 0;
     scene.add(rock);
   }
