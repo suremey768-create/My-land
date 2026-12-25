@@ -80,12 +80,25 @@ export function createEnvironmentEditor(scene: THREE.Scene, camera: THREE.Camera
       const saved = JSON.parse(raw) as SavedAsset[];
       if (!Array.isArray(saved)) return;
       const byId = new Map(saved.map((item) => [item.id, item]));
-      for (const asset of getAssets()) {
-        const item = byId.get(String(asset.userData.assetId));
+      const existing = new Map(getAssets().map((asset) => [String(asset.userData.assetId), asset]));
+      for (const item of saved) {
         if (!item || !Array.isArray(item.position) || !Array.isArray(item.scale)) continue;
+        let asset = existing.get(item.id);
+        if (!asset) {
+          const template = getAssets().find((candidate) => candidate.userData.assetType === item.type);
+          if (!template) continue;
+          asset = template.clone(true);
+          asset.userData.environmentAsset = true;
+          asset.userData.assetType = item.type;
+          asset.userData.assetId = item.id;
+          asset.name = 'placed-' + item.type + '-' + item.id;
+          scene.add(asset);
+        }
         asset.position.set(item.position[0], item.position[1], item.position[2]);
         asset.rotation.y = Number(item.rotationY) || 0;
         asset.scale.set(item.scale[0], item.scale[1], item.scale[2]);
+        const numericId = Number(item.id.split('-').at(-1));
+        if (Number.isFinite(numericId)) nextId = Math.max(nextId, numericId + 1);
       }
     } catch (error) { console.error('Unable to restore environment layout.', error); }
   }
