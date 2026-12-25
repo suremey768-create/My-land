@@ -36,10 +36,10 @@ export function createPlacementGrid(scene: THREE.Scene) {
   const minorGeometry = new THREE.BufferGeometry().setFromPoints(minor);
   const majorGeometry = new THREE.BufferGeometry().setFromPoints(major);
   const minorLines = new THREE.LineSegments(minorGeometry, new THREE.LineBasicMaterial({
-    color: 0xd8e2c9, transparent: true, opacity: 0.24, depthWrite: false,
+    color: 0xe4eed6, transparent: true, opacity: 0.32, depthWrite: false,
   }));
   const majorLines = new THREE.LineSegments(majorGeometry, new THREE.LineBasicMaterial({
-    color: 0xe7d39b, transparent: true, opacity: 0.62, depthWrite: false,
+    color: 0xecd9a4, transparent: true, opacity: 0.74, depthWrite: false,
   }));
   minorLines.renderOrder = 2;
   majorLines.renderOrder = 3;
