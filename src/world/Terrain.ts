@@ -77,8 +77,13 @@ function createGrassTexture(): THREE.CanvasTexture {
   const broad = makeNoiseGrid(7, random);
   const medium = makeNoiseGrid(25, random);
   const fine = makeNoiseGrid(83, random);
-  const soilBroad = makeNoiseGrid(6, random);
-  const soilDetail = makeNoiseGrid(19, random);
+  // Soil is a continuous field, not a collection of individually stamped patches.
+  // Domain-warping bends the field so its boundaries do not read as smooth blobs.
+  const soilWarpX = makeNoiseGrid(8, random);
+  const soilWarpY = makeNoiseGrid(9, random);
+  const soilBroad = makeNoiseGrid(5, random);
+  const soilMedium = makeNoiseGrid(13, random);
+  const soilFine = makeNoiseGrid(31, random);
   const image = context.createImageData(size, size);
   // Warmer, fuller greens: olive undertones with sunlit yellow-green variation.
   const colors = {
@@ -111,13 +116,31 @@ function createGrassTexture(): THREE.CanvasTexture {
         THREE.MathUtils.lerp(stops[index][channel], stops[index + 1][channel], blend),
       );
 
-      // Soft, irregular exposed-earth patches. Two noise scales avoid dots or obvious stamps.
+      // Warp the coordinates before sampling: this breaks up rounded contours and
+      // lets nearby earth areas merge into naturally uneven, connected regions.
+      const warpedU = u + (sampleNoise(soilWarpX, 8, u, v) - 0.5) * 0.16;
+      const warpedV = v + (sampleNoise(soilWarpY, 9, u, v) - 0.5) * 0.16;
       const soilShape =
-        sampleNoise(soilBroad, 6, u, v) * 0.72 +
-        sampleNoise(soilDetail, 19, u, v) * 0.28;
-      const soilAmount = THREE.MathUtils.smoothstep(soilShape, 0.675, 0.79) * 0.82;
-      const soilTone = sampleNoise(medium, 25, u, v);
-      const soilColor = soilTone > 0.52 ? soilColors.light : soilColors.base;
+        sampleNoise(soilBroad, 5, warpedU, warpedV) * 0.58 +
+        sampleNoise(soilMedium, 13, warpedU, warpedV) * 0.29 +
+        sampleNoise(soilFine, 31, warpedU, warpedV) * 0.13;
+      // A broad transition avoids hard edges; the lower threshold creates fewer,
+      // larger and more connected areas instead of many isolated spots.
+      const soilCoverage = THREE.MathUtils.smoothstep(soilShape, 0.49, 0.65);
+      const soilEdgeVariation = sampleNoise(soilFine, 31, u, v);
+      const soilAmount = THREE.MathUtils.clamp(
+        soilCoverage * (0.66 + soilEdgeVariation * 0.12),
+        0,
+        0.76,
+      );
+      const soilTone =
+        sampleNoise(medium, 25, warpedU, warpedV) * 0.7 +
+        sampleNoise(fine, 83, u, v) * 0.3;
+      const soilColor = soilTone < 0.34
+        ? soilColors.dark
+        : soilTone > 0.62
+          ? soilColors.light
+          : soilColors.base;
       const earthyBlend = grassColor.map((value, channel) =>
         THREE.MathUtils.lerp(value, soilColor[channel], soilAmount),
       );
