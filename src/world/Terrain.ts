@@ -161,6 +161,112 @@ function normalizeShapeUvs(geometry: THREE.BufferGeometry): void {
   uvs.needsUpdate = true;
 }
 
+
+/**
+ * A single soil prototype rendered as an independent, almost coplanar layer.
+ * The RGBA texture contains both the soil surface and its softly feathered,
+ * organically warped boundary; the rectangular carrier plane remains invisible.
+ */
+function createSoilPrototypeTexture(): THREE.CanvasTexture {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Unable to create soil prototype texture canvas');
+
+  const random = seededRandom(20261225);
+  const broad = makeNoiseGrid(6, random);
+  const medium = makeNoiseGrid(17, random);
+  const fine = makeNoiseGrid(71, random);
+  const image = context.createImageData(size, size);
+
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const u = (x / (size - 1)) * 2 - 1;
+      const v = (y / (size - 1)) * 2 - 1;
+      const angle = Math.atan2(v, u);
+      const radius = Math.sqrt(u * u + v * v);
+
+      // Warp the boundary at several scales so it does not read as an ellipse.
+      const warpX = u + (sampleNoise(broad, 6, x / (size - 1), y / (size - 1)) - 0.5) * 0.22;
+      const warpY = v + (sampleNoise(medium, 17, x / (size - 1), y / (size - 1)) - 0.5) * 0.18;
+      const warpedRadius = Math.sqrt(warpX * warpX + warpY * warpY);
+      const edgeNoise =
+        (sampleNoise(medium, 17, x / (size - 1), y / (size - 1)) - 0.5) * 0.24 +
+        (sampleNoise(broad, 6, x / (size - 1), y / (size - 1)) - 0.5) * 0.16;
+      const lobes =
+        Math.sin(angle * 3 + 0.7) * 0.075 +
+        Math.sin(angle * 5 - 1.2) * 0.045 +
+        Math.sin(angle * 8 + 0.4) * 0.025;
+      const boundary = 0.79 + edgeNoise + lobes;
+      const signedEdge = boundary - warpedRadius;
+      const t = THREE.MathUtils.clamp((signedEdge + 0.075) / 0.15, 0, 1);
+      const alpha = t * t * (3 - 2 * t);
+
+      const grain = sampleNoise(fine, 71, x / (size - 1), y / (size - 1)) - 0.5;
+      const broadTone = sampleNoise(broad, 6, x / (size - 1), y / (size - 1)) - 0.5;
+      const warm = broadTone * 11 + grain * 15;
+      const offset = (y * size + x) * 4;
+      image.data[offset] = Math.round(THREE.MathUtils.clamp(137 + warm, 0, 255));
+      image.data[offset + 1] = Math.round(THREE.MathUtils.clamp(94 + warm * 0.72, 0, 255));
+      image.data[offset + 2] = Math.round(THREE.MathUtils.clamp(58 + warm * 0.48, 0, 255));
+      image.data[offset + 3] = Math.round(alpha * 255);
+    }
+  }
+
+  context.putImageData(image, 0, 0);
+
+  // Sparse fine grains add material scale without drawing visible repeated marks.
+  context.save();
+  for (let i = 0; i < 4200; i += 1) {
+    const x = random() * size;
+    const y = random() * size;
+    const grainAlpha = 0.035 + random() * 0.07;
+    context.fillStyle = random() > 0.5
+      ? `rgba(72, 47, 29, ${grainAlpha})`
+      : `rgba(214, 169, 111, ${grainAlpha})`;
+    const radius = 0.35 + random() * 0.75;
+    context.beginPath();
+    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.restore();
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.ClampToEdgeWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.anisotropy = 8;
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/** Adds one deliberately isolated prototype patch for in-game visual review. */
+function addSoilPrototype(scene: THREE.Scene): void {
+  const geometry = new THREE.PlaneGeometry(5.6, 4.2, 1, 1);
+  geometry.rotateX(-Math.PI / 2);
+  const material = new THREE.MeshStandardMaterial({
+    map: createSoilPrototypeTexture(),
+    transparent: true,
+    alphaTest: 0.012,
+    depthWrite: false,
+    roughness: 1,
+    metalness: 0,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+  });
+  const patch = new THREE.Mesh(geometry, material);
+  patch.position.set(-7.2, 0.014, -1.4);
+  patch.renderOrder = 2;
+  patch.name = 'terrain-soil-prototype';
+  scene.add(patch);
+}
+
 /** Creates the base terrain while preserving the shared y=0 placement plane. */
 export function addTerrain(scene: THREE.Scene): void {
   const shape = makeRoundedRect(TERRAIN.width, TERRAIN.depth, TERRAIN.cornerRadius);
@@ -201,6 +307,9 @@ export function addTerrain(scene: THREE.Scene): void {
   top.receiveShadow = true;
   top.name = 'terrain-grass-surface';
   scene.add(top);
+
+  // Temporary single-patch prototype; keep the grass texture untouched.
+  addSoilPrototype(scene);
 
   // A restrained edge line separates the playable surface from the slab sides.
   const outlinePoints = shape.getPoints(12).map((point) => new THREE.Vector3(point.x, 0.012, -point.y));
