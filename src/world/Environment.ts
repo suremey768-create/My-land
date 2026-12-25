@@ -325,92 +325,124 @@ export function createRock(variant = 0): THREE.Mesh {
 }
 
 
-/** Compact stylized open-pit iron ore mine with stepped benches and exposed ore. */
+/** Stylized underground iron mine entrance, built as a readable standalone game asset. */
 export function createIronOreMine(): THREE.Group {
   const mine = new THREE.Group();
   mine.name = 'environment-iron-ore-mine';
   mine.userData.environmentAsset = true;
   mine.userData.assetType = 'ironMine';
 
-  const rock = new THREE.MeshStandardMaterial({ color: '#77766b', roughness: 1, flatShading: true });
-  const warmRock = new THREE.MeshStandardMaterial({ color: '#95816a', roughness: 1, flatShading: true });
-  const darkRock = new THREE.MeshStandardMaterial({ color: '#514b43', roughness: 1, flatShading: true });
-  const iron = new THREE.MeshStandardMaterial({ color: '#9b4b2d', roughness: 1, flatShading: true });
-  const ironLight = new THREE.MeshStandardMaterial({ color: '#c16a3b', roughness: 1, flatShading: true });
-  const floorMaterial = new THREE.MeshStandardMaterial({ color: '#49443d', roughness: 1 });
+  const rockMaterial = new THREE.MeshStandardMaterial({ color: '#77766b', roughness: 1, flatShading: true });
+  const lightRock = new THREE.MeshStandardMaterial({ color: '#928b7b', roughness: 1, flatShading: true });
+  const darkRock = new THREE.MeshStandardMaterial({ color: '#4b4842', roughness: 1, flatShading: true });
+  const timber = new THREE.MeshStandardMaterial({ color: '#765238', roughness: 1 });
+  const timberLight = new THREE.MeshStandardMaterial({ color: '#9a7049', roughness: 1 });
+  const ironOre = new THREE.MeshStandardMaterial({ color: '#a65332', roughness: 1, flatShading: true });
+  const railMaterial = new THREE.MeshStandardMaterial({ color: '#555b5b', metalness: 0.45, roughness: 0.72 });
 
-  const addRing = (inner: number, outer: number, y: number, material: THREE.Material) => {
-    const geometry = new THREE.RingGeometry(inner, outer, 24, 1);
-    geometry.rotateX(-Math.PI / 2);
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.set(0, y, 0);
-    mesh.scale.set(1.12, 0.92, 1);
-    mesh.receiveShadow = true;
-    mine.add(mesh);
+  // A low rocky hillside gives the portal a believable setting without becoming a loose rock pile.
+  const hill = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 1), rockMaterial);
+  hill.position.set(0, 0.66, -0.12);
+  hill.scale.set(2.02, 0.92, 1.36);
+  hill.rotation.set(0.03, 0.12, -0.025);
+  hill.castShadow = true;
+  hill.receiveShadow = true;
+  mine.add(hill);
+
+  // The portal is a true arched opening. The dark inset and receding inner wall suggest tunnel depth.
+  const opening = new THREE.Shape();
+  opening.moveTo(-0.72, 0.02);
+  opening.lineTo(-0.72, 1.18);
+  opening.quadraticCurveTo(-0.72, 1.82, 0, 1.82);
+  opening.quadraticCurveTo(0.72, 1.82, 0.72, 1.18);
+  opening.lineTo(0.72, 0.02);
+  opening.closePath();
+
+  const portal = new THREE.Shape();
+  portal.moveTo(-1.02, 0);
+  portal.lineTo(-1.02, 1.22);
+  portal.quadraticCurveTo(-1.02, 2.16, 0, 2.16);
+  portal.quadraticCurveTo(1.02, 2.16, 1.02, 1.22);
+  portal.lineTo(1.02, 0);
+  portal.closePath();
+  const innerCutout = new THREE.Path();
+  innerCutout.moveTo(-0.75, 0.02);
+  innerCutout.lineTo(-0.75, 1.18);
+  innerCutout.quadraticCurveTo(-0.75, 1.88, 0, 1.88);
+  innerCutout.quadraticCurveTo(0.75, 1.88, 0.75, 1.18);
+  innerCutout.lineTo(0.75, 0.02);
+  innerCutout.closePath();
+  portal.holes.push(innerCutout);
+
+  const portalFrame = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(portal, { depth: 0.24, bevelEnabled: false, curveSegments: 10 }),
+    lightRock,
+  );
+  portalFrame.position.set(0, 0.02, 1.03);
+  portalFrame.castShadow = true;
+  portalFrame.receiveShadow = true;
+  mine.add(portalFrame);
+
+  const darkOpening = new THREE.Mesh(new THREE.ShapeGeometry(opening, 12), darkRock);
+  darkOpening.position.set(0, 0.025, 1.025);
+  mine.add(darkOpening);
+
+  const innerDepth = new THREE.Mesh(new THREE.BoxGeometry(1.34, 1.34, 0.9), darkRock);
+  innerDepth.position.set(0, 0.69, 0.62);
+  innerDepth.scale.set(1, 1, 1);
+  mine.add(innerDepth);
+
+  // Timber sets make the tunnel entrance read clearly at small mobile-screen scale.
+  const addBeam = (width: number, height: number, depth: number, x: number, y: number, z: number, material: THREE.Material) => {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
+    beam.position.set(x, y, z);
+    beam.castShadow = true;
+    beam.receiveShadow = true;
+    mine.add(beam);
   };
-  const addWall = (inner: number, outer: number, bottomY: number, topY: number, material: THREE.Material) => {
-    const geometry = new THREE.CylinderGeometry(inner, outer, topY - bottomY, 24, 1, true);
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.set(0, (bottomY + topY) / 2, 0);
-    mesh.scale.set(1.12, 1, 0.92);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    mine.add(mesh);
-  };
+  addBeam(0.13, 1.35, 0.16, -0.78, 0.70, 1.30, timber);
+  addBeam(0.13, 1.35, 0.16, 0.78, 0.70, 1.30, timber);
+  const lintel = new THREE.Mesh(new THREE.TorusGeometry(0.79, 0.075, 6, 16, Math.PI), timberLight);
+  lintel.position.set(0, 1.28, 1.31);
+  lintel.rotation.z = Math.PI;
+  lintel.castShadow = true;
+  mine.add(lintel);
+  addBeam(1.62, 0.12, 0.16, 0, 1.33, 1.30, timber);
 
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(0.84, 24), floorMaterial);
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = 0.025;
-  floor.scale.set(1.12, 0.92, 1);
-  floor.receiveShadow = true;
-  mine.add(floor);
-
-  // Three visible excavation levels, with sloped rock faces between flat benches.
-  addWall(0.84, 1.12, 0.03, 0.17, darkRock);
-  addRing(1.10, 1.43, 0.17, rock);
-  addWall(1.43, 1.72, 0.17, 0.31, warmRock);
-  addRing(1.70, 2.02, 0.31, rock);
-
-  // Exposed iron-rich bands follow one section of the cut wall.
+  // Short mine rails and sleepers lead out of the tunnel; they remain within the asset footprint.
   for (let i = 0; i < 5; i++) {
-    const angle = -0.82 + i * 0.19;
-    const radius = 1.49;
-    const vein = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.075, 0.045), i % 2 ? iron : ironLight);
-    vein.position.set(Math.cos(angle) * radius, 0.235 + (i % 2) * 0.025, Math.sin(angle) * radius);
-    vein.rotation.y = -angle;
-    vein.rotation.z = -0.12;
+    const z = 1.42 + i * 0.28;
+    addBeam(0.075, 0.055, 1.48, -0.27, 0.075, z, railMaterial);
+    addBeam(0.075, 0.055, 1.48, 0.27, 0.075, z, railMaterial);
+    addBeam(0.82, 0.07, 0.13, 0, 0.045, z, timber);
+  }
+
+  // Small exposed iron-bearing seams are embedded in the rock shoulders, not scattered as decoration.
+  const veinSpecs = [
+    { x: -1.35, y: 0.63, z: 0.45, sx: 0.36, sy: 0.12, sz: 0.09, rz: -0.24 },
+    { x: 1.34, y: 0.52, z: 0.38, sx: 0.30, sy: 0.10, sz: 0.08, rz: 0.18 },
+    { x: 1.48, y: 0.82, z: -0.22, sx: 0.25, sy: 0.09, sz: 0.08, rz: -0.12 },
+  ];
+  for (const spec of veinSpecs) {
+    const vein = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), ironOre);
+    vein.position.set(spec.x, spec.y, spec.z);
+    vein.scale.set(spec.sx, spec.sy, spec.sz);
+    vein.rotation.z = spec.rz;
+    vein.castShadow = true;
     mine.add(vein);
   }
 
-  // Broken ore piles near the working edge; deliberately low and irregular.
-  const pileSpecs = [
-    { x: 1.22, y: 0.12, z: 0.88, sx: 0.43, sy: 0.23, sz: 0.34, m: iron },
-    { x: 1.58, y: 0.10, z: 0.58, sx: 0.31, sy: 0.18, sz: 0.27, m: ironLight },
-    { x: -1.45, y: 0.10, z: -0.62, sx: 0.34, sy: 0.19, sz: 0.28, m: iron },
-    { x: -1.70, y: 0.08, z: -0.35, sx: 0.24, sy: 0.14, sz: 0.22, m: warmRock },
-  ];
-  pileSpecs.forEach((spec, index) => {
-    const pile = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 1), spec.m);
-    pile.position.set(spec.x, spec.y, spec.z);
-    pile.scale.set(spec.sx, spec.sy, spec.sz);
-    pile.rotation.set(0.08 * index, 0.37 * index, -0.11 * index);
-    pile.castShadow = true;
-    pile.receiveShadow = true;
-    mine.add(pile);
-  });
-
-  // A short access ramp makes the excavation read as a working mine, not a decorative crater.
-  const ramp = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.075, 1.45), warmRock);
-  ramp.position.set(-0.82, 0.105, 1.48);
-  ramp.rotation.x = -0.13;
-  ramp.rotation.y = -0.32;
-  ramp.castShadow = true;
-  ramp.receiveShadow = true;
-  mine.add(ramp);
+  // A compact spoil bank sits beside the entrance while keeping the portal and rails unobstructed.
+  const spoil = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 1), lightRock);
+  spoil.position.set(1.48, 0.19, 1.05);
+  spoil.scale.set(0.43, 0.23, 0.36);
+  spoil.rotation.set(0.1, 0.5, -0.08);
+  spoil.castShadow = true;
+  spoil.receiveShadow = true;
+  mine.add(spoil);
 
   return mine;
 }
-
 interface PlacedAsset {
   position: readonly [number, number];
   scale: number;
