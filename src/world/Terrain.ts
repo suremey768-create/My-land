@@ -179,6 +179,7 @@ export function addTerrain(scene: THREE.Scene): void {
 
   const topGeometry = new THREE.ShapeGeometry(shape, 8);
   normalizeShapeUvs(topGeometry);
+  topGeometry.rotateX(-Math.PI / 2);
   topGeometry.computeVertexNormals();
   const grass = new THREE.MeshStandardMaterial({
     map: createGrassTexture(),
