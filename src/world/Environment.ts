@@ -554,75 +554,67 @@ export function createIronOreMine(): THREE.Group {
   ceilingStone.userData.clearWidth = 1.48;
   ceilingStone.userData.ceilingThickness = ceilingOuterRadius - ceilingInnerRadius;
 
-  // MODULE 01d2 — natural rock overburden above the tunnel.
-  // The lower contour follows the outside of the arched ceiling, so the rock
-  // covers the roof without closing the portal opening. It ends flush with
-  // the rear face of the entrance arch and stays within the mine footprint.
+  // MODULE 01d2 — individual rock cover resting on top of the arched tunnel.
+  // The stones follow the ceiling curvature in three depth rows. They stay
+  // behind the portal's rear face, leaving the entrance arch and opening clear.
   const tunnelOverburden = new THREE.Group();
   tunnelOverburden.name = 'mine-module-01d2-rock-overburden';
   tunnelOverburden.userData.module = 'rock-overburden';
   mine.add(tunnelOverburden);
 
-  const overburdenProfile = new THREE.Shape();
-  const overburdenInnerRadius = 1.06;
-  const overburdenCenterY = 1.36;
-  const overburdenArcSegments = 20;
-  for (let i = 0; i <= overburdenArcSegments; i++) {
-    const angle = Math.PI - (i / overburdenArcSegments) * Math.PI;
-    const x = Math.cos(angle) * overburdenInnerRadius;
-    const y = overburdenCenterY + Math.sin(angle) * overburdenInnerRadius;
-    if (i === 0) overburdenProfile.moveTo(x, y);
-    else overburdenProfile.lineTo(x, y);
-  }
-
-  // An uneven ridge gives the cover a natural excavated-rock silhouette.
-  const overburdenRidge: Array<readonly [number, number]> = [
-    [1.34, 1.72], [1.68, 2.02], [1.72, 2.28], [1.34, 2.66],
-    [0.78, 2.98], [0.18, 3.14], [-0.48, 3.10], [-1.08, 2.88],
-    [-1.56, 2.52], [-1.72, 2.16], [-1.48, 1.78],
-  ];
-  for (const [x, y] of overburdenRidge) overburdenProfile.lineTo(x, y);
-  overburdenProfile.closePath();
-
-  const overburdenDepth = 1.80;
-  const overburdenStone = addPart(
-    tunnelOverburden,
-    'tunnel-rock-overburden-main-mass',
-    new THREE.ExtrudeGeometry(overburdenProfile, {
-      depth: overburdenDepth,
-      bevelEnabled: false,
-      curveSegments: 3,
-    }),
-    stoneMaterials[0],
-    [0, 0, -1.65],
-  );
-  overburdenStone.userData.coversTunnelCeiling = true;
-  overburdenStone.userData.portalOpeningPreserved = true;
-
-  // A few embedded angular outcrops break up the long, uniform ridge.
-  const overburdenOutcrops: Array<{
-    position: readonly [number, number, number];
-    scale: readonly [number, number, number];
-    variant: number;
-    rotation: number;
+  const roofRockRows: Array<{
+    z: number;
+    stones: Array<{
+      x: number;
+      y: number;
+      scale: readonly [number, number, number];
+      variant: number;
+      rotation: number;
+    }>;
   }> = [
-    { position: [-1.12, 2.48, -0.48], scale: [0.48, 0.34, 0.52], variant: 1, rotation: 0.35 },
-    { position: [-0.42, 2.88, -1.08], scale: [0.55, 0.30, 0.48], variant: 2, rotation: 0.82 },
-    { position: [0.48, 2.86, -0.62], scale: [0.52, 0.33, 0.50], variant: 1, rotation: 1.18 },
-    { position: [1.12, 2.40, -1.28], scale: [0.46, 0.31, 0.48], variant: 2, rotation: 0.56 },
+    {
+      z: -1.38,
+      stones: [
+        { x: -0.76, y: 2.16, scale: [0.58, 0.38, 0.62], variant: 1, rotation: 0.32 },
+        { x: -0.25, y: 2.48, scale: [0.62, 0.40, 0.66], variant: 2, rotation: 0.78 },
+        { x: 0.34, y: 2.45, scale: [0.64, 0.42, 0.64], variant: 0, rotation: 1.14 },
+        { x: 0.78, y: 2.12, scale: [0.56, 0.36, 0.60], variant: 1, rotation: 0.54 },
+      ],
+    },
+    {
+      z: -0.82,
+      stones: [
+        { x: -0.76, y: 2.16, scale: [0.60, 0.38, 0.64], variant: 2, rotation: 0.94 },
+        { x: -0.22, y: 2.49, scale: [0.66, 0.42, 0.68], variant: 0, rotation: 0.28 },
+        { x: 0.38, y: 2.43, scale: [0.62, 0.40, 0.66], variant: 1, rotation: 1.32 },
+        { x: 0.78, y: 2.12, scale: [0.56, 0.36, 0.60], variant: 2, rotation: 0.62 },
+      ],
+    },
+    {
+      z: -0.26,
+      stones: [
+        { x: -0.74, y: 2.17, scale: [0.58, 0.37, 0.60], variant: 0, rotation: 0.48 },
+        { x: -0.24, y: 2.48, scale: [0.62, 0.40, 0.62], variant: 1, rotation: 1.08 },
+        { x: 0.34, y: 2.45, scale: [0.64, 0.41, 0.62], variant: 2, rotation: 0.72 },
+        { x: 0.76, y: 2.14, scale: [0.56, 0.36, 0.58], variant: 0, rotation: 1.42 },
+      ],
+    },
   ];
-  for (let i = 0; i < overburdenOutcrops.length; i++) {
-    const spec = overburdenOutcrops[i];
-    const outcrop = addPart(
-      tunnelOverburden,
-      `tunnel-rock-overburden-outcrop-${i + 1}`,
-      rockGeometries[spec.variant],
-      rockMaterials[spec.variant],
-      spec.position,
-      [0.04, spec.rotation, -0.03],
-    );
-    outcrop.scale.set(spec.scale[0], spec.scale[1], spec.scale[2]);
-  }
+
+  roofRockRows.forEach((row, rowIndex) => {
+    row.stones.forEach((spec, stoneIndex) => {
+      const stone = addPart(
+        tunnelOverburden,
+        `tunnel-roof-rock-row-${rowIndex + 1}-stone-${stoneIndex + 1}`,
+        rockGeometries[spec.variant],
+        stoneMaterials[spec.variant],
+        [spec.x, spec.y, row.z],
+        [0.04, spec.rotation, -0.03],
+      );
+      stone.scale.set(spec.scale[0], spec.scale[1], spec.scale[2]);
+      stone.userData.coversTunnelCeiling = true;
+    });
+  });
 
   // MODULE 01e — left-side exterior ground and rubble.
   // Keep the full rail corridor and the right-hand ore stockpile zone unobstructed.
@@ -665,35 +657,6 @@ export function createIronOreMine(): THREE.Group {
   mineFloor.castShadow = false;
   exterior.add(mineFloor);
 
-  // A narrow apron sits only to the left of the track (X <= -0.52).
-  // It is deliberately separated from both rails and the ore stockpile.
-  const apronShape = new THREE.Shape();
-  const apronOutline: Array<readonly [number, number]> = [
-    [-1.78, -1.50], [-1.48, -1.68], [-1.02, -1.62], [-0.62, -1.48],
-    [-0.54, -1.12], [-0.58, -0.78], [-0.92, -0.66], [-1.42, -0.72],
-    [-1.76, -0.98],
-  ];
-  apronShape.moveTo(apronOutline[0][0], apronOutline[0][1]);
-  for (let i = 1; i < apronOutline.length; i++) {
-    apronShape.lineTo(apronOutline[i][0], apronOutline[i][1]);
-  }
-  apronShape.closePath();
-
-  const apron = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(apronShape, {
-      depth: 0.025,
-      bevelEnabled: false,
-      curveSegments: 1,
-    }),
-    earthMaterial,
-  );
-  apron.name = 'mine-exterior-left-earth-apron';
-  apron.rotation.x = -Math.PI / 2;
-  apron.position.y = 0.006;
-  apron.receiveShadow = true;
-  apron.castShadow = true;
-  exterior.add(apron);
-
   // Left shoulder stones only; the portal opening and central approach stay clear.
   const exteriorRubble: Array<{
     name: string;
@@ -717,24 +680,6 @@ export function createIronOreMine(): THREE.Group {
     );
     stone.scale.set(spec.scale[0], spec.scale[1], spec.scale[2]);
   }
-
-  // Small gravel is confined to the same left-side strip.
-  const gravelPositions: Array<readonly [number, number, number]> = [
-    [-1.38, 0.035, 1.55], [-0.92, 0.032, 1.66], [-0.52, 0.03, 1.57],
-    [-1.68, 0.032, 0.52],
-  ];
-  gravelPositions.forEach(([x, y, z], i) => {
-    const fragment = addPart(
-      exterior,
-      `mine-exterior-gravel-${i + 1}`,
-      new THREE.DodecahedronGeometry(1, 0),
-      rockMaterials[i % rockMaterials.length],
-      [x, y, z],
-    );
-    const size = 0.055 + (i % 3) * 0.012;
-    fragment.scale.set(size * 1.25, size * 0.35, size);
-    fragment.rotation.set(i * 0.17, i * 0.61, i * 0.23);
-  });
 
   // MODULE 02 — rails and ore cart remain separate from the entrance structure.
   const equipment = new THREE.Group();
