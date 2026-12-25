@@ -565,10 +565,11 @@ export function createIronOreMine(): THREE.Group {
 
   const rockShellProfile = new THREE.Shape();
   const rockShellOutline: Array<readonly [number, number]> = [
-    [-1.42, 0.02], [-1.48, 0.46], [-1.43, 1.08], [-1.34, 1.72],
-    [-1.18, 2.26], [-0.86, 2.70], [-0.38, 2.91], [0.16, 2.98],
-    [0.68, 2.86], [1.08, 2.55], [1.34, 2.06], [1.43, 1.48],
-    [1.48, 0.78], [1.43, 0.02],
+    [-1.62, 0.02], [-1.72, 0.38], [-1.58, 0.88], [-1.54, 1.42],
+    [-1.34, 1.96], [-1.12, 2.48], [-0.78, 2.98], [-0.34, 3.34],
+    [0.08, 3.22], [0.42, 2.86], [0.82, 2.72], [1.12, 2.92],
+    [1.48, 2.66], [1.68, 2.12], [1.58, 1.58], [1.68, 1.02],
+    [1.54, 0.46], [1.48, 0.02],
   ];
   rockShellProfile.moveTo(rockShellOutline[0][0], rockShellOutline[0][1]);
   for (let i = 1; i < rockShellOutline.length; i++) {
@@ -593,7 +594,7 @@ export function createIronOreMine(): THREE.Group {
   tunnelOpening.closePath();
   rockShellProfile.holes.push(tunnelOpening);
 
-  const rockShellDepth = 1.82;
+  const rockShellDepth = 2.05;
   const rockShell = addPart(
     tunnelRockCover,
     'tunnel-rock-cover-continuous-shell',
@@ -603,12 +604,35 @@ export function createIronOreMine(): THREE.Group {
       curveSegments: 4,
     }),
     stoneMaterials[2],
-    [0, 0, -1.67],
+    [0, 0, -1.90],
   );
   rockShell.userData.openingWidth = 1.48;
   rockShell.userData.openingHeight = 2.10;
   rockShell.userData.coversTunnelRoof = true;
   rockShell.userData.coversOuterSideWalls = true;
+
+  // The rear rock face closes the far end of the mine behind the rail terminus.
+  // It uses the same irregular outer silhouette, but intentionally has no tunnel
+  // hole: the tunnel remains open at the entrance and terminates against solid rock.
+  const rockBackProfile = new THREE.Shape();
+  rockBackProfile.moveTo(rockShellOutline[0][0], rockShellOutline[0][1]);
+  for (let i = 1; i < rockShellOutline.length; i++) {
+    rockBackProfile.lineTo(rockShellOutline[i][0], rockShellOutline[i][1]);
+  }
+  rockBackProfile.closePath();
+
+  const rockBack = addPart(
+    tunnelRockCover,
+    'tunnel-rock-cover-rear-face',
+    new THREE.ExtrudeGeometry(rockBackProfile, {
+      depth: 0.22,
+      bevelEnabled: false,
+      curveSegments: 3,
+    }),
+    stoneMaterials[2],
+    [0, 0, -1.90],
+  );
+  rockBack.userData.closesTunnelRear = true;
 
 
 
