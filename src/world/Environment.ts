@@ -343,7 +343,7 @@ export function addDecorativeVegetation(scene: THREE.Scene): void {
   for (const spec of trees) {
     const tree = createTree(spec.kind);
     tree.position.set(spec.position[0], 0, spec.position[1]);
-    tree.scale.setScalar(spec.scale);
+    tree.scale.setScalar(spec.scale * 0.82);
     tree.rotation.y = spec.rotation ?? 0;
     scene.add(tree);
   }
@@ -361,7 +361,7 @@ export function addDecorativeVegetation(scene: THREE.Scene): void {
   for (const spec of shrubs) {
     const shrub = createShrub();
     shrub.position.set(spec.position[0], 0, spec.position[1]);
-    shrub.scale.setScalar(spec.scale);
+    shrub.scale.setScalar(spec.scale * 0.82);
     shrub.rotation.y = spec.rotation ?? 0;
     scene.add(shrub);
   }
@@ -380,7 +380,7 @@ export function addDecorativeVegetation(scene: THREE.Scene): void {
   for (const spec of rocks) {
     const rock = createRock(spec.variant);
     rock.position.set(spec.position[0], 0, spec.position[1]);
-    rock.scale.multiplyScalar(spec.scale * (spec.size === 'large' ? 1 : 0.72));
+    rock.scale.multiplyScalar(spec.scale * (spec.size === 'large' ? 1 : 0.72) * 0.82);
     rock.rotation.y = spec.rotation ?? 0;
     scene.add(rock);
   }
