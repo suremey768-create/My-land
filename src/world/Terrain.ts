@@ -47,7 +47,7 @@ function createGrassTexture(): THREE.CanvasTexture {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(5, 5);
+  texture.repeat.set(12, 12);
   texture.anisotropy = 4;
   return texture;
 }
@@ -122,14 +122,14 @@ function addTreeForest(parent: THREE.Object3D, bounds: {
   const halfD = depth / 2;
 
   // Trees form broken, irregular woodland belts. A clear buffer protects the buildable parcel.
-  for (let i = 0; i < 112; i++) {
-    const side = i % 4;
+  for (let i = 0; i < 56; i++) {
+    const side = i % 2;
     let x = centerX;
     let z = centerZ;
     if (side === 0 || side === 1) {
       const sign = side === 0 ? -1 : 1;
-      x = centerX + sign * (halfW + 3.2 + random() * 6.5);
-      z = centerZ - halfD - 2 + random() * (depth + 4);
+      x = centerX + sign * (halfW + 3.5 + random() * 5.5);
+      z = centerZ - halfD - 2 + random() * (depth + 1);
     } else {
       x = centerX - halfW - 3 + random() * (width + 6);
       z = centerZ + (side === 2 ? -1 : 1) * (halfD + 3 + random() * 6);
@@ -195,64 +195,12 @@ function addTreeForest(parent: THREE.Object3D, bounds: {
   });
 }
 
-function addRollingHills(parent: THREE.Object3D, centerX: number, centerZ: number): void {
-  const random = seededRandom(3381);
-  const materials = [
-    new THREE.MeshStandardMaterial({ color: '#789260', roughness: 1 }),
-    new THREE.MeshStandardMaterial({ color: '#879c69', roughness: 1 }),
-    new THREE.MeshStandardMaterial({ color: '#6d8557', roughness: 1 }),
-  ];
-
-  // Height-field mounds have long shoulders and asymmetric slopes; no scaled spheres.
-  for (let hill = 0; hill < 10; hill++) {
-    const angle = (hill / 10) * Math.PI * 2 + (random() - 0.5) * 0.5;
-    const distance = 17 + random() * 5;
-    const x = centerX + Math.cos(angle) * distance;
-    const z = centerZ + Math.sin(angle) * distance;
-    const rx = 4.5 + random() * 3.5;
-    const rz = 3.2 + random() * 3.2;
-    const height = 1.2 + random() * 1.4;
-    const nx = 22;
-    const nz = 18;
-    const positions: number[] = [];
-    const indices: number[] = [];
-
-    for (let iz = 0; iz <= nz; iz++) {
-      const v = iz / nz * 2 - 1;
-      for (let ix = 0; ix <= nx; ix++) {
-        const u = ix / nx * 2 - 1;
-        const radial = u * u * (0.82 + 0.12 * Math.sin(v * 4 + hill)) +
-          v * v * (0.92 + 0.1 * Math.cos(u * 3 + hill));
-        const edge = Math.max(0, 1 - radial);
-        const shoulder = Math.pow(edge, 1.45);
-        const undulation = 0.88 + 0.12 * Math.sin(u * 3.2 + hill) * Math.cos(v * 2.4);
-        const y = -0.17 + height * shoulder * undulation;
-        positions.push(x + u * rx, y, z + v * rz);
-      }
-    }
-    for (let iz = 0; iz < nz; iz++) {
-      for (let ix = 0; ix < nx; ix++) {
-        const a = iz * (nx + 1) + ix;
-        const b = a + nx + 1;
-        indices.push(a, b, a + 1, a + 1, b, b + 1);
-      }
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    geometry.setIndex(indices);
-    geometry.computeVertexNormals();
-    const mesh = new THREE.Mesh(geometry, materials[hill % materials.length]);
-    mesh.receiveShadow = true;
-    parent.add(mesh);
-  }
-}
-
 function addMountainRidge(parent: THREE.Object3D, centerX: number, centerZ: number): void {
   const nx = 112;
   const nz = 34;
   const width = 58;
   const depth = 17;
-  const baseZ = centerZ - 31;
+  const baseZ = centerZ - 29;
   const peaks = [
     { x: -0.46, h: 8.2, w: 0.075 },
     { x: -0.29, h: 11.4, w: 0.058 },
@@ -282,7 +230,7 @@ function addMountainRidge(parent: THREE.Object3D, centerX: number, centerZ: numb
         0.1 * Math.sin(u * 79 - v * 15);
       const frontSlope = Math.pow(Math.max(0, Math.sin(v * Math.PI)), 0.72);
       const foothill = 1.15 * Math.sin(u * 17 + 0.4) * frontSlope;
-      const y = Math.max(0, ridge * brokenRidge * frontSlope + foothill);
+      const y = 0.42 * Math.max(0, ridge * brokenRidge * frontSlope + foothill);
       const z = baseZ - v * depth;
       positions.push(centerX - width / 2 + u * width, y - 0.2, z);
       const shade = THREE.MathUtils.clamp(y / 13, 0, 1);
@@ -294,7 +242,7 @@ function addMountainRidge(parent: THREE.Object3D, centerX: number, centerZ: numb
     for (let ix = 0; ix < nx; ix++) {
       const a = iz * (nx + 1) + ix;
       const b = a + nx + 1;
-      indices.push(a, b, a + 1, a + 1, b, b + 1);
+      indices.push(a, a + 1, b, a + 1, b + 1, b);
     }
   }
   const geometry = new THREE.BufferGeometry();
@@ -320,7 +268,7 @@ export function addTerrain(scene: THREE.Object3D): void {
   // Keep the scenic footprint close to the playable land. The old 120x120 meadow
   // made the actual play area look like a tiny island in an oversized empty map.
   const meadow = new THREE.Mesh(
-    new THREE.PlaneGeometry(62, 68),
+    new THREE.PlaneGeometry(100, 100),
     new THREE.MeshStandardMaterial({ map: grassTexture, roughness: 1 }),
   );
   meadow.rotation.x = -Math.PI / 2;
@@ -339,7 +287,7 @@ export function addTerrain(scene: THREE.Object3D): void {
 
   const parcel = new THREE.Mesh(
     new THREE.PlaneGeometry(landWidth, landDepth),
-    new THREE.MeshStandardMaterial({ color: '#91a96f', map: grassTexture, roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: '#b3c58b', map: grassTexture, roughness: 1 }),
   );
   parcel.rotation.x = -Math.PI / 2;
   parcel.position.set(centerX, 0.012, centerZ);
@@ -354,13 +302,13 @@ export function addTerrain(scene: THREE.Object3D): void {
   scene.add(border);
 
   const riverCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(centerX - 28, 0, centerZ - 22),
-    new THREE.Vector3(centerX - 19, 0, centerZ - 17),
-    new THREE.Vector3(centerX - 10, 0, centerZ - 23),
-    new THREE.Vector3(centerX + 1, 0, centerZ - 18),
-    new THREE.Vector3(centerX + 12, 0, centerZ - 24),
-    new THREE.Vector3(centerX + 21, 0, centerZ - 18),
-    new THREE.Vector3(centerX + 29, 0, centerZ - 22),
+    new THREE.Vector3(centerX - 28, 0, centerZ - 24),
+    new THREE.Vector3(centerX - 19, 0, centerZ - 23),
+    new THREE.Vector3(centerX - 10, 0, centerZ - 25),
+    new THREE.Vector3(centerX + 1, 0, centerZ - 22),
+    new THREE.Vector3(centerX + 12, 0, centerZ - 25),
+    new THREE.Vector3(centerX + 21, 0, centerZ - 23),
+    new THREE.Vector3(centerX + 29, 0, centerZ - 25),
   ]);
   addRibbon(scene, riverCurve, 2.5, -0.115,
     new THREE.MeshStandardMaterial({ color: '#c4b28a', roughness: 1 }));
@@ -368,6 +316,5 @@ export function addTerrain(scene: THREE.Object3D): void {
     new THREE.MeshStandardMaterial({ color: '#548c9a', roughness: 0.34, metalness: 0.02 }));
 
   addTreeForest(scene, { centerX, centerZ, width: landWidth, depth: landDepth });
-  addRollingHills(scene, centerX, centerZ);
   addMountainRidge(scene, centerX, centerZ);
 }
