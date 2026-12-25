@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { WORLD_CONFIG } from './core/WorldConfig';
 import { INITIAL_PLOTS } from './core/PlotDefinitions';
-import { storeWorldAsset, type AssetState } from './core/AssetSystem';
+import { extractIronOre, storeWorldAsset, type AssetState } from './core/AssetSystem';
+import { createIronMineWorldSystem, MINE_FOOTPRINT } from './world/IronMine';
 import { createCameraController } from './camera/CameraController';
 import { createPlotSelection } from './selection/PlotSelection';
 import { createAssetPlacementController } from './placement/AssetPlacementController';
@@ -20,9 +21,16 @@ const inventoryPanels = {
   seeds: document.querySelector<HTMLElement>('#seeds-panel'),
   fertilizers: document.querySelector<HTMLElement>('#fertilizers-panel'),
   plots: document.querySelector<HTMLElement>('#plots-panel'),
+  mines: document.querySelector<HTMLElement>('#mines-panel'),
 };
 const storedPlotsList = document.querySelector<HTMLDivElement>('#stored-plots-list');
 const storedPlotCount = document.querySelector<HTMLElement>('#stored-plot-count');
+const storedMinesList = document.querySelector<HTMLDivElement>('#stored-mines-list');
+const storedMineCount = document.querySelector<HTMLElement>('#stored-mine-count');
+const minePanel = document.querySelector<HTMLElement>('#mine-panel');
+const mineRemaining = document.querySelector<HTMLElement>('#mine-remaining');
+const ironOreTotal = document.querySelector<HTMLElement>('#iron-ore-total');
+const extractMineButton = document.querySelector<HTMLButtonElement>('#extract-iron-ore');
 const plotPreviewLoader = new GLTFLoader();
 const plotPreviewCache = new Map<number, Promise<string | null>>();
 let plotPreviewRenderer: THREE.WebGLRenderer | undefined;
@@ -212,17 +220,15 @@ const cameraController = createCameraController(
 );
 const { camera } = cameraController;
 environmentEditor = createEnvironmentEditor(scene, camera, renderer.domElement);
-const selection = createPlotSelection(renderer.domElement, camera, farmingPlots);
+const ironMine = createIronMineWorldSystem(scene);
+const selection = createPlotSelection(renderer.domElement, camera, farmingPlots, ironMine);
 
 const defaultAssetState: AssetState = {
-  assets: INITIAL_PLOTS.map((plot) => ({
-    id: `plot-${plot.id}`,
-    kind: 'plot',
-    footprint: plot.footprint,
-    location: { type: 'world', gridPosition: plot.gridPosition },
-    level: 1,
-  })),
-  inventory: { seeds: {} },
+  assets: [
+    ...INITIAL_PLOTS.map((plot) => ({ id: `plot-${plot.id}`, kind: 'plot' as const, footprint: plot.footprint, location: { type: 'world' as const, gridPosition: plot.gridPosition }, level: 1 })),
+    { id: 'mine-1', kind: 'mine' as const, footprint: MINE_FOOTPRINT, location: { type: 'storage' as const }, level: 1, mine: { resource: 'ironOre' as const, remainingOre: 1200, extractionLevel: 1 } },
+  ],
+  inventory: { seeds: {}, ironOre: 0 },
 };
 
 function loadAssetState(): AssetState {
@@ -231,11 +237,12 @@ function loadAssetState(): AssetState {
     if (!raw) return defaultAssetState;
     const parsed = JSON.parse(raw) as AssetState;
     if (!Array.isArray(parsed.assets) || !parsed.inventory || !parsed.inventory.seeds) return defaultAssetState;
-    const validIds = new Set(defaultAssetState.assets.map((asset) => asset.id));
-    if (parsed.assets.length !== defaultAssetState.assets.length ||
-      parsed.assets.some((asset) => !validIds.has(asset.id) ||
-        (asset.location.type !== 'storage' && asset.location.type !== 'world'))) return defaultAssetState;
-    return parsed;
+    if (parsed.assets.some((asset) => !asset.id || !asset.footprint || (asset.location.type !== 'storage' && asset.location.type !== 'world'))) return defaultAssetState;
+    const mergedAssets = [...parsed.assets];
+    for (const fallback of defaultAssetState.assets) if (!mergedAssets.some((asset) => asset.id === fallback.id)) mergedAssets.push(fallback);
+    const mine = mergedAssets.find((asset) => asset.id === 'mine-1');
+    if (mine && (mine.kind !== 'mine' || !mine.mine)) Object.assign(mine, { kind: 'mine', footprint: MINE_FOOTPRINT, mine: { resource: 'ironOre', remainingOre: 1200, extractionLevel: 1 } });
+    return { assets: mergedAssets, inventory: { seeds: parsed.inventory.seeds, ironOre: Number.isFinite(parsed.inventory.ironOre) ? Math.max(0, parsed.inventory.ironOre) : 0 } };
   } catch {
     return defaultAssetState;
   }
