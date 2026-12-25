@@ -26,6 +26,11 @@
           <button id="confirm-move" class="placement-confirm" type="button" aria-label="تأیید محل جدید" title="تأیید" disabled>✓</button>
           <button id="store-plot" class="placement-store" type="button" aria-label="انتقال به انبار" title="انتقال به انبار">▤</button>
         </div>
+        <section id="mine-panel" class="mine-panel" hidden aria-label="مدیریت معدن سنگ‌آهن">
+          <div class="mine-panel-heading"><strong>معدن سنگ‌آهن</strong><span>مدیریت استخراج</span></div>
+          <div class="mine-stats"><span>ذخیره معدن <b id="mine-remaining">۰</b></span><span>سنگ‌آهن انبار <b id="iron-ore-total">۰</b></span></div>
+          <button id="extract-iron-ore" type="button">استخراج یک واحد سنگ‌آهن</button>
+        </section>
         <button id="toggle-environment-tools" class="environment-toggle" type="button">ویرایش محیط</button>
         <section id="environment-tools" class="environment-tools" hidden aria-label="ابزار جانمایی محیط">
           <div class="environment-tools-heading"><strong>جانمایی محیط</strong><span>یک دارایی انتخاب کن، سپس روی زمین قرار بده</span></div>
@@ -34,7 +39,6 @@
             <button type="button" data-env-add="conifer">درخت سوزنی‌برگ +</button>
             <button type="button" data-env-add="shrub">درختچه +</button>
             <button type="button" data-env-add="rock">سنگ +</button>
-            <button type="button" data-env-add="ironMine">معدن سنگ‌آهن +</button>
           </div>
           <div class="environment-edit-row">
             <button id="environment-move" type="button" disabled>جابه‌جایی</button>
@@ -73,6 +77,7 @@
           <button class="inventory-tab is-active" id="seeds-tab" type="button" role="tab" aria-selected="true" aria-controls="seeds-panel" data-inventory-tab="seeds"><span aria-hidden="true">✳</span> بذرها</button>
           <button class="inventory-tab" id="fertilizers-tab" type="button" role="tab" aria-selected="false" aria-controls="fertilizers-panel" data-inventory-tab="fertilizers"><span aria-hidden="true">❖</span> کودها</button>
           <button class="inventory-tab" id="plots-tab" type="button" role="tab" aria-selected="false" aria-controls="plots-panel" data-inventory-tab="plots"><span aria-hidden="true">▦</span> پلات‌ها</button>
+          <button class="inventory-tab" id="mines-tab" type="button" role="tab" aria-selected="false" aria-controls="mines-panel" data-inventory-tab="mines"><span aria-hidden="true">⛏</span> معدن‌ها</button>
         </div>
         <div class="inventory-content">
           <section id="seeds-panel" class="inventory-panel" role="tabpanel" aria-labelledby="seeds-tab">
@@ -94,6 +99,10 @@
           <section id="plots-panel" class="inventory-panel" role="tabpanel" aria-labelledby="plots-tab" hidden>
             <div class="inventory-section-heading"><div><h2>پلات‌های من</h2></div><span id="stored-plot-count" class="inventory-count">۰ عدد</span></div>
             <div id="stored-plots-list" class="stored-plots-list"></div>
+          </section>
+          <section id="mines-panel" class="inventory-panel" role="tabpanel" aria-labelledby="mines-tab" hidden>
+            <div class="inventory-section-heading"><div><h2>معدن‌های من</h2><p>معدن‌ها را از انبار در زمین مستقر کن.</p></div><span id="stored-mine-count" class="inventory-count">۰ عدد</span></div>
+            <div id="stored-mines-list" class="stored-mines-list"></div>
           </section>
         </div>
         </div>
