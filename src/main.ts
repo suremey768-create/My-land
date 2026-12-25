@@ -6,6 +6,7 @@ import { storeWorldAsset, type AssetState } from './core/AssetSystem';
 import { createCameraController } from './camera/CameraController';
 import { createPlotSelection } from './selection/PlotSelection';
 import { createAssetPlacementController } from './placement/AssetPlacementController';
+import { createEnvironmentEditor } from './placement/EnvironmentEditor';
 import { createWorld } from './world/World';
 import { createFarmingPlotVariantGallery } from './world/FarmingPlotVariants';
 import './style.css';
@@ -201,14 +202,16 @@ if (showPlotVariants) {
   if (sceneHint) sceneHint.textContent = 'از چپ به راست: روستیک · حرفه‌ای · ارگانیک';
 }
 let placement: ReturnType<typeof createAssetPlacementController> | undefined;
+let environmentEditor: ReturnType<typeof createEnvironmentEditor> | undefined;
 let onCanvasTap = (_x: number, _y: number): void => {};
 const cameraController = createCameraController(
   container,
   renderer.domElement,
   (x, y) => onCanvasTap(x, y),
-  () => !placement?.isActive() && !placement?.isHolding(),
+  () => !placement?.isActive() && !placement?.isHolding() && (environmentEditor?.canPan() ?? true),
 );
 const { camera } = cameraController;
+environmentEditor = createEnvironmentEditor(scene, camera, renderer.domElement);
 const selection = createPlotSelection(renderer.domElement, camera, farmingPlots);
 
 const defaultAssetState: AssetState = {
@@ -320,6 +323,7 @@ placement = createAssetPlacementController({
   },
 });
 onCanvasTap = (x, y) => {
+  if (environmentEditor?.handleTap(x, y)) return;
   if (!placement?.handleTap(x, y)) selection.selectPlot(x, y);
 };
 
@@ -336,6 +340,7 @@ function animate(): void {
   requestAnimationFrame(animate);
   cameraController.update();
   placement?.update();
+  environmentEditor?.update();
   renderer.render(scene, camera);
 }
 animate();
