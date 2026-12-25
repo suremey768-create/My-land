@@ -430,14 +430,14 @@ export function createIronOreMine(): THREE.Group {
     }
   }
 
-  for (const [i, position] of [
+  const oreCartRockPositions: Array<readonly [number, number, number]> = [
     [-0.16, 1.15, 0.68], [0.02, 1.27, 0.68], [0.17, 1.39, 0.68], [0, 1.47, 0.68],
-  ].entries()) {
-    const [x, z, y] = position;
+  ];
+  oreCartRockPositions.forEach(([x, z, y], i) => {
     const rock = addPart(equipment, `ore-cart-rock-${i + 1}`,
       new THREE.DodecahedronGeometry(1, 0), ore, [x, y, z]);
     rock.scale.set(0.19, 0.12, 0.16);
-  }
+  });
 
   return mine;
 }
