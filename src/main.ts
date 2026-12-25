@@ -27,6 +27,7 @@ const storedPlotsList = document.querySelector<HTMLDivElement>('#stored-plots-li
 const storedPlotCount = document.querySelector<HTMLElement>('#stored-plot-count');
 const storedMinesList = document.querySelector<HTMLDivElement>('#stored-mines-list');
 const storedMineCount = document.querySelector<HTMLElement>('#stored-mine-count');
+const inventoryIronOreTotal = document.querySelector<HTMLElement>('#inventory-iron-ore-total');
 const minePanel = document.querySelector<HTMLElement>('#mine-panel');
 const mineRemaining = document.querySelector<HTMLElement>('#mine-remaining');
 const ironOreTotal = document.querySelector<HTMLElement>('#iron-ore-total');
@@ -287,6 +288,7 @@ function renderStoredMines(): void {
   if (!storedMinesList) return;
   const stored = assetState.assets.filter((asset) => asset.kind === 'mine' && asset.location.type === 'storage');
   if (storedMineCount) storedMineCount.textContent = new Intl.NumberFormat('fa-IR').format(stored.length) + ' عدد';
+  if (inventoryIronOreTotal) inventoryIronOreTotal.textContent = new Intl.NumberFormat('fa-IR').format(assetState.inventory.ironOre);
   storedMinesList.innerHTML = stored.length
     ? stored.map((asset) => '<button type="button" class="stored-mine-card" data-restore-mine="' + asset.id + '"><strong>معدن سنگ‌آهن</strong><span>سطح ' + (asset.level ?? 1) + '</span><small>ذخیره باقی‌مانده: ' + new Intl.NumberFormat('fa-IR').format(asset.mine?.remainingOre ?? 0) + '</small><b>قرار دادن در زمین</b></button>').join('')
     : '<div class="storage-empty">معدنی در انبار نیست.</div>';
