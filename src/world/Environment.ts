@@ -375,22 +375,24 @@ export function createIronOreMine(): THREE.Group {
   portal.holes.push(innerCutout);
 
   const portalFrame = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(portal, { depth: 0.24, bevelEnabled: false, curveSegments: 10 }),
+    new THREE.ExtrudeGeometry(portal, { depth: 0.10, bevelEnabled: false, curveSegments: 10 }),
     lightRock,
   );
-  portalFrame.position.set(0, 0.02, 0.72);
+  // Embed the thin stone surround into the hillside instead of mounting it like a box.
+  portalFrame.position.set(0, 0.02, 0.56);
   portalFrame.castShadow = true;
   portalFrame.receiveShadow = true;
   mine.add(portalFrame);
 
   const darkOpening = new THREE.Mesh(new THREE.ShapeGeometry(opening, 12), darkRock);
-  darkOpening.position.set(0, 0.025, 0.715);
+  darkOpening.position.set(0, 0.025, 0.675);
   mine.add(darkOpening);
 
-  const innerDepth = new THREE.Mesh(new THREE.BoxGeometry(1.34, 1.34, 0.9), darkRock);
-  innerDepth.position.set(0, 0.69, 0.32);
-  innerDepth.scale.set(1, 1, 1);
-  mine.add(innerDepth);
+  // A smaller, recessed arch gives the tunnel a visible second plane without a box-shaped insert.
+  const innerArch = new THREE.Mesh(new THREE.ShapeGeometry(opening, 12), darkRock);
+  innerArch.position.set(0, 0.025, 0.43);
+  innerArch.scale.set(0.82, 0.84, 1);
+  mine.add(innerArch);
 
   // Timber sets make the tunnel entrance read clearly at small mobile-screen scale.
   const addBeam = (width: number, height: number, depth: number, x: number, y: number, z: number, material: THREE.Material) => {
@@ -400,19 +402,18 @@ export function createIronOreMine(): THREE.Group {
     beam.receiveShadow = true;
     mine.add(beam);
   };
-  addBeam(0.13, 1.35, 0.16, -0.78, 0.70, 0.99, timber);
-  addBeam(0.13, 1.35, 0.16, 0.78, 0.70, 1.30, timber);
+  addBeam(0.13, 1.35, 0.14, -0.78, 0.70, 0.76, timber);
+  addBeam(0.13, 1.35, 0.14, 0.78, 0.70, 0.76, timber);
   const lintel = new THREE.Mesh(new THREE.TorusGeometry(0.79, 0.075, 6, 16, Math.PI), timberLight);
-  lintel.position.set(0, 1.28, 1.00);
-    lintel.castShadow = true;
+  lintel.position.set(0, 1.28, 0.76);
+  lintel.castShadow = true;
   mine.add(lintel);
-  addBeam(1.62, 0.12, 0.16, 0, 1.33, 0.99, timber);
 
-  // Short mine rails and sleepers lead out of the tunnel; they remain within the asset footprint.
+  // Two continuous rails with separate cross-sleepers; no overlapping rail segments.
+  addBeam(0.075, 0.055, 1.48, -0.27, 0.075, 1.42, railMaterial);
+  addBeam(0.075, 0.055, 1.48, 0.27, 0.075, 1.42, railMaterial);
   for (let i = 0; i < 5; i++) {
-    const z = 1.05 + i * 0.24;
-    addBeam(0.075, 0.055, 1.48, -0.27, 0.075, z, railMaterial);
-    addBeam(0.075, 0.055, 1.48, 0.27, 0.075, z, railMaterial);
+    const z = 0.82 + i * 0.29;
     addBeam(0.82, 0.07, 0.13, 0, 0.045, z, timber);
   }
 
