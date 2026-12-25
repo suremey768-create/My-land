@@ -45,7 +45,7 @@ export function createIronMineWorldSystem(scene: THREE.Scene): IronMineWorldSyst
   return {
     hitAreas: [hit],
     setSelected: (selected) => { outline.visible = selected; },
-    setVisible: (visible) => { root.visible = visible; },
+    setVisible: (visible) => { root.visible = visible; hit.visible = visible; },
     setGridPosition: (position) => {
       root.position.set(
         (position.x + MINE_FOOTPRINT.width / 2 - GRID_CONFIG.originCellX) * GRID_CONFIG.tileSize,
