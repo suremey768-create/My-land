@@ -101,7 +101,8 @@ export function createEnvironmentEditor(scene: THREE.Scene, camera: THREE.Camera
         asset.position.set(item.position[0], item.position[1], item.position[2]);
         asset.rotation.y = Number(item.rotationY) || 0;
         asset.scale.set(item.scale[0], item.scale[1], item.scale[2]);
-        const numericId = Number(item.id.split('-').at(-1));
+        const idParts = item.id.split('-');
+        const numericId = Number(idParts[idParts.length - 1]);
         if (Number.isFinite(numericId)) nextId = Math.max(nextId, numericId + 1);
       }
     } catch (error) { console.error('Unable to restore environment layout.', error); }
@@ -181,6 +182,10 @@ export function createEnvironmentEditor(scene: THREE.Scene, camera: THREE.Camera
     if (!enabled) return false;
     const point = worldPoint(clientX, clientY);
     if (!point) return true;
+    if (Math.abs(point.x) > 16.5 || Math.abs(point.z) > 13.5) {
+      setStatus('این نقطه خارج از محدوده‌ی زمین است.');
+      return true;
+    }
 
     if (pendingType) {
       createAsset(pendingType, point);
@@ -254,7 +259,7 @@ export function createEnvironmentEditor(scene: THREE.Scene, camera: THREE.Camera
 
   return {
     handleTap,
-    canPan: () => !enabled,
+    canPan: () => !enabled || (!pendingType && !moving),
     update: updateSelection,
   };
 }
