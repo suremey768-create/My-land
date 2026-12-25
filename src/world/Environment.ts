@@ -3,47 +3,28 @@ import { WORLD_PALETTE } from '../core/WorldPalette';
 
 type TreeKind = 'broadleaf' | 'conifer';
 
-const barkMaterial = new THREE.MeshStandardMaterial({
-  color: WORLD_PALETTE.treeBark,
-  roughness: 1,
-});
-const branchMaterial = new THREE.MeshStandardMaterial({
-  color: '#896344',
-  roughness: 1,
-});
+const barkMaterial = new THREE.MeshStandardMaterial({ color: WORLD_PALETTE.treeBark, roughness: 1 });
+const branchMaterial = new THREE.MeshStandardMaterial({ color: '#765238', roughness: 1 });
 const leafMaterials = [
-  new THREE.MeshStandardMaterial({ color: '#477e4c', roughness: 1, flatShading: false }),
-  new THREE.MeshStandardMaterial({ color: '#568d50', roughness: 1, flatShading: false }),
-  new THREE.MeshStandardMaterial({ color: '#6b9b58', roughness: 1, flatShading: false }),
-  new THREE.MeshStandardMaterial({ color: '#3e7045', roughness: 1, flatShading: false }),
+  new THREE.MeshStandardMaterial({ color: '#477b43', roughness: 1 }),
+  new THREE.MeshStandardMaterial({ color: '#56894a', roughness: 1 }),
+  new THREE.MeshStandardMaterial({ color: '#6c9953', roughness: 1 }),
+  new THREE.MeshStandardMaterial({ color: '#3c6d3e', roughness: 1 }),
 ];
 const shrubMaterials = [
-  new THREE.MeshStandardMaterial({ color: '#56874a', roughness: 1, flatShading: false }),
-  new THREE.MeshStandardMaterial({ color: '#679653', roughness: 1, flatShading: false }),
-  new THREE.MeshStandardMaterial({ color: '#477a43', roughness: 1, flatShading: false }),
+  new THREE.MeshStandardMaterial({ color: '#568348', roughness: 1 }),
+  new THREE.MeshStandardMaterial({ color: '#679451', roughness: 1 }),
+  new THREE.MeshStandardMaterial({ color: '#477642', roughness: 1 }),
 ];
 const rockMaterials = [
-  new THREE.MeshStandardMaterial({ color: '#858477', roughness: 1, flatShading: false }),
-  new THREE.MeshStandardMaterial({ color: '#9b998a', roughness: 1, flatShading: false }),
-  new THREE.MeshStandardMaterial({ color: '#706f66', roughness: 1, flatShading: false }),
+  new THREE.MeshStandardMaterial({ color: '#77766b', roughness: 1, flatShading: true }),
+  new THREE.MeshStandardMaterial({ color: '#918f81', roughness: 1, flatShading: true }),
+  new THREE.MeshStandardMaterial({ color: '#69685f', roughness: 1, flatShading: true }),
 ];
 
-const trunkGeometry = new THREE.CylinderGeometry(0.16, 0.24, 1.55, 10);
-const branchGeometry = new THREE.CylinderGeometry(0.055, 0.095, 0.78, 8);
-const crownGeometry = new THREE.IcosahedronGeometry(0.82, 2);
-const shrubGeometry = new THREE.IcosahedronGeometry(0.56, 2);
-const rockGeometries = [
-  new THREE.DodecahedronGeometry(0.7, 1),
-  new THREE.IcosahedronGeometry(0.68, 1),
-  new THREE.OctahedronGeometry(0.72, 1),
-];
-const pineGeometry = new THREE.ConeGeometry(0.78, 1.45, 10);
+const trunkMaterial = barkMaterial;
 
-function makeMesh(
-  geometry: THREE.BufferGeometry,
-  material: THREE.Material,
-  position: THREE.Vector3,
-): THREE.Mesh {
+function makeMesh(geometry: THREE.BufferGeometry, material: THREE.Material, position: THREE.Vector3): THREE.Mesh {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.copy(position);
   mesh.castShadow = true;
@@ -51,91 +32,140 @@ function makeMesh(
   return mesh;
 }
 
-/** Reusable stylized tree factory. The crown is built from overlapping irregular masses, not a single sphere. */
+function makeCanopyGeometry(seed: number): THREE.BufferGeometry {
+  const geometry = new THREE.SphereGeometry(1, 12, 8);
+  const position = geometry.getAttribute('position') as THREE.BufferAttribute;
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
+    const angle = Math.atan2(z, x);
+    const wave = 1 + 0.105 * Math.sin(angle * 3 + seed) + 0.055 * Math.cos(angle * 5 - seed * 0.7)
+      + 0.045 * Math.sin(y * 9 + angle * 2 + seed);
+    const lower = y < -0.25 ? 1 + (y + 0.25) * 0.13 : 1;
+    position.setXYZ(i, x * wave * lower, y * (0.86 + 0.045 * Math.sin(angle * 4 + seed)), z * wave * lower);
+  }
+  position.needsUpdate = true;
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function makeRockGeometry(variant: number): THREE.BufferGeometry {
+  const geometry = new THREE.IcosahedronGeometry(1, 1);
+  const position = geometry.getAttribute('position') as THREE.BufferAttribute;
+  const seed = variant * 1.73 + 0.41;
+  for (let i = 0; i < position.count; i++) {
+    let x = position.getX(i), y = position.getY(i), z = position.getZ(i);
+    const n = 1 + 0.13 * Math.sin(x * 8 + seed) * Math.cos(z * 6 - seed)
+      + 0.075 * Math.sin(y * 11 + x * 4 + seed * 2);
+    x *= n; z *= n;
+    y = y < -0.15 ? -0.42 + (y + 0.15) * 0.22 : y * (0.83 + 0.08 * Math.sin(x * 5 + seed));
+    // Flatten the underside and break the otherwise spherical silhouette.
+    position.setXYZ(i, x * (1 + 0.08 * Math.sin(z * 7 + seed)), y, z * (0.88 + 0.09 * Math.cos(x * 6 - seed)));
+  }
+  position.needsUpdate = true;
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+const canopyGeometries = [makeCanopyGeometry(0.7), makeCanopyGeometry(2.1), makeCanopyGeometry(3.8), makeCanopyGeometry(5.2)];
+const shrubGeometries = [makeCanopyGeometry(1.4), makeCanopyGeometry(3.2), makeCanopyGeometry(4.7)];
+const rockGeometries = [makeRockGeometry(0), makeRockGeometry(1), makeRockGeometry(2)];
+const pineGeometry = new THREE.ConeGeometry(0.78, 1.55, 9, 2);
+
+function addBranch(tree: THREE.Group, start: THREE.Vector3, end: THREE.Vector3, radiusStart: number, radiusEnd: number): void {
+  const direction = new THREE.Vector3().subVectors(end, start);
+  const geometry = new THREE.CylinderGeometry(radiusEnd, radiusStart, direction.length(), 7);
+  const branch = makeMesh(geometry, branchMaterial, start.clone().add(end).multiplyScalar(0.5));
+  branch.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+  tree.add(branch);
+}
+
+function addCanopyCluster(parent: THREE.Group, x: number, y: number, z: number, sx: number, sy: number, sz: number, material: number, seed: number): void {
+  const mesh = makeMesh(canopyGeometries[seed % canopyGeometries.length], leafMaterials[material], new THREE.Vector3(x, y, z));
+  mesh.scale.set(sx, sy, sz);
+  mesh.rotation.y = seed * 0.73;
+  parent.add(mesh);
+}
+
+/** Broadleaf canopy uses irregular flattened masses with visible branching, not smooth spheres. */
 export function createTree(kind: TreeKind = 'broadleaf'): THREE.Group {
   const tree = new THREE.Group();
   tree.name = kind === 'conifer' ? 'environment-tree-conifer' : 'environment-tree-broadleaf';
   tree.userData.environmentAsset = true;
   tree.userData.assetType = kind;
 
-  const trunk = makeMesh(trunkGeometry, barkMaterial, new THREE.Vector3(0, 0.78, 0));
+  const trunk = makeMesh(new THREE.CylinderGeometry(0.105, 0.24, 1.85, 9, 3), trunkMaterial, new THREE.Vector3(0, 0.93, 0));
+  trunk.rotation.z = -0.035;
   tree.add(trunk);
-
-  if (kind === 'conifer') {
-    const tiers = [
-      { y: 1.35, scale: 1.05 },
-      { y: 2.05, scale: 0.82 },
-      { y: 2.62, scale: 0.59 },
-    ];
-    for (const tier of tiers) {
-      const crown = makeMesh(pineGeometry, leafMaterials[1], new THREE.Vector3(0, tier.y, 0));
-      crown.scale.set(tier.scale, 1, tier.scale);
-      tree.add(crown);
-    }
-  } else {
-    const branchSpecs = [
-      { position: new THREE.Vector3(-0.25, 1.2, 0), rotation: new THREE.Euler(0, 0, -0.62) },
-      { position: new THREE.Vector3(0.23, 1.24, 0.04), rotation: new THREE.Euler(0, 0, 0.58) },
-      { position: new THREE.Vector3(0.02, 1.25, -0.24), rotation: new THREE.Euler(0.58, 0, 0) },
-    ];
-    for (const spec of branchSpecs) {
-      const branch = makeMesh(branchGeometry, branchMaterial, spec.position);
-      branch.rotation.copy(spec.rotation);
-      tree.add(branch);
-    }
-
-    const crownSpecs = [
-      { x: 0, y: 2.05, z: 0, sx: 1.12, sy: 0.92, sz: 1.02, material: 0 },
-      { x: -0.52, y: 1.88, z: 0.12, sx: 0.78, sy: 0.78, sz: 0.82, material: 1 },
-      { x: 0.48, y: 1.98, z: -0.12, sx: 0.82, sy: 0.84, sz: 0.78, material: 2 },
-      { x: 0.08, y: 2.48, z: 0.12, sx: 0.76, sy: 0.78, sz: 0.78, material: 1 },
-    ];
-    for (const spec of crownSpecs) {
-      const crown = makeMesh(
-        crownGeometry,
-        leafMaterials[spec.material],
-        new THREE.Vector3(spec.x, spec.y, spec.z),
-      );
-      crown.scale.set(spec.sx, spec.sy, spec.sz);
-      tree.add(crown);
-    }
+  // Exposed root flares make the trunk sit into the ground instead of ending like a pole.
+  for (let i = 0; i < 4; i++) {
+    const angle = i * Math.PI / 2 + 0.3;
+    const root = makeMesh(new THREE.CylinderGeometry(0.025, 0.13, 0.48, 6), barkMaterial, new THREE.Vector3(Math.cos(angle) * 0.18, 0.17, Math.sin(angle) * 0.18));
+    root.rotation.z = Math.cos(angle) * 0.52;
+    root.rotation.x = Math.sin(angle) * 0.52;
+    tree.add(root);
   }
 
+  if (kind === 'conifer') {
+    // Layered, slightly irregular boughs; each tier has a broad lower skirt and a broken tip.
+    const tiers = [
+      { y: 1.12, radius: 0.92, height: 1.22 },
+      { y: 1.82, radius: 0.72, height: 1.15 },
+      { y: 2.45, radius: 0.49, height: 0.98 },
+    ];
+    tiers.forEach((tier, i) => {
+      const crown = makeMesh(new THREE.ConeGeometry(tier.radius, tier.height, 9, 2), leafMaterials[(i + 1) % leafMaterials.length], new THREE.Vector3(i % 2 ? 0.035 : -0.025, tier.y, 0));
+      crown.rotation.y = i * 0.41;
+      tree.add(crown);
+    });
+  } else {
+    const branchEnds = [
+      new THREE.Vector3(-0.72, 1.82, 0.08),
+      new THREE.Vector3(0.68, 1.88, 0.12),
+      new THREE.Vector3(0.08, 1.92, -0.67),
+      new THREE.Vector3(-0.18, 1.72, 0.68),
+    ];
+    branchEnds.forEach((end) => addBranch(tree, new THREE.Vector3(0, 1.12, 0), end, 0.105, 0.045));
+
+    addCanopyCluster(tree, -0.42, 2.05, 0.08, 0.76, 0.66, 0.72, 0, 0);
+    addCanopyCluster(tree, 0.42, 2.08, 0.12, 0.72, 0.62, 0.76, 1, 1);
+    addCanopyCluster(tree, 0.02, 2.43, -0.08, 0.76, 0.64, 0.72, 2, 2);
+    addCanopyCluster(tree, -0.08, 1.88, -0.48, 0.62, 0.56, 0.62, 3, 3);
+    addCanopyCluster(tree, 0.12, 1.92, 0.48, 0.62, 0.55, 0.62, 1, 1);
+  }
   return tree;
 }
 
-/** Reusable low shrub made from a compact cluster of faceted leaf masses. */
+/** Low, spreading shrub with uneven foliage lobes and a visible woody base. */
 export function createShrub(): THREE.Group {
   const shrub = new THREE.Group();
   shrub.name = 'environment-shrub';
   shrub.userData.environmentAsset = true;
   shrub.userData.assetType = 'shrub';
-  const clumps = [
-    { x: 0, y: 0.38, z: 0, s: 1.0, material: 0 },
-    { x: -0.34, y: 0.3, z: 0.08, s: 0.72, material: 1 },
-    { x: 0.3, y: 0.31, z: -0.1, s: 0.76, material: 2 },
+  const base = makeMesh(new THREE.CylinderGeometry(0.13, 0.19, 0.28, 7), branchMaterial, new THREE.Vector3(0, 0.14, 0));
+  shrub.add(base);
+  const specs = [
+    { x: -0.35, y: 0.34, z: 0.02, sx: 0.56, sy: 0.38, sz: 0.5, m: 0, g: 0 },
+    { x: 0.22, y: 0.39, z: 0.16, sx: 0.58, sy: 0.43, sz: 0.52, m: 1, g: 1 },
+    { x: 0.04, y: 0.32, z: -0.34, sx: 0.5, sy: 0.35, sz: 0.48, m: 2, g: 2 },
   ];
-  for (const clump of clumps) {
-    const mesh = makeMesh(
-      shrubGeometry,
-      shrubMaterials[clump.material],
-      new THREE.Vector3(clump.x, clump.y, clump.z),
-    );
-    mesh.scale.set(clump.s, clump.s * 0.78, clump.s);
+  for (const spec of specs) {
+    const mesh = makeMesh(shrubGeometries[spec.g], shrubMaterials[spec.m], new THREE.Vector3(spec.x, spec.y, spec.z));
+    mesh.scale.set(spec.sx, spec.sy, spec.sz);
+    mesh.rotation.y = spec.g * 0.9;
     shrub.add(mesh);
   }
   return shrub;
 }
 
-/** Reusable irregular rock; scale and rotation create distinct large and small silhouettes. */
+/** Broken, asymmetrical boulders with a flattened ground contact and angular planes. */
 export function createRock(variant = 0): THREE.Mesh {
   const index = Math.abs(variant) % rockGeometries.length;
-  const rock = makeMesh(rockGeometries[index], rockMaterials[index], new THREE.Vector3(0, 0.34, 0));
+  const rock = makeMesh(rockGeometries[index], rockMaterials[index], new THREE.Vector3(0, 0.31, 0));
   rock.name = 'environment-rock';
   rock.userData.environmentAsset = true;
   rock.userData.assetType = 'rock';
-  rock.rotation.set(0.12, 0.4, -0.08);
-  rock.scale.set(1.0, 0.72, 0.86);
+  rock.rotation.set(0.08 + index * 0.025, 0.4 + index * 0.7, -0.06);
+  rock.scale.set(0.82 + index * 0.09, 0.58 + (index % 2) * 0.1, 0.94 - index * 0.06);
   return rock;
 }
 
@@ -145,10 +175,7 @@ interface PlacedAsset {
   rotation?: number;
 }
 
-/**
- * Adds a restrained first environment set around (not on) the central farming plots.
- * All objects are procedural, reusable Three.js geometry with shared materials.
- */
+/** Adds a restrained first environment set around (not on) the central farming plots. */
 export function addDecorativeVegetation(scene: THREE.Scene): void {
   const trees: Array<PlacedAsset & { kind: TreeKind }> = [
     { position: [-7.3, -4.7], scale: 1.02, rotation: 0.2, kind: 'broadleaf' },
@@ -158,7 +185,6 @@ export function addDecorativeVegetation(scene: THREE.Scene): void {
     { position: [-3.9, -7.2], scale: 0.88, rotation: 0.9, kind: 'broadleaf' },
     { position: [4.1, 7.3], scale: 1.0, rotation: 0.1, kind: 'broadleaf' },
   ];
-
   for (const spec of trees) {
     const tree = createTree(spec.kind);
     tree.position.set(spec.position[0], 0, spec.position[1]);
@@ -177,7 +203,6 @@ export function addDecorativeVegetation(scene: THREE.Scene): void {
     { position: [-2.8, 7.5], scale: 0.88, rotation: 0.8 },
     { position: [2.4, -7.6], scale: 0.82, rotation: 0.5 },
   ];
-
   for (const spec of shrubs) {
     const shrub = createShrub();
     shrub.position.set(spec.position[0], 0, spec.position[1]);
@@ -197,7 +222,6 @@ export function addDecorativeVegetation(scene: THREE.Scene): void {
     { position: [9.0, 3.8], scale: 0.62, rotation: 1.2, size: 'small', variant: 2 },
     { position: [0.8, -8.0], scale: 0.9, rotation: 0.6, size: 'large', variant: 0 },
   ];
-
   for (const spec of rocks) {
     const rock = createRock(spec.variant);
     rock.position.set(spec.position[0], 0, spec.position[1]);
