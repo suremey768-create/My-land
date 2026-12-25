@@ -77,13 +77,21 @@ function createGrassTexture(): THREE.CanvasTexture {
   const broad = makeNoiseGrid(7, random);
   const medium = makeNoiseGrid(25, random);
   const fine = makeNoiseGrid(83, random);
+  const soilBroad = makeNoiseGrid(6, random);
+  const soilDetail = makeNoiseGrid(19, random);
   const image = context.createImageData(size, size);
+  // Warmer, fuller greens: olive undertones with sunlit yellow-green variation.
   const colors = {
-    shadow: [76, 111, 63],
-    dark: [91, 126, 70],
-    base: [111, 145, 83],
-    light: [128, 157, 94],
-    sun: [143, 166, 103],
+    shadow: [62, 99, 43],
+    dark: [76, 119, 48],
+    base: [91, 137, 54],
+    light: [112, 151, 62],
+    sun: [139, 164, 75],
+  };
+  const soilColors = {
+    dark: [105, 70, 43],
+    base: [132, 91, 55],
+    light: [158, 116, 72],
   };
 
   for (let y = 0; y < size; y += 1) {
@@ -99,10 +107,27 @@ function createGrassTexture(): THREE.CanvasTexture {
       const scaled = shade * (stops.length - 1);
       const index = Math.min(stops.length - 2, Math.floor(scaled));
       const blend = scaled - index;
+      const grassColor = [0, 1, 2].map((channel) =>
+        THREE.MathUtils.lerp(stops[index][channel], stops[index + 1][channel], blend),
+      );
+
+      // Soft, irregular exposed-earth patches. Two noise scales avoid dots or obvious stamps.
+      const soilShape =
+        sampleNoise(soilBroad, 6, u, v) * 0.72 +
+        sampleNoise(soilDetail, 19, u, v) * 0.28;
+      const soilAmount = THREE.MathUtils.smoothstep(soilShape, 0.675, 0.79) * 0.82;
+      const soilTone = sampleNoise(medium, 25, u, v);
+      const soilColor = soilTone > 0.52 ? soilColors.light : soilColors.base;
+      const earthyBlend = grassColor.map((value, channel) =>
+        THREE.MathUtils.lerp(value, soilColor[channel], soilAmount),
+      );
+
+      // A subtle warm/dry tint varies naturally through the grass rather than adding a filter.
+      const warmVariation = (sampleNoise(fine, 83, u, v) - 0.5) * 5;
       const offset = (y * size + x) * 4;
       for (let channel = 0; channel < 3; channel += 1) {
         image.data[offset + channel] = Math.round(
-          THREE.MathUtils.lerp(stops[index][channel], stops[index + 1][channel], blend),
+          THREE.MathUtils.clamp(earthyBlend[channel] + (channel === 0 ? warmVariation : channel === 1 ? warmVariation * 0.35 : 0), 0, 255),
         );
       }
       image.data[offset + 3] = 255;
@@ -117,8 +142,8 @@ function createGrassTexture(): THREE.CanvasTexture {
     const y = random() * size;
     const length = 1 + random() * 2.4;
     context.strokeStyle = random() > 0.5
-      ? 'rgba(43, 82, 43, 0.10)'
-      : 'rgba(220, 224, 166, 0.11)';
+      ? 'rgba(38, 72, 28, 0.13)'
+      : 'rgba(232, 210, 135, 0.15)';
     context.lineWidth = 0.55 + random() * 0.45;
     context.beginPath();
     context.moveTo(x, y);
