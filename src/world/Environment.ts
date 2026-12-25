@@ -567,6 +567,34 @@ export function createIronOreMine(): THREE.Group {
     flatShading: true,
   });
 
+  // A continuous dirt floor runs from the exterior approach beneath the rails
+  // and sleepers, then continues through the full interior length of the tunnel.
+  // Its surface stays below the sleepers so the wooden ties and both rails remain visible.
+  const mineFloorShape = new THREE.Shape();
+  const mineFloorOutline: Array<readonly [number, number]> = [
+    [-1.58, -1.92], [-1.18, -1.98], [-0.62, -1.94], [0.08, -1.96],
+    [0.82, -1.90], [1.48, -1.82], [1.66, -1.48], [1.62, -0.82],
+    [1.58, -0.12], [1.64, 0.62], [1.56, 1.34], [1.28, 1.82],
+    [0.62, 1.92], [-0.12, 1.94], [-0.82, 1.88], [-1.48, 1.78],
+    [-1.68, 1.34], [-1.62, 0.72], [-1.68, 0.02], [-1.62, -0.72],
+  ];
+  mineFloorShape.moveTo(mineFloorOutline[0][0], -mineFloorOutline[0][1]);
+  for (let i = 1; i < mineFloorOutline.length; i++) {
+    mineFloorShape.lineTo(mineFloorOutline[i][0], -mineFloorOutline[i][1]);
+  }
+  mineFloorShape.closePath();
+
+  const mineFloor = new THREE.Mesh(
+    new THREE.ShapeGeometry(mineFloorShape),
+    earthMaterial,
+  );
+  mineFloor.name = 'mine-exterior-to-tunnel-dirt-floor';
+  mineFloor.rotation.x = -Math.PI / 2;
+  mineFloor.position.y = 0.008;
+  mineFloor.receiveShadow = true;
+  mineFloor.castShadow = false;
+  exterior.add(mineFloor);
+
   // A narrow apron sits only to the left of the track (X <= -0.52).
   // It is deliberately separated from both rails and the ore stockpile.
   const apronShape = new THREE.Shape();
