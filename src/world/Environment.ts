@@ -108,9 +108,9 @@ function createBroadleafTree(): THREE.Group {
 
   // A continuous-looking tapered trunk with a gentle lean and a broader root flare.
   const trunkSegments = [
-    { a: new THREE.Vector3(-0.09, 0.04, 0.015), b: new THREE.Vector3(-0.035, 0.86, 0.025), r0: 0.235, r1: 0.155 },
-    { a: new THREE.Vector3(-0.035, 0.78, 0.025), b: new THREE.Vector3(0.045, 1.68, 0.015), r0: 0.16, r1: 0.095 },
-    { a: new THREE.Vector3(0.045, 1.56, 0.015), b: new THREE.Vector3(0.10, 2.45, -0.025), r0: 0.10, r1: 0.045 },
+    { a: new THREE.Vector3(-0.07, 0.04, 0.015), b: new THREE.Vector3(-0.035, 0.86, 0.025), r0: 0.175, r1: 0.12 },
+    { a: new THREE.Vector3(-0.035, 0.78, 0.025), b: new THREE.Vector3(0.045, 1.68, 0.015), r0: 0.125, r1: 0.075 },
+    { a: new THREE.Vector3(0.045, 1.56, 0.015), b: new THREE.Vector3(0.10, 2.45, -0.025), r0: 0.078, r1: 0.035 },
   ];
   for (const segment of trunkSegments) {
     const direction = new THREE.Vector3().subVectors(segment.b, segment.a);
@@ -123,14 +123,6 @@ function createBroadleafTree(): THREE.Group {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     tree.add(mesh);
-  }
-
-  // Root flare and the first visible split make the trunk feel anchored rather than pole-like.
-  for (let i = 0; i < 4; i++) {
-    const angle = i * Math.PI * 0.5 + 0.35;
-    const rootStart = new THREE.Vector3(Math.cos(angle) * 0.18, 0.08, Math.sin(angle) * 0.18);
-    const rootEnd = new THREE.Vector3(Math.cos(angle) * 0.39 - 0.04, 0.31, Math.sin(angle) * 0.34);
-    addBranch(rootStart, rootEnd, 0.075);
   }
 
   const mainBranches = [
