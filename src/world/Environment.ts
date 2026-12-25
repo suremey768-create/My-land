@@ -362,7 +362,7 @@ export function createIronOreMine(): THREE.Group {
   hill.castShadow = true; hill.receiveShadow = true;
   mine.add(hill);
 
-  // A dark arched tunnel sits in front of the mound, not as a protruding box.
+  // The portal is seated against the mound; the dark rear wall and lining create tunnel depth.
   const makeArch = (halfWidth: number, spring: number, crown: number) => {
     const shape = new THREE.Shape();
     shape.moveTo(-halfWidth, 0);
@@ -390,7 +390,7 @@ export function createIronOreMine(): THREE.Group {
   portal.receiveShadow = true;
   mine.add(portal);
 
-  // Recessed tunnel lining: two side walls and a ceiling strip between the rear wall and portal.
+  // Recessed tunnel lining: side walls and ceiling bridge the rear wall to the rock-mounted portal.
   const lining = new THREE.MeshStandardMaterial({ color: '#34332f', roughness: 1, side: THREE.DoubleSide });
   const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.88, 0.48), lining);
   leftWall.position.set(-0.77, 0.47, 0.04);
@@ -406,20 +406,20 @@ export function createIronOreMine(): THREE.Group {
     new THREE.ExtrudeGeometry(outer, { depth: 0.12, bevelEnabled: true, bevelSegments: 1, bevelSize: 0.025, bevelThickness: 0.025, curveSegments: 12 }),
     rockLight,
   );
-  frame.position.set(0, 0.025, 0.30);
+  frame.position.set(0, 0.025, -0.27);
   frame.castShadow = true; frame.receiveShadow = true;
   mine.add(frame);
 
-  // Two aligned timber posts and a single lintel, scaled to the opening.
+  // Timber supports sit just ahead of the stone portal, without floating away from the rock mass.
   const beam = (w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
     mesh.position.set(x, y, z);
     mesh.castShadow = true; mesh.receiveShadow = true; mine.add(mesh);
     return mesh;
   };
-  beam(0.13, 1.24, 0.14, -0.78, 0.64, 0.48, timber);
-  beam(0.13, 1.24, 0.14, 0.78, 0.64, 0.48, timber);
-  beam(1.72, 0.14, 0.14, 0, 1.29, 0.48, timberLight);
+  beam(0.13, 1.24, 0.14, -0.78, 0.64, -0.08, timber);
+  beam(0.13, 1.24, 0.14, 0.78, 0.64, -0.08, timber);
+  beam(1.72, 0.14, 0.14, 0, 1.29, -0.08, timberLight);
 
   // Rails leave the tunnel and stop before the cart; sleepers are perpendicular.
   for (const x of [-0.27, 0.27]) beam(0.065, 0.055, 1.62, x, 0.065, 1.43, rail);
