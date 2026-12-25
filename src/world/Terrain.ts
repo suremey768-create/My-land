@@ -155,7 +155,7 @@ function normalizeShapeUvs(geometry: THREE.BufferGeometry): void {
  * The RGBA texture contains both the soil surface and its softly feathered,
  * organically warped boundary; the rectangular carrier plane remains invisible.
  */
-function createSoilPrototypeTexture(): THREE.CanvasTexture {
+function createSoilPrototypeTexture(seed: number): THREE.CanvasTexture {
   const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
@@ -163,7 +163,7 @@ function createSoilPrototypeTexture(): THREE.CanvasTexture {
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Unable to create soil prototype texture canvas');
 
-  const random = seededRandom(20261225);
+  const random = seededRandom(seed);
   const broad = makeNoiseGrid(6, random);
   const medium = makeNoiseGrid(17, random);
   const fine = makeNoiseGrid(71, random);
@@ -235,26 +235,44 @@ function createSoilPrototypeTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-/** Adds one deliberately isolated prototype patch for in-game visual review. */
-function addSoilPrototype(scene: THREE.Scene): void {
+/**
+ * Distribute a small first group of individually textured soil patches.
+ * Their unequal scales, orientations and seeds avoid a repeated stamp pattern.
+ */
+function addSoilPatches(scene: THREE.Scene): void {
   const geometry = new THREE.PlaneGeometry(5.6, 4.2, 1, 1);
   geometry.rotateX(-Math.PI / 2);
-  const material = new THREE.MeshStandardMaterial({
-    map: createSoilPrototypeTexture(),
-    transparent: true,
-    alphaTest: 0.012,
-    depthWrite: false,
-    roughness: 1,
-    metalness: 0,
-    side: THREE.DoubleSide,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-  });
-  const patch = new THREE.Mesh(geometry, material);
-  patch.position.set(-7.2, 0.014, -1.4);
-  patch.renderOrder = 2;
-  patch.name = 'terrain-soil-prototype';
-  scene.add(patch);
+
+  const patches = [
+    { x: -11.2, z: -7.2, sx: 0.48, sz: 0.43, rotation: -0.24, seed: 20261225 },
+    { x: -2.6, z: -8.4, sx: 0.62, sz: 0.40, rotation: 0.31, seed: 20261226 },
+    { x: 7.5, z: -7.0, sx: 0.46, sz: 0.54, rotation: -0.52, seed: 20261227 },
+    { x: 11.0, z: 1.5, sx: 0.40, sz: 0.61, rotation: 0.18, seed: 20261228 },
+    { x: 3.2, z: 7.4, sx: 0.66, sz: 0.43, rotation: -0.36, seed: 20261229 },
+    { x: -8.5, z: 6.5, sx: 0.43, sz: 0.55, rotation: 0.44, seed: 20261230 },
+  ] as const;
+
+  for (let index = 0; index < patches.length; index += 1) {
+    const item = patches[index];
+    const material = new THREE.MeshStandardMaterial({
+      map: createSoilPrototypeTexture(item.seed),
+      transparent: true,
+      alphaTest: 0.003,
+      depthWrite: false,
+      roughness: 1,
+      metalness: 0,
+      side: THREE.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+    });
+    const patch = new THREE.Mesh(geometry, material);
+    patch.position.set(item.x, 0.014, item.z);
+    patch.scale.set(item.sx, 1, item.sz);
+    patch.rotation.y = item.rotation;
+    patch.renderOrder = 2;
+    patch.name = `terrain-soil-patch-${index + 1}`;
+    scene.add(patch);
+  }
 }
 
 /** Creates the base terrain while preserving the shared y=0 placement plane. */
@@ -298,8 +316,8 @@ export function addTerrain(scene: THREE.Scene): void {
   top.name = 'terrain-grass-surface';
   scene.add(top);
 
-  // Temporary single-patch prototype; keep the grass texture untouched.
-  addSoilPrototype(scene);
+  // First controlled group of soil patches; keep the grass texture untouched.
+  addSoilPatches(scene);
 
   // A restrained edge line separates the playable surface from the slab sides.
   const outlinePoints = shape.getPoints(12).map((point) => new THREE.Vector3(point.x, 0.012, -point.y));
