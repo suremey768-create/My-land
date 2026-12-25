@@ -554,133 +554,123 @@ export function createIronOreMine(): THREE.Group {
   ceilingStone.userData.clearWidth = 1.48;
   ceilingStone.userData.ceilingThickness = ceilingOuterRadius - ceilingInnerRadius;
 
-  // MODULE 01d2 — one continuous mountain shell with a carved tunnel.
-  // The mountain is a single extruded solid whose cross-section contains the
-  // tunnel opening. The inner tunnel lining remains inside that opening.
+  // MODULE 01d2 — irregular three-dimensional mountain mass.
+  // Build the cover from overlapping, faceted rock volumes instead of an extruded
+  // profile. The roof and both shoulders form one visually connected rocky mound;
+  // the entrance stays clear and a large rock mass closes the far end of the tunnel.
   const tunnelRockCover = new THREE.Group();
   tunnelRockCover.name = 'mine-module-01d2-rock-cover-mass';
   tunnelRockCover.userData.module = 'tunnel-rock-cover';
   mine.add(tunnelRockCover);
 
-  const tunnelOpeningRadius = 1.06;
-  const tunnelOpeningCenterY = 1.36;
-  const tunnelOpeningPath = new THREE.Path();
-  tunnelOpeningPath.moveTo(-tunnelOpeningRadius, 0);
-  tunnelOpeningPath.lineTo(tunnelOpeningRadius, 0);
-  const tunnelArchSegments = 24;
-  for (let i = 1; i <= tunnelArchSegments; i++) {
-    const angle = (i / tunnelArchSegments) * Math.PI;
-    tunnelOpeningPath.lineTo(
-      Math.cos(angle) * tunnelOpeningRadius,
-      tunnelOpeningCenterY + Math.sin(angle) * tunnelOpeningRadius,
-    );
-  }
-  tunnelOpeningPath.closePath();
+  const rockMassPieces: Array<{
+    name: string;
+    position: readonly [number, number, number];
+    scale: readonly [number, number, number];
+    variant: number;
+    rotation: readonly [number, number, number];
+  }> = [
+    // Uneven ridge above the arched ceiling; overlapping pieces hide the masonry roof.
+    { name: 'ridge-west-front', position: [-0.42, 2.56, -0.28], scale: [0.92, 0.72, 0.78], variant: 0, rotation: [0.08, 0.18, -0.12] },
+    { name: 'ridge-east-front', position: [0.48, 2.62, -0.55], scale: [0.88, 0.82, 0.82], variant: 1, rotation: [-0.08, 0.62, 0.14] },
+    { name: 'ridge-west-middle', position: [-0.34, 2.70, -1.02], scale: [0.98, 0.78, 0.86], variant: 2, rotation: [0.12, 0.92, -0.16] },
+    { name: 'ridge-east-middle', position: [0.48, 2.56, -1.38], scale: [0.92, 0.72, 0.82], variant: 0, rotation: [-0.12, 0.28, 0.18] },
+    { name: 'ridge-high-rear', position: [-0.08, 2.94, -1.72], scale: [0.98, 0.86, 0.76], variant: 1, rotation: [0.06, 1.12, -0.08] },
 
-  // An uneven mountain silhouette, with a base extending slightly below ground
-  // so the shell meets the terrain without a visible bottom seam.
-  const mountainShape = new THREE.Shape();
-  const mountainOutline: Array<readonly [number, number]> = [
-    [-1.88, -0.16], [1.84, -0.16], [1.96, 0.38], [1.76, 0.92],
-    [1.88, 1.48], [1.62, 2.08], [1.30, 2.70], [0.76, 3.26],
-    [0.08, 3.62], [-0.62, 3.45], [-1.22, 3.02], [-1.68, 2.46],
-    [-1.86, 1.82], [-1.72, 1.16], [-1.96, 0.58],
+    // Unequal side shoulders bury the outer faces of the tunnel walls.
+    { name: 'west-shoulder-front', position: [-1.12, 1.08, -0.42], scale: [0.66, 1.02, 0.76], variant: 1, rotation: [0.04, 0.32, -0.18] },
+    { name: 'west-shoulder-middle', position: [-1.18, 1.22, -1.08], scale: [0.70, 1.12, 0.82], variant: 2, rotation: [-0.10, 0.82, 0.12] },
+    { name: 'west-shoulder-rear', position: [-1.02, 1.30, -1.68], scale: [0.72, 1.08, 0.76], variant: 0, rotation: [0.08, 0.48, -0.10] },
+    { name: 'east-shoulder-front', position: [1.16, 1.22, -0.48], scale: [0.68, 1.08, 0.72], variant: 0, rotation: [-0.06, 0.74, 0.16] },
+    { name: 'east-shoulder-middle', position: [1.12, 1.10, -1.14], scale: [0.72, 0.98, 0.84], variant: 1, rotation: [0.10, 0.24, -0.12] },
+    { name: 'east-shoulder-rear', position: [1.24, 1.34, -1.70], scale: [0.66, 1.12, 0.78], variant: 2, rotation: [-0.08, 1.02, 0.10] },
+
+    // Ground-contacting lower rock skirt: these broad, low boulders descend to Y=0
+    // and overlap the upper shoulders, closing the visible daylight gaps at ground level.
+    { name: 'west-foot-front', position: [-1.40, 0.36, -0.30], scale: [0.62, 0.58, 0.52], variant: 0, rotation: [0.02, 0.28, -0.035] },
+    { name: 'west-foot-middle', position: [-1.43, 0.36, -1.02], scale: [0.66, 0.58, 0.56], variant: 1, rotation: [-0.02, 0.72, 0.025] },
+    { name: 'west-foot-rear', position: [-1.35, 0.36, -1.76], scale: [0.64, 0.58, 0.52], variant: 2, rotation: [0.025, 0.42, -0.02] },
+    { name: 'east-foot-front', position: [1.42, 0.36, -0.34], scale: [0.62, 0.58, 0.50], variant: 2, rotation: [-0.02, 0.54, 0.025] },
+    { name: 'east-foot-middle', position: [1.40, 0.36, -1.08], scale: [0.66, 0.58, 0.56], variant: 0, rotation: [0.02, 0.22, -0.025] },
+    { name: 'east-foot-rear', position: [1.43, 0.36, -1.78], scale: [0.64, 0.58, 0.52], variant: 1, rotation: [-0.025, 0.88, 0.02] },
+
+    // Continuous rear seal: a full-height irregular boulder closes the tunnel
+    // behind the rail terminus. Unlike the flattened cover rocks, this uses an
+    // unmodified icosahedron so its lower vertices reach the ground plane.
+    { name: 'rear-seal-core', position: [0.02, 1.48, -2.30], scale: [1.58, 1.58, 0.48], variant: 0, rotation: [0.03, 0.36, -0.04] },
+    { name: 'rear-seal-left-foot', position: [-0.72, 0.34, -2.18], scale: [0.78, 0.58, 0.42], variant: 2, rotation: [0.02, 0.66, -0.03] },
+    { name: 'rear-seal-right-foot', position: [0.76, 0.34, -2.18], scale: [0.78, 0.58, 0.42], variant: 1, rotation: [-0.02, 0.24, 0.03] },
+
+    // Infill rocks sit over the outer tunnel-wall faces, with their inner edges
+    // overlapping the wall thickness so masonry cannot peek through the seams.
+    { name: 'west-wall-infill-front', position: [-1.08, 0.96, -0.52], scale: [0.82, 0.92, 0.62], variant: 1, rotation: [0.02, 0.38, -0.06] },
+    { name: 'west-wall-infill-middle', position: [-1.10, 0.98, -1.20], scale: [0.84, 0.94, 0.66], variant: 0, rotation: [-0.02, 0.76, 0.04] },
+    { name: 'east-wall-infill-front', position: [1.10, 0.98, -0.56], scale: [0.84, 0.94, 0.62], variant: 2, rotation: [-0.02, 0.58, 0.05] },
+    { name: 'east-wall-infill-middle', position: [1.12, 0.94, -1.24], scale: [0.86, 0.92, 0.66], variant: 1, rotation: [0.02, 0.28, -0.04] },
+
+    // Irregular rear rock face. Its front surface sits just beyond the rail terminus.
+    { name: 'rear-core', position: [0.02, 1.48, -2.13], scale: [1.46, 1.52, 0.40], variant: 2, rotation: [0.04, 0.38, -0.06] },
+    { name: 'rear-west-buttress', position: [-0.88, 1.72, -2.02], scale: [0.82, 1.18, 0.48], variant: 0, rotation: [0.08, 0.74, -0.16] },
+    { name: 'rear-east-buttress', position: [0.94, 1.34, -2.00], scale: [0.76, 1.02, 0.46], variant: 1, rotation: [-0.10, 0.18, 0.12] },
+    { name: 'rear-crown', position: [0.12, 2.54, -1.98], scale: [1.04, 0.72, 0.50], variant: 1, rotation: [0.12, 0.94, 0.04] },
   ];
-  mountainShape.moveTo(mountainOutline[0][0], mountainOutline[0][1]);
-  for (let i = 1; i < mountainOutline.length; i++) {
-    mountainShape.lineTo(mountainOutline[i][0], mountainOutline[i][1]);
+
+  // A continuous upper rock cap buries the exposed extruded tunnel ceiling.
+  // These unflattened faceted volumes overlap each other and the ridge stones;
+  // their lower faces sit below the ceiling crown while staying above the portal opening.
+  const roofCapGeometry = new THREE.IcosahedronGeometry(1, 1);
+  const roofCapPieces: Array<{
+    name: string;
+    position: readonly [number, number, number];
+    scale: readonly [number, number, number];
+    rotation: readonly [number, number, number];
+    material: number;
+  }> = [
+    { name: 'roof-cap-core', position: [0.02, 3.18, -0.92], scale: [1.34, 1.48, 1.46], rotation: [0.10, 0.42, -0.06], material: 2 },
+    { name: 'roof-cap-front-shoulder', position: [-0.38, 3.02, -0.18], scale: [1.02, 1.22, 0.86], rotation: [0.08, 0.78, -0.14], material: 0 },
+    { name: 'roof-cap-rear-shoulder', position: [0.38, 3.10, -1.70], scale: [1.04, 1.30, 0.92], rotation: [-0.08, 0.18, 0.12], material: 1 },
+  ];
+  for (const piece of roofCapPieces) {
+    const cap = new THREE.Mesh(roofCapGeometry, rockMaterials[piece.material]);
+    cap.name = `mine-rock-mass-\u0024{piece.name}`;
+    cap.position.set(piece.position[0], piece.position[1], piece.position[2]);
+    cap.scale.set(piece.scale[0], piece.scale[1], piece.scale[2]);
+    cap.rotation.set(piece.rotation[0], piece.rotation[1], piece.rotation[2]);
+    cap.castShadow = true;
+    cap.receiveShadow = true;
+    cap.userData.rockMassPiece = true;
+    cap.userData.coversTunnelCeiling = true;
+    tunnelRockCover.add(cap);
   }
-  mountainShape.closePath();
-  mountainShape.holes.push(tunnelOpeningPath);
 
-  const mountainDepth = 2.55;
-  const mountainGeometry = new THREE.ExtrudeGeometry(mountainShape, {
-    depth: mountainDepth,
-    steps: 6,
-    bevelEnabled: false,
-    curveSegments: 3,
-  });
+  const rearSeal = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1, 1),
+    rockMaterials[2],
+  );
+  rearSeal.name = 'mine-rock-mass-rear-solid-seal';
+  rearSeal.position.set(0.02, 1.48, -2.34);
+  rearSeal.scale.set(1.48, 1.55, 0.42);
+  rearSeal.rotation.set(0.03, 0.36, -0.04);
+  rearSeal.castShadow = true;
+  rearSeal.receiveShadow = true;
+  rearSeal.userData.rockMassPiece = true;
+  tunnelRockCover.add(rearSeal);
 
-  // Roughen the exposed mountain faces while leaving the tunnel opening and
-  // its inner arch surface untouched. This creates one connected rock mass,
-  // rather than hiding gaps with separately placed boulders.
-  const mountainPositions = mountainGeometry.getAttribute('position') as THREE.BufferAttribute;
-  for (let i = 0; i < mountainPositions.count; i++) {
-    const x = mountainPositions.getX(i);
-    const y = mountainPositions.getY(i);
-    const z = mountainPositions.getZ(i);
-    const withinTunnelOpening =
-      Math.abs(x) <= tunnelOpeningRadius + 0.02 &&
-      y >= -0.015 &&
-      y <= tunnelOpeningCenterY +
-        Math.sqrt(Math.max(0, tunnelOpeningRadius * tunnelOpeningRadius - x * x)) + 0.02;
-    if (withinTunnelOpening) continue;
-
-    const broadNoise =
-      Math.sin(x * 3.1 + y * 1.7 + 0.4) *
-      Math.cos(z * 2.4 - y * 1.3);
-    const fineNoise =
-      Math.cos(x * 2.3 - z * 1.9) *
-      Math.sin(y * 2.7 + z * 1.1);
-
-    mountainPositions.setX(i, x + fineNoise * 0.045);
-    mountainPositions.setY(i, y + broadNoise * 0.04);
-    if (z < 0.001 || z > mountainDepth - 0.001) {
-      mountainPositions.setZ(i, z + broadNoise * 0.085);
-    }
-  }
-  mountainPositions.needsUpdate = true;
-
-  // Close the far end of the tunnel with a rock face, then merge that face
-  // into the shell geometry so the mountain remains one renderable mesh.
-  const rearClosureShape = new THREE.Shape();
-  rearClosureShape.moveTo(-tunnelOpeningRadius, 0);
-  rearClosureShape.lineTo(tunnelOpeningRadius, 0);
-  for (let i = 1; i <= tunnelArchSegments; i++) {
-    const angle = (i / tunnelArchSegments) * Math.PI;
-    rearClosureShape.lineTo(
-      Math.cos(angle) * tunnelOpeningRadius,
-      tunnelOpeningCenterY + Math.sin(angle) * tunnelOpeningRadius,
+  for (const piece of rockMassPieces) {
+    const rock = addPart(
+      tunnelRockCover,
+      `mine-rock-mass-${piece.name}`,
+      rockGeometries[piece.variant],
+      rockMaterials[piece.variant],
+      piece.position,
+      piece.rotation,
     );
+    rock.scale.set(piece.scale[0], piece.scale[1], piece.scale[2]);
+    rock.userData.rockMassPiece = true;
   }
-  rearClosureShape.closePath();
-  const rearClosureGeometry = new THREE.ShapeGeometry(rearClosureShape, tunnelArchSegments);
-  rearClosureGeometry.translate(0, 0, 0.012);
-
-  const shellTriangles = mountainGeometry.index ? mountainGeometry.toNonIndexed() : mountainGeometry;
-  const closureTriangles = rearClosureGeometry.index ? rearClosureGeometry.toNonIndexed() : rearClosureGeometry;
-  const shellPositionAttribute = shellTriangles.getAttribute('position') as THREE.BufferAttribute;
-  const closurePositionAttribute = closureTriangles.getAttribute('position') as THREE.BufferAttribute;
-  const combinedPositions = new Float32Array(
-    shellPositionAttribute.array.length + closurePositionAttribute.array.length,
-  );
-  combinedPositions.set(shellPositionAttribute.array, 0);
-  combinedPositions.set(closurePositionAttribute.array, shellPositionAttribute.array.length);
-
-  const unifiedMountainGeometry = new THREE.BufferGeometry();
-  unifiedMountainGeometry.setAttribute(
-    'position',
-    new THREE.BufferAttribute(combinedPositions, 3),
-  );
-  unifiedMountainGeometry.computeVertexNormals();
-  unifiedMountainGeometry.computeBoundingBox();
-  unifiedMountainGeometry.computeBoundingSphere();
-
-  const unifiedMountain = new THREE.Mesh(unifiedMountainGeometry, rockMaterials[0]);
-  unifiedMountain.name = 'mine-unified-mountain-and-tunnel-shell';
-  // The extruded depth runs from the rear (-2.40) to the portal's rear face (+0.15).
-  unifiedMountain.position.z = -2.40;
-  unifiedMountain.castShadow = true;
-  unifiedMountain.receiveShadow = true;
-  unifiedMountain.userData.unifiedMountainShell = true;
-  unifiedMountain.userData.containsTunnelOpening = true;
-  unifiedMountain.userData.closesTunnelRear = true;
-  tunnelRockCover.add(unifiedMountain);
-
   tunnelRockCover.userData.coversTunnelRoof = true;
   tunnelRockCover.userData.coversOuterSideWalls = true;
   tunnelRockCover.userData.closesTunnelRear = true;
-  tunnelRockCover.userData.singleContinuousMesh = true;
 
   // MODULE 01e — left-side exterior ground and rubble.
   // Keep the full rail corridor and the right-hand ore stockpile zone unobstructed.
