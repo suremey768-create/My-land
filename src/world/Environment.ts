@@ -493,6 +493,59 @@ export function createIronOreMine(): THREE.Group {
     }
   }
 
+  // MODULE 01d — arched tunnel ceiling.
+  // The ceiling follows the portal's inner/outer arch radii and spans only
+  // the tunnel interior, from the portal's rear face toward negative Z.
+  const tunnelCeiling = new THREE.Group();
+  tunnelCeiling.name = 'mine-module-01d-tunnel-ceiling';
+  tunnelCeiling.userData.module = 'tunnel-ceiling';
+  mine.add(tunnelCeiling);
+
+  const ceilingInnerRadius = 0.74;
+  const ceilingOuterRadius = 1.06;
+  const ceilingCenterY = 1.36;
+  const ceilingDepth = 1.80;
+  const ceilingProfile = new THREE.Shape();
+  const ceilingOuterPoints: THREE.Vector2[] = [];
+  const ceilingInnerPoints: THREE.Vector2[] = [];
+  const ceilingSegments = 18;
+
+  for (let i = 0; i <= ceilingSegments; i++) {
+    const angle = (i / ceilingSegments) * Math.PI;
+    ceilingOuterPoints.push(new THREE.Vector2(
+      Math.cos(angle) * ceilingOuterRadius,
+      ceilingCenterY + Math.sin(angle) * ceilingOuterRadius,
+    ));
+  }
+  for (let i = ceilingSegments; i >= 0; i--) {
+    const angle = (i / ceilingSegments) * Math.PI;
+    ceilingInnerPoints.push(new THREE.Vector2(
+      Math.cos(angle) * ceilingInnerRadius,
+      ceilingCenterY + Math.sin(angle) * ceilingInnerRadius,
+    ));
+  }
+
+  ceilingProfile.moveTo(ceilingOuterPoints[0].x, ceilingOuterPoints[0].y);
+  for (let i = 1; i < ceilingOuterPoints.length; i++) {
+    ceilingProfile.lineTo(ceilingOuterPoints[i].x, ceilingOuterPoints[i].y);
+  }
+  for (const point of ceilingInnerPoints) ceilingProfile.lineTo(point.x, point.y);
+  ceilingProfile.closePath();
+
+  const ceilingStone = addPart(
+    tunnelCeiling,
+    'tunnel-ceiling-arched-stone',
+    new THREE.ExtrudeGeometry(ceilingProfile, {
+      depth: ceilingDepth,
+      bevelEnabled: false,
+      curveSegments: 4,
+    }),
+    stoneMaterials[1],
+    [0, 0, -0.15 - ceilingDepth],
+  );
+  ceilingStone.userData.clearWidth = 1.48;
+  ceilingStone.userData.ceilingThickness = ceilingOuterRadius - ceilingInnerRadius;
+
   // MODULE 02 — rails and ore cart remain separate from the entrance structure.
   const equipment = new THREE.Group();
   equipment.name = 'mine-module-equipment';
