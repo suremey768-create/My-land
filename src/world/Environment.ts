@@ -576,30 +576,40 @@ export function createIronOreMine(): THREE.Group {
     beam(`sleeper-${i + 1}`, 0.78, 0.065, 0.11, 0, 0.045, z, timber);
   }
 
+  // The cart is a separate moving child; the rails and sleepers remain fixed.
+  const cart = new THREE.Group();
+  cart.name = 'ore-cart-root';
+  cart.userData.module = 'ore-cart';
+  equipment.add(cart);
+
+  const cartBeam = (name: string, width: number, height: number, depth: number,
+    x: number, y: number, z: number, material: THREE.Material) =>
+    addPart(cart, name, new THREE.BoxGeometry(width, height, depth), material, [x, y, z]);
+
   // A recognisable open-top mine cart: narrow floor, outward-sloped timber sides,
   // reinforced rim and four exposed wheels. All parts stay inside the 4x4 footprint.
-  beam('ore-cart-underframe', 0.68, 0.12, 0.62, 0, 0.27, 0.88, metal);
-  beam('ore-cart-floor', 0.56, 0.075, 0.58, 0, 0.355, 0.88, timber);
+  cartBeam('ore-cart-underframe', 0.68, 0.12, 0.62, 0, 0.27, 0.88, metal);
+  cartBeam('ore-cart-floor', 0.56, 0.075, 0.58, 0, 0.355, 0.88, timber);
 
   // Long side panels flare outward toward the rim.
   for (const side of [-1, 1]) {
-    addPart(equipment, `ore-cart-side-${side < 0 ? 'left' : 'right'}`,
+    addPart(cart, `ore-cart-side-${side < 0 ? 'left' : 'right'}`,
       new THREE.BoxGeometry(0.065, 0.34, 0.66), timber,
       [side * 0.315, 0.535, 0.88], [0, 0, -side * 0.32]);
   }
 
   // Front and rear panels close the hopper without covering its open top.
   for (const side of [-1, 1]) {
-    addPart(equipment, `ore-cart-end-${side < 0 ? 'rear' : 'front'}`,
+    addPart(cart, `ore-cart-end-${side < 0 ? 'rear' : 'front'}`,
       new THREE.BoxGeometry(0.61, 0.34, 0.065), timber,
       [0, 0.535, 0.88 + side * 0.285], [side * 0.32, 0, 0]);
   }
 
   // Four slim metal rim bars and corner braces make the tub read as a built object.
-  beam('ore-cart-rim-left', 0.055, 0.055, 0.72, -0.405, 0.705, 0.88, metal);
-  beam('ore-cart-rim-right', 0.055, 0.055, 0.72, 0.405, 0.705, 0.88, metal);
-  beam('ore-cart-rim-front', 0.82, 0.055, 0.055, 0, 0.705, 1.245, metal);
-  beam('ore-cart-rim-rear', 0.82, 0.055, 0.055, 0, 0.705, 0.515, metal);
+  cartBeam('ore-cart-rim-left', 0.055, 0.055, 0.72, -0.405, 0.705, 0.88, metal);
+  cartBeam('ore-cart-rim-right', 0.055, 0.055, 0.72, 0.405, 0.705, 0.88, metal);
+  cartBeam('ore-cart-rim-front', 0.82, 0.055, 0.055, 0, 0.705, 1.245, metal);
+  cartBeam('ore-cart-rim-rear', 0.82, 0.055, 0.055, 0, 0.705, 0.515, metal);
 
   // Wheel treads sit directly over the two rails (rail centers: X = +/-0.27).
   // The wheel bottom is aligned with the rail top: 0.2225 - 0.13 = 0.0925.
@@ -611,7 +621,7 @@ export function createIronOreMine(): THREE.Group {
     axle.rotation.z = Math.PI / 2;
     axle.castShadow = true;
     axle.receiveShadow = true;
-    equipment.add(axle);
+    cart.add(axle);
   }
 
   for (const x of [-0.27, 0.27]) {
@@ -622,7 +632,7 @@ export function createIronOreMine(): THREE.Group {
       wheel.rotation.z = Math.PI / 2;
       wheel.castShadow = true;
       wheel.receiveShadow = true;
-      equipment.add(wheel);
+      cart.add(wheel);
     }
   }
 
@@ -632,7 +642,7 @@ export function createIronOreMine(): THREE.Group {
     [0.12, 0.72, 0.76], [-0.10, 0.75, 1.04],
   ];
   oreCartRockPositions.forEach(([x, y, z], i) => {
-    const rock = addPart(equipment, `ore-cart-rock-${i + 1}`,
+    const rock = addPart(cart, `ore-cart-rock-${i + 1}`,
       new THREE.DodecahedronGeometry(1, 0), ore, [x, y, z]);
     rock.scale.set(0.13 + (i % 2) * 0.025, 0.10 + (i % 3) * 0.012, 0.13);
     rock.rotation.set(i * 0.31, i * 0.73, i * 0.19);
