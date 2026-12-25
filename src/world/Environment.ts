@@ -554,6 +554,99 @@ export function createIronOreMine(): THREE.Group {
   ceilingStone.userData.clearWidth = 1.48;
   ceilingStone.userData.ceilingThickness = ceilingOuterRadius - ceilingInnerRadius;
 
+  // MODULE 01e — exterior ground apron and natural rubble.
+  // This low, irregular apron blends the portal threshold into the surrounding
+  // terrain. It stays below the clear opening and does not cross the rail path.
+  const exterior = new THREE.Group();
+  exterior.name = 'mine-module-01e-exterior-ground';
+  exterior.userData.module = 'exterior-ground';
+  mine.add(exterior);
+
+  const earthMaterial = new THREE.MeshStandardMaterial({
+    color: '#75664f',
+    roughness: 1,
+    flatShading: true,
+  });
+  const gravelMaterials = [
+    new THREE.MeshStandardMaterial({ color: '#8a806d', roughness: 1, flatShading: true }),
+    new THREE.MeshStandardMaterial({ color: '#6f685a', roughness: 1, flatShading: true }),
+    new THREE.MeshStandardMaterial({ color: '#9a8d75', roughness: 1, flatShading: true }),
+  ];
+
+  // Shape coordinates are authored as (X, -Z), then rotated onto the XZ ground plane.
+  const apronShape = new THREE.Shape();
+  const apronOutline: Array<readonly [number, number]> = [
+    [-1.72, -1.52], [-1.42, -1.68], [-0.82, -1.60], [-0.30, -1.72],
+    [0.34, -1.63], [0.92, -1.70], [1.52, -1.48], [1.72, -1.12],
+    [1.55, -0.78], [1.12, -0.66], [0.54, -0.73], [0.02, -0.68],
+    [-0.62, -0.74], [-1.24, -0.66], [-1.66, -0.92],
+  ];
+  apronShape.moveTo(apronOutline[0][0], apronOutline[0][1]);
+  for (let i = 1; i < apronOutline.length; i++) {
+    apronShape.lineTo(apronOutline[i][0], apronOutline[i][1]);
+  }
+  apronShape.closePath();
+  const apron = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(apronShape, {
+      depth: 0.075,
+      bevelEnabled: false,
+      curveSegments: 1,
+    }),
+    earthMaterial,
+  );
+  apron.name = 'mine-exterior-earth-apron';
+  apron.rotation.x = -Math.PI / 2;
+  apron.position.y = 0.012;
+  apron.receiveShadow = true;
+  apron.castShadow = true;
+  exterior.add(apron);
+
+  // Broken stone shoulders frame the approach but leave the portal mouth open.
+  const exteriorRubble: Array<{
+    name: string;
+    position: readonly [number, number, number];
+    scale: readonly [number, number, number];
+    variant: number;
+    rotation: number;
+  }> = [
+    { name: 'left-shoulder-large', position: [-1.52, 0.20, 0.78], scale: [0.42, 0.30, 0.34], variant: 0, rotation: 0.35 },
+    { name: 'left-shoulder-small', position: [-1.72, 0.12, 1.18], scale: [0.25, 0.18, 0.22], variant: 2, rotation: 0.9 },
+    { name: 'left-approach-stone', position: [-1.12, 0.10, 1.48], scale: [0.20, 0.13, 0.16], variant: 1, rotation: 0.2 },
+    { name: 'right-shoulder-large', position: [1.55, 0.18, 0.76], scale: [0.36, 0.27, 0.31], variant: 2, rotation: 0.7 },
+    { name: 'right-shoulder-small', position: [1.76, 0.11, 1.18], scale: [0.23, 0.16, 0.20], variant: 0, rotation: 1.1 },
+    { name: 'right-approach-stone', position: [1.18, 0.09, 1.47], scale: [0.18, 0.12, 0.15], variant: 1, rotation: 0.5 },
+  ];
+  for (const spec of exteriorRubble) {
+    const stone = addPart(
+      exterior,
+      `mine-exterior-${spec.name}`,
+      rockGeometries[spec.variant],
+      rockMaterials[spec.variant],
+      spec.position,
+      [0, spec.rotation, 0],
+    );
+    stone.scale.set(spec.scale[0], spec.scale[1], spec.scale[2]);
+  }
+
+  // Small gravel fragments soften the hard edge between the apron and natural ground.
+  const gravelPositions: Array<readonly [number, number, number]> = [
+    [-1.38, 0.045, 1.55], [-0.92, 0.04, 1.66], [-0.52, 0.035, 1.57],
+    [0.62, 0.04, 1.62], [1.02, 0.035, 1.55], [1.46, 0.045, 1.48],
+    [-1.68, 0.04, 0.52], [1.68, 0.04, 0.48],
+  ];
+  gravelPositions.forEach(([x, y, z], i) => {
+    const fragment = addPart(
+      exterior,
+      `mine-exterior-gravel-${i + 1}`,
+      new THREE.DodecahedronGeometry(1, 0),
+      gravelMaterials[i % gravelMaterials.length],
+      [x, y, z],
+    );
+    const size = 0.075 + (i % 3) * 0.018;
+    fragment.scale.set(size * 1.35, size * 0.42, size);
+    fragment.rotation.set(i * 0.17, i * 0.61, i * 0.23);
+  });
+
   // MODULE 02 — rails and ore cart remain separate from the entrance structure.
   const equipment = new THREE.Group();
   equipment.name = 'mine-module-equipment';
