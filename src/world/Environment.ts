@@ -69,7 +69,6 @@ function makeRockGeometry(variant: number): THREE.BufferGeometry {
 const canopyGeometries = [makeCanopyGeometry(0.7), makeCanopyGeometry(2.1), makeCanopyGeometry(3.8), makeCanopyGeometry(5.2)];
 const shrubGeometries = [makeCanopyGeometry(1.4), makeCanopyGeometry(3.2), makeCanopyGeometry(4.7)];
 const rockGeometries = [makeRockGeometry(0), makeRockGeometry(1), makeRockGeometry(2)];
-const pineGeometry = new THREE.ConeGeometry(0.78, 1.55, 9, 2);
 
 function addBranch(tree: THREE.Group, start: THREE.Vector3, end: THREE.Vector3, radiusStart: number, radiusEnd: number): void {
   const direction = new THREE.Vector3().subVectors(end, start);
