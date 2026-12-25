@@ -594,12 +594,39 @@ export function createIronOreMine(): THREE.Group {
     { name: 'east-foot-middle', position: [1.40, 0.36, -1.08], scale: [0.66, 0.58, 0.56], variant: 0, rotation: [0.02, 0.22, -0.025] },
     { name: 'east-foot-rear', position: [1.43, 0.36, -1.78], scale: [0.64, 0.58, 0.52], variant: 1, rotation: [-0.025, 0.88, 0.02] },
 
+    // Continuous rear seal: a full-height irregular boulder closes the tunnel
+    // behind the rail terminus. Unlike the flattened cover rocks, this uses an
+    // unmodified icosahedron so its lower vertices reach the ground plane.
+    { name: 'rear-seal-core', position: [0.02, 1.48, -2.30], scale: [1.58, 1.58, 0.48], variant: 0, rotation: [0.03, 0.36, -0.04] },
+    { name: 'rear-seal-left-foot', position: [-0.72, 0.34, -2.18], scale: [0.78, 0.58, 0.42], variant: 2, rotation: [0.02, 0.66, -0.03] },
+    { name: 'rear-seal-right-foot', position: [0.76, 0.34, -2.18], scale: [0.78, 0.58, 0.42], variant: 1, rotation: [-0.02, 0.24, 0.03] },
+
+    // Infill rocks sit over the outer tunnel-wall faces, with their inner edges
+    // overlapping the wall thickness so masonry cannot peek through the seams.
+    { name: 'west-wall-infill-front', position: [-1.08, 0.96, -0.52], scale: [0.82, 0.92, 0.62], variant: 1, rotation: [0.02, 0.38, -0.06] },
+    { name: 'west-wall-infill-middle', position: [-1.10, 0.98, -1.20], scale: [0.84, 0.94, 0.66], variant: 0, rotation: [-0.02, 0.76, 0.04] },
+    { name: 'east-wall-infill-front', position: [1.10, 0.98, -0.56], scale: [0.84, 0.94, 0.62], variant: 2, rotation: [-0.02, 0.58, 0.05] },
+    { name: 'east-wall-infill-middle', position: [1.12, 0.94, -1.24], scale: [0.86, 0.92, 0.66], variant: 1, rotation: [0.02, 0.28, -0.04] },
+
     // Irregular rear rock face. Its front surface sits just beyond the rail terminus.
     { name: 'rear-core', position: [0.02, 1.48, -2.13], scale: [1.46, 1.52, 0.40], variant: 2, rotation: [0.04, 0.38, -0.06] },
     { name: 'rear-west-buttress', position: [-0.88, 1.72, -2.02], scale: [0.82, 1.18, 0.48], variant: 0, rotation: [0.08, 0.74, -0.16] },
     { name: 'rear-east-buttress', position: [0.94, 1.34, -2.00], scale: [0.76, 1.02, 0.46], variant: 1, rotation: [-0.10, 0.18, 0.12] },
     { name: 'rear-crown', position: [0.12, 2.54, -1.98], scale: [1.04, 0.72, 0.50], variant: 1, rotation: [0.12, 0.94, 0.04] },
   ];
+
+  const rearSeal = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1, 1),
+    rockMaterials[2],
+  );
+  rearSeal.name = 'mine-rock-mass-rear-solid-seal';
+  rearSeal.position.set(0.02, 1.48, -2.34);
+  rearSeal.scale.set(1.48, 1.55, 0.42);
+  rearSeal.rotation.set(0.03, 0.36, -0.04);
+  rearSeal.castShadow = true;
+  rearSeal.receiveShadow = true;
+  rearSeal.userData.rockMassPiece = true;
+  tunnelRockCover.add(rearSeal);
 
   for (const piece of rockMassPieces) {
     const rock = addPart(
