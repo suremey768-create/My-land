@@ -416,13 +416,47 @@ export function createIronOreMine(): THREE.Group {
     beam(`sleeper-${i + 1}`, 0.78, 0.065, 0.11, 0, 0.045, 0.25 + i * 0.27, timber);
   }
 
+  // A recognisable open-top mine cart: narrow floor, outward-sloped timber sides,
+  // reinforced rim and four exposed wheels. All parts stay inside the 4x4 footprint.
   beam('ore-cart-underframe', 0.68, 0.12, 0.62, 0, 0.27, 0.88, metal);
-  beam('ore-cart-body', 0.62, 0.28, 0.56, 0, 0.49, 0.88, timber);
-  for (const x of [-0.34, 0.34]) {
+  beam('ore-cart-floor', 0.56, 0.075, 0.58, 0, 0.355, 0.88, timber);
+
+  // Long side panels flare outward toward the rim.
+  for (const side of [-1, 1]) {
+    addPart(equipment, `ore-cart-side-${side < 0 ? 'left' : 'right'}`,
+      new THREE.BoxGeometry(0.065, 0.34, 0.66), timber,
+      [side * 0.315, 0.535, 0.88], [0, 0, -side * 0.32]);
+  }
+
+  // Front and rear panels close the hopper without covering its open top.
+  for (const side of [-1, 1]) {
+    addPart(equipment, `ore-cart-end-${side < 0 ? 'rear' : 'front'}`,
+      new THREE.BoxGeometry(0.61, 0.34, 0.065), timber,
+      [0, 0.535, 0.88 + side * 0.285], [side * 0.32, 0, 0]);
+  }
+
+  // Four slim metal rim bars and corner braces make the tub read as a built object.
+  beam('ore-cart-rim-left', 0.055, 0.055, 0.72, -0.405, 0.705, 0.88, metal);
+  beam('ore-cart-rim-right', 0.055, 0.055, 0.72, 0.405, 0.705, 0.88, metal);
+  beam('ore-cart-rim-front', 0.82, 0.055, 0.055, 0, 0.705, 1.245, metal);
+  beam('ore-cart-rim-rear', 0.82, 0.055, 0.055, 0, 0.705, 0.515, metal);
+
+  // Axles connect each wheel pair beneath the chassis.
+  for (const z of [0.58, 1.18]) {
+    const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.78, 8), metal);
+    axle.name = 'ore-cart-axle';
+    axle.position.set(0, 0.205, z);
+    axle.rotation.z = Math.PI / 2;
+    axle.castShadow = true;
+    axle.receiveShadow = true;
+    equipment.add(axle);
+  }
+
+  for (const x of [-0.39, 0.39]) {
     for (const z of [0.58, 1.18]) {
-      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.085, 10), metal);
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.085, 12), metal);
       wheel.name = 'ore-cart-wheel';
-      wheel.position.set(x, 0.2075, z);
+      wheel.position.set(x, 0.205, z);
       wheel.rotation.z = Math.PI / 2;
       wheel.castShadow = true;
       wheel.receiveShadow = true;
@@ -430,13 +464,16 @@ export function createIronOreMine(): THREE.Group {
     }
   }
 
+  // A few angular iron-ore chunks sit visibly inside the hopper, not beside it.
   const oreCartRockPositions: Array<readonly [number, number, number]> = [
-    [-0.16, 0.75, 0.68], [0.02, 0.87, 0.68], [0.17, 0.99, 0.68], [0, 1.07, 0.68],
+    [-0.16, 0.70, 0.82], [0.02, 0.77, 0.83], [0.17, 0.70, 0.96], [-0.02, 0.82, 1.00],
+    [0.12, 0.72, 0.76], [-0.10, 0.75, 1.04],
   ];
-  oreCartRockPositions.forEach(([x, z, y], i) => {
+  oreCartRockPositions.forEach(([x, y, z], i) => {
     const rock = addPart(equipment, `ore-cart-rock-${i + 1}`,
       new THREE.DodecahedronGeometry(1, 0), ore, [x, y, z]);
-    rock.scale.set(0.19, 0.12, 0.16);
+    rock.scale.set(0.13 + (i % 2) * 0.025, 0.10 + (i % 3) * 0.012, 0.13);
+    rock.rotation.set(i * 0.31, i * 0.73, i * 0.19);
   });
 
   return mine;
