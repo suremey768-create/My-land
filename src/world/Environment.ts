@@ -81,107 +81,139 @@ function createBroadleafTree(): THREE.Group {
   tree.userData.environmentAsset = true;
   tree.userData.assetType = 'broadleaf';
 
-  const trunk = makeMesh(
-    new THREE.CylinderGeometry(0.105, 0.205, 1.82, 9, 2),
-    barkMaterial,
-    new THREE.Vector3(-0.025, 0.91, 0.015),
-  );
-  trunk.rotation.z = 0.035;
-  tree.add(trunk);
-
-  const addLimb = (start: THREE.Vector3, end: THREE.Vector3, radius: number) => {
+  const addBranch = (start: THREE.Vector3, end: THREE.Vector3, radius: number) => {
     const direction = new THREE.Vector3().subVectors(end, start);
-    const limb = new THREE.Mesh(
-      new THREE.CylinderGeometry(radius * 0.28, radius, direction.length(), 7, 1),
+    const branchMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(radius * 0.3, radius, direction.length(), 7, 1),
       branchMaterial,
     );
-    limb.position.copy(start).add(end).multiplyScalar(0.5);
-    limb.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
-    limb.castShadow = true;
-    limb.receiveShadow = true;
-    tree.add(limb);
+    branchMesh.position.copy(start).add(end).multiplyScalar(0.5);
+    branchMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.clone().normalize());
+    branchMesh.castShadow = true;
+    branchMesh.receiveShadow = true;
+    tree.add(branchMesh);
   };
 
-  const limbs = [
-    [[-0.02, 0.95, 0.0], [-0.73, 1.72, 0.10], 0.105],
-    [[0.00, 1.08, 0.0], [0.76, 1.83, 0.16], 0.10],
-    [[-0.02, 1.18, 0.0], [-0.12, 2.02, -0.66], 0.085],
-    [[0.00, 1.25, 0.0], [0.16, 2.08, 0.68], 0.08],
-    [[-0.01, 1.32, 0.0], [0.08, 2.35, -0.08], 0.075],
+  // A slightly leaning, tapered trunk with a visible root flare.
+  const trunkBottom = makeMesh(
+    new THREE.CylinderGeometry(0.145, 0.255, 0.82, 9, 1),
+    barkMaterial,
+    new THREE.Vector3(-0.035, 0.41, 0.015),
+  );
+  trunkBottom.rotation.z = 0.025;
+  tree.add(trunkBottom);
+
+  const trunkUpper = makeMesh(
+    new THREE.CylinderGeometry(0.085, 0.145, 1.18, 8, 1),
+    barkMaterial,
+    new THREE.Vector3(0.015, 1.39, 0.025),
+  );
+  trunkUpper.rotation.z = -0.035;
+  tree.add(trunkUpper);
+
+  const branchSpecs = [
+    { start: [-0.01, 1.12, 0.0], end: [-0.82, 2.03, 0.18], radius: 0.115 },
+    { start: [0.00, 1.25, 0.0], end: [0.84, 2.12, 0.12], radius: 0.105 },
+    { start: [0.02, 1.48, 0.0], end: [-0.18, 2.42, -0.78], radius: 0.09 },
+    { start: [0.02, 1.55, 0.0], end: [0.24, 2.48, 0.76], radius: 0.085 },
+    { start: [0.02, 1.62, 0.0], end: [-0.08, 2.78, -0.08], radius: 0.08 },
+    { start: [-0.01, 1.34, 0.0], end: [-0.94, 2.35, -0.42], radius: 0.075 },
+    { start: [0.01, 1.42, 0.0], end: [0.94, 2.36, -0.38], radius: 0.075 },
   ] as const;
-  for (const [a, b, radius] of limbs) {
-    addLimb(new THREE.Vector3(...a), new THREE.Vector3(...b), radius);
+
+  for (const spec of branchSpecs) {
+    addBranch(
+      new THREE.Vector3(...spec.start),
+      new THREE.Vector3(...spec.end),
+      spec.radius,
+    );
   }
 
-  // Build the foliage as one closed radial surface, not overlapping spheres.
-  const sectors = 28;
-  const rings = 9;
-  const vertices: number[] = [];
-  const colors: number[] = [];
-  const indices: number[] = [];
-  const baseColor = new THREE.Color('#56894a');
-  const lightColor = new THREE.Color('#78a957');
-  const shadeColor = new THREE.Color('#3f713f');
-  const centerX = 0.055;
-  const centerZ = -0.035;
+  // Each foliage cluster is made from broad, curved leaf cards. The cards
+  // overlap as small sprays, leaving readable gaps and branch structure.
+  const leafPositions: number[] = [];
+  const leafColors: number[] = [];
+  const leafIndices: number[] = [];
+  const palette = ['#4c7e42', '#5d914b', '#70a354', '#3f713d', '#65964c'].map((value) => new THREE.Color(value));
+  let vertexOffset = 0;
 
-  for (let ring = 0; ring <= rings; ring++) {
-    const t = ring / rings;
-    // Keep the lower crown open and spreading, then gather it into an uneven
-    // high crown. This avoids the narrow-stem / flat-cap mushroom silhouette.
-    const profile = t < 0.28
-      ? 0.78 + (t / 0.28) * 0.34
-      : t < 0.62
-        ? 1.12 - ((t - 0.28) / 0.34) * 0.10
-        : 1.02 * Math.pow(Math.max(0, (1 - t) / 0.38), 0.78);
-    const radiusX = 1.12 * profile * (1 + 0.09 * Math.sin(t * Math.PI * 1.3));
-    const radiusZ = 0.98 * profile * (1 - 0.07 * Math.cos(t * Math.PI));
-    const y = 1.42 + t * 1.82;
-    for (let sector = 0; sector <= sectors; sector++) {
-      const angle = (sector / sectors) * Math.PI * 2;
-      const broadAsymmetry = 1 + 0.13 * Math.cos(angle - 0.55) - 0.07 * Math.sin(angle * 2 + 0.4);
-      const edgeWave =
-        1 +
-        0.075 * Math.sin(angle * 3 + 0.65) +
-        0.045 * Math.cos(angle * 5 - 1.1) +
-        0.025 * Math.sin(angle * 7 + 0.3);
-      const x = centerX + Math.cos(angle) * radiusX * edgeWave * broadAsymmetry;
-      const z = centerZ + Math.sin(angle) * radiusZ * edgeWave * broadAsymmetry;
-      const crownLift = 0.13 * Math.sin(angle * 2 + 0.8) * (1 - t) + 0.035 * Math.sin(angle * 3 - 0.6) * t;
-      vertices.push(x, y + crownLift, z);
+  const clusters = [
+    { center: new THREE.Vector3(-0.86, 2.13, 0.18), spread: 0.43, count: 10, seed: 0.4 },
+    { center: new THREE.Vector3(0.88, 2.20, 0.12), spread: 0.42, count: 10, seed: 1.7 },
+    { center: new THREE.Vector3(-0.18, 2.53, -0.77), spread: 0.39, count: 9, seed: 2.8 },
+    { center: new THREE.Vector3(0.26, 2.58, 0.76), spread: 0.4, count: 9, seed: 3.9 },
+    { center: new THREE.Vector3(-0.10, 2.91, -0.08), spread: 0.43, count: 10, seed: 5.1 },
+    { center: new THREE.Vector3(-0.98, 2.49, -0.42), spread: 0.34, count: 8, seed: 6.2 },
+    { center: new THREE.Vector3(0.98, 2.50, -0.38), spread: 0.34, count: 8, seed: 7.3 },
+  ];
 
-      const variation = 0.5 + 0.24 * Math.sin(angle * 2.2 + t * 3.4) + 0.16 * Math.cos(angle * 4.1 - t * 2.3);
-      const color = variation > 0.58 ? baseColor.clone().lerp(lightColor, (variation - 0.58) * 1.5)
-        : shadeColor.clone().lerp(baseColor, Math.max(0, variation) * 1.7);
-      const topLight = 0.92 + 0.08 * t;
-      color.multiplyScalar(topLight);
-      colors.push(color.r, color.g, color.b);
+  for (const cluster of clusters) {
+    for (let leafIndex = 0; leafIndex < cluster.count; leafIndex++) {
+      const angle = leafIndex * 2.399 + cluster.seed;
+      const vertical = 0.22 + 0.58 * ((leafIndex % 4) / 3);
+      const direction = new THREE.Vector3(
+        Math.cos(angle) * (0.72 + 0.16 * Math.sin(cluster.seed + leafIndex)),
+        vertical,
+        Math.sin(angle) * (0.72 + 0.16 * Math.cos(cluster.seed - leafIndex)),
+      ).normalize();
+      const length = cluster.spread * (0.88 + 0.22 * Math.sin(leafIndex * 1.73 + cluster.seed));
+      const width = length * (0.27 + 0.035 * (leafIndex % 3));
+      const origin = cluster.center.clone().add(new THREE.Vector3(
+        Math.cos(angle * 1.7) * cluster.spread * 0.12,
+        Math.sin(angle * 2.1) * cluster.spread * 0.10,
+        Math.sin(angle * 1.3) * cluster.spread * 0.12,
+      ));
+      const orientation = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
+      const twist = new THREE.Quaternion().setFromAxisAngle(direction, angle * 0.37);
+      orientation.multiply(twist);
+
+      const local = [
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(-width, length * 0.48, 0.025),
+        new THREE.Vector3(0, length * 0.53, 0.085),
+        new THREE.Vector3(width, length * 0.48, 0.025),
+        new THREE.Vector3(0, length, 0.015),
+      ];
+      for (const point of local) {
+        point.applyQuaternion(orientation).add(origin);
+        leafPositions.push(point.x, point.y, point.z);
+      }
+
+      const shade = palette[(leafIndex + Math.floor(cluster.seed)) % palette.length];
+      const highlight = palette[(leafIndex + 2) % palette.length];
+      for (let vertex = 0; vertex < 5; vertex++) {
+        const color = vertex === 2 || vertex === 4 ? highlight : shade;
+        leafColors.push(color.r, color.g, color.b);
+      }
+
+      const base = vertexOffset;
+      leafIndices.push(
+        base, base + 1, base + 2,
+        base, base + 2, base + 3,
+        base + 1, base + 4, base + 2,
+        base + 2, base + 4, base + 3,
+      );
+      vertexOffset += 5;
     }
   }
 
-  for (let ring = 0; ring < rings; ring++) {
-    for (let sector = 0; sector < sectors; sector++) {
-      const a = ring * (sectors + 1) + sector;
-      const b = a + sectors + 1;
-      indices.push(a, b, a + 1, b, b + 1, a + 1);
-    }
-  }
-
-  const crownGeometry = new THREE.BufferGeometry();
-  crownGeometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-  crownGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  crownGeometry.setIndex(indices);
-  crownGeometry.computeVertexNormals();
-  const crownMaterial = new THREE.MeshStandardMaterial({
-    vertexColors: true,
-    roughness: 1,
-    side: THREE.DoubleSide,
-  });
-  const crown = new THREE.Mesh(crownGeometry, crownMaterial);
-  crown.name = 'broadleaf-single-canopy';
-  crown.castShadow = true;
-  crown.receiveShadow = true;
-  tree.add(crown);
+  const foliageGeometry = new THREE.BufferGeometry();
+  foliageGeometry.setAttribute('position', new THREE.Float32BufferAttribute(leafPositions, 3));
+  foliageGeometry.setAttribute('color', new THREE.Float32BufferAttribute(leafColors, 3));
+  foliageGeometry.setIndex(leafIndices);
+  foliageGeometry.computeVertexNormals();
+  const foliage = new THREE.Mesh(
+    foliageGeometry,
+    new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 1,
+      side: THREE.DoubleSide,
+    }),
+  );
+  foliage.name = 'broadleaf-leaf-card-clusters';
+  foliage.castShadow = true;
+  foliage.receiveShadow = true;
+  tree.add(foliage);
 
   return tree;
 }
