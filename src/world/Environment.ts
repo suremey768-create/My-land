@@ -554,7 +554,63 @@ export function createIronOreMine(): THREE.Group {
   ceilingStone.userData.clearWidth = 1.48;
   ceilingStone.userData.ceilingThickness = ceilingOuterRadius - ceilingInnerRadius;
 
-  // No exterior rock cover above the tunnel; keep the arched roof exposed.
+  // MODULE 01d2 — continuous natural rock shell around the tunnel.
+  // The inner arch profile follows the tunnel clear opening, leaving the entrance
+  // and tunnel cavity open while the shell hides the roof and outer wall masonry
+  // from overhead and side viewing angles.
+  const tunnelRockCover = new THREE.Group();
+  tunnelRockCover.name = 'mine-module-01d2-rock-cover-shell';
+  tunnelRockCover.userData.module = 'tunnel-rock-cover';
+  mine.add(tunnelRockCover);
+
+  const rockShellProfile = new THREE.Shape();
+  const rockShellOutline: Array<readonly [number, number]> = [
+    [-1.42, 0.02], [-1.48, 0.46], [-1.43, 1.08], [-1.34, 1.72],
+    [-1.18, 2.26], [-0.86, 2.70], [-0.38, 2.91], [0.16, 2.98],
+    [0.68, 2.86], [1.08, 2.55], [1.34, 2.06], [1.43, 1.48],
+    [1.48, 0.78], [1.43, 0.02],
+  ];
+  rockShellProfile.moveTo(rockShellOutline[0][0], rockShellOutline[0][1]);
+  for (let i = 1; i < rockShellOutline.length; i++) {
+    rockShellProfile.lineTo(rockShellOutline[i][0], rockShellOutline[i][1]);
+  }
+  rockShellProfile.closePath();
+
+  // This hole is the tunnel's open cross-section: vertical sides and a
+  // semicircular crown. The shell therefore forms a rock arch, not a plug.
+  const tunnelOpening = new THREE.Path();
+  tunnelOpening.moveTo(-0.74, 0.02);
+  tunnelOpening.lineTo(0.74, 0.02);
+  tunnelOpening.lineTo(0.74, 1.36);
+  const openingSegments = 18;
+  for (let i = 1; i <= openingSegments; i++) {
+    const angle = (i / openingSegments) * Math.PI;
+    tunnelOpening.lineTo(
+      Math.cos(angle) * 0.74,
+      1.36 + Math.sin(angle) * 0.74,
+    );
+  }
+  tunnelOpening.closePath();
+  rockShellProfile.holes.push(tunnelOpening);
+
+  const rockShellDepth = 1.82;
+  const rockShell = addPart(
+    tunnelRockCover,
+    'tunnel-rock-cover-continuous-shell',
+    new THREE.ExtrudeGeometry(rockShellProfile, {
+      depth: rockShellDepth,
+      bevelEnabled: false,
+      curveSegments: 4,
+    }),
+    stoneMaterials[2],
+    [0, 0, -1.67],
+  );
+  rockShell.userData.openingWidth = 1.48;
+  rockShell.userData.openingHeight = 2.10;
+  rockShell.userData.coversTunnelRoof = true;
+  rockShell.userData.coversOuterSideWalls = true;
+
+
 
   // MODULE 01e — left-side exterior ground and rubble.
   // Keep the full rail corridor and the right-hand ore stockpile zone unobstructed.
