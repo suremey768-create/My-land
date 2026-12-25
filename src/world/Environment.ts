@@ -371,6 +371,9 @@ export function createIronOreMine(): THREE.Group {
   entranceFrame.name = 'mine-module-01-entrance-frame';
   entranceFrame.userData.module = 'entrance-frame';
   entranceFrame.userData.clearOpening = { width: 1.48, height: 1.36 };
+  // Move the portal slightly toward the front edge so the tunnel masonry
+  // sits behind it rather than projecting in front of the entrance.
+  entranceFrame.position.z = 0.5;
   mine.add(entranceFrame);
 
   const pierWidth = 0.50;
@@ -465,9 +468,12 @@ export function createIronOreMine(): THREE.Group {
   const tunnelWallCenterX = tunnelWallInnerX + tunnelWallThickness / 2;
   const tunnelWallCourseHeight = 0.68;
   const tunnelWallBlockLength = 0.66;
+  // Three staggered blocks per course stay within the 4x4 footprint.
+  // Their front ends overlap the portal's rear face, physically joining the walls
+  // to the entrance while the tunnel continues toward negative Z only in appearance.
   const tunnelWallStartZ = 0.27;
-  const tunnelWallBlockCount = 4;
-  const tunnelWallStep = 0.62;
+  const tunnelWallBlockCount = 3;
+  const tunnelWallStep = 0.60;
 
   for (const side of [-1, 1]) {
     const sideName = side < 0 ? 'left' : 'right';
