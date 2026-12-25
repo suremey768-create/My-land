@@ -342,8 +342,8 @@ export function createIronOreMine(): THREE.Group {
 
   // A low rocky hillside gives the portal a believable setting without becoming a loose rock pile.
   const hill = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 1), rockMaterial);
-  hill.position.set(0, 0.66, -0.12);
-  hill.scale.set(2.02, 0.92, 1.36);
+  hill.position.set(0, 0.66, -0.48);
+  hill.scale.set(2.02, 0.92, 1.05);
   hill.rotation.set(0.03, 0.12, -0.025);
   hill.castShadow = true;
   hill.receiveShadow = true;
@@ -378,17 +378,17 @@ export function createIronOreMine(): THREE.Group {
     new THREE.ExtrudeGeometry(portal, { depth: 0.24, bevelEnabled: false, curveSegments: 10 }),
     lightRock,
   );
-  portalFrame.position.set(0, 0.02, 1.03);
+  portalFrame.position.set(0, 0.02, 0.72);
   portalFrame.castShadow = true;
   portalFrame.receiveShadow = true;
   mine.add(portalFrame);
 
   const darkOpening = new THREE.Mesh(new THREE.ShapeGeometry(opening, 12), darkRock);
-  darkOpening.position.set(0, 0.025, 1.025);
+  darkOpening.position.set(0, 0.025, 0.715);
   mine.add(darkOpening);
 
   const innerDepth = new THREE.Mesh(new THREE.BoxGeometry(1.34, 1.34, 0.9), darkRock);
-  innerDepth.position.set(0, 0.69, 0.62);
+  innerDepth.position.set(0, 0.69, 0.32);
   innerDepth.scale.set(1, 1, 1);
   mine.add(innerDepth);
 
@@ -400,18 +400,17 @@ export function createIronOreMine(): THREE.Group {
     beam.receiveShadow = true;
     mine.add(beam);
   };
-  addBeam(0.13, 1.35, 0.16, -0.78, 0.70, 1.30, timber);
+  addBeam(0.13, 1.35, 0.16, -0.78, 0.70, 0.99, timber);
   addBeam(0.13, 1.35, 0.16, 0.78, 0.70, 1.30, timber);
   const lintel = new THREE.Mesh(new THREE.TorusGeometry(0.79, 0.075, 6, 16, Math.PI), timberLight);
-  lintel.position.set(0, 1.28, 1.31);
-  lintel.rotation.z = Math.PI;
-  lintel.castShadow = true;
+  lintel.position.set(0, 1.28, 1.00);
+    lintel.castShadow = true;
   mine.add(lintel);
-  addBeam(1.62, 0.12, 0.16, 0, 1.33, 1.30, timber);
+  addBeam(1.62, 0.12, 0.16, 0, 1.33, 0.99, timber);
 
   // Short mine rails and sleepers lead out of the tunnel; they remain within the asset footprint.
   for (let i = 0; i < 5; i++) {
-    const z = 1.42 + i * 0.28;
+    const z = 1.05 + i * 0.24;
     addBeam(0.075, 0.055, 1.48, -0.27, 0.075, z, railMaterial);
     addBeam(0.075, 0.055, 1.48, 0.27, 0.075, z, railMaterial);
     addBeam(0.82, 0.07, 0.13, 0, 0.045, z, timber);
