@@ -47,7 +47,10 @@ export function createIronMineWorldSystem(scene: THREE.Scene): IronMineWorldSyst
   if (!oreCart) throw new Error('Iron mine model is missing its ore cart root.');
   let cartDirection = -1;
   let cartPause = 0;
-  const cartTravelLimit = 0.82;
+  // Cart axle centers are at local Z 0.58 and 1.18; these asymmetric
+  // limits let the wheels reach both ends of the fixed track.
+  const cartMinZ = -0.85;
+  const cartMaxZ = 2.35;
   const cartSpeed = 0.34;
 
   return {
@@ -61,12 +64,12 @@ export function createIronMineWorldSystem(scene: THREE.Scene): IronMineWorldSyst
         return;
       }
       oreCart.position.z += cartDirection * cartSpeed * delta;
-      if (oreCart.position.z <= -cartTravelLimit) {
-        oreCart.position.z = -cartTravelLimit;
+      if (oreCart.position.z <= cartMinZ) {
+        oreCart.position.z = cartMinZ;
         cartDirection = 1;
         cartPause = 0.9;
-      } else if (oreCart.position.z >= cartTravelLimit) {
-        oreCart.position.z = cartTravelLimit;
+      } else if (oreCart.position.z >= cartMaxZ) {
+        oreCart.position.z = cartMaxZ;
         cartDirection = -1;
         cartPause = 0.9;
       }
