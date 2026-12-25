@@ -3,7 +3,7 @@ import { GRID_CONFIG, type GridPosition } from '../core/GridSystem';
 import { createIronOreMine } from './Environment';
 
 const MINE_ID = 'mine-1';
-const MINE_FOOTPRINT = { width: 4, depth: 4 } as const;
+const MINE_FOOTPRINT = { width: 5, depth: 4 } as const;
 
 export interface IronMineWorldSystem {
   hitAreas: THREE.Mesh[];
@@ -22,6 +22,9 @@ export function createIronMineWorldSystem(scene: THREE.Scene): IronMineWorldSyst
   const model = createIronOreMine();
   model.scale.setScalar(0.78);
   model.userData.worldAssetId = MINE_ID;
+  // The footprint gains one cell on +X. Keep the original mine structure
+  // anchored over its former 4x4 area; the new right-hand strip is for ore.
+  model.position.x = -0.4;
   root.add(model);
 
   const width = MINE_FOOTPRINT.width * GRID_CONFIG.tileSize - GRID_CONFIG.visualGap;
