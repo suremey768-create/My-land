@@ -554,87 +554,59 @@ export function createIronOreMine(): THREE.Group {
   ceilingStone.userData.clearWidth = 1.48;
   ceilingStone.userData.ceilingThickness = ceilingOuterRadius - ceilingInnerRadius;
 
-  // MODULE 01d2 — continuous natural rock shell around the tunnel.
-  // The inner arch profile follows the tunnel clear opening, leaving the entrance
-  // and tunnel cavity open while the shell hides the roof and outer wall masonry
-  // from overhead and side viewing angles.
+  // MODULE 01d2 — irregular three-dimensional mountain mass.
+  // Build the cover from overlapping, faceted rock volumes instead of an extruded
+  // profile. The roof and both shoulders form one visually connected rocky mound;
+  // the entrance stays clear and a large rock mass closes the far end of the tunnel.
   const tunnelRockCover = new THREE.Group();
-  tunnelRockCover.name = 'mine-module-01d2-rock-cover-shell';
+  tunnelRockCover.name = 'mine-module-01d2-rock-cover-mass';
   tunnelRockCover.userData.module = 'tunnel-rock-cover';
   mine.add(tunnelRockCover);
 
-  const rockShellProfile = new THREE.Shape();
-  const rockShellOutline: Array<readonly [number, number]> = [
-    [-1.62, 0.02], [-1.72, 0.38], [-1.58, 0.88], [-1.54, 1.42],
-    [-1.34, 1.96], [-1.12, 2.48], [-0.78, 2.98], [-0.34, 3.34],
-    [0.08, 3.22], [0.42, 2.86], [0.82, 2.72], [1.12, 2.92],
-    [1.48, 2.66], [1.68, 2.12], [1.58, 1.58], [1.68, 1.02],
-    [1.54, 0.46], [1.48, 0.02],
+  const rockMassPieces: Array<{
+    name: string;
+    position: readonly [number, number, number];
+    scale: readonly [number, number, number];
+    variant: number;
+    rotation: readonly [number, number, number];
+  }> = [
+    // Uneven ridge above the arched ceiling; overlapping pieces hide the masonry roof.
+    { name: 'ridge-west-front', position: [-0.42, 2.56, -0.28], scale: [0.92, 0.72, 0.78], variant: 0, rotation: [0.08, 0.18, -0.12] },
+    { name: 'ridge-east-front', position: [0.48, 2.62, -0.55], scale: [0.88, 0.82, 0.82], variant: 1, rotation: [-0.08, 0.62, 0.14] },
+    { name: 'ridge-west-middle', position: [-0.34, 2.70, -1.02], scale: [0.98, 0.78, 0.86], variant: 2, rotation: [0.12, 0.92, -0.16] },
+    { name: 'ridge-east-middle', position: [0.48, 2.56, -1.38], scale: [0.92, 0.72, 0.82], variant: 0, rotation: [-0.12, 0.28, 0.18] },
+    { name: 'ridge-high-rear', position: [-0.08, 2.94, -1.72], scale: [0.98, 0.86, 0.76], variant: 1, rotation: [0.06, 1.12, -0.08] },
+
+    // Unequal side shoulders bury the outer faces of the tunnel walls.
+    { name: 'west-shoulder-front', position: [-1.12, 1.08, -0.42], scale: [0.66, 1.02, 0.76], variant: 1, rotation: [0.04, 0.32, -0.18] },
+    { name: 'west-shoulder-middle', position: [-1.18, 1.22, -1.08], scale: [0.70, 1.12, 0.82], variant: 2, rotation: [-0.10, 0.82, 0.12] },
+    { name: 'west-shoulder-rear', position: [-1.02, 1.30, -1.68], scale: [0.72, 1.08, 0.76], variant: 0, rotation: [0.08, 0.48, -0.10] },
+    { name: 'east-shoulder-front', position: [1.16, 1.22, -0.48], scale: [0.68, 1.08, 0.72], variant: 0, rotation: [-0.06, 0.74, 0.16] },
+    { name: 'east-shoulder-middle', position: [1.12, 1.10, -1.14], scale: [0.72, 0.98, 0.84], variant: 1, rotation: [0.10, 0.24, -0.12] },
+    { name: 'east-shoulder-rear', position: [1.24, 1.34, -1.70], scale: [0.66, 1.12, 0.78], variant: 2, rotation: [-0.08, 1.02, 0.10] },
+
+    // Irregular rear rock face. Its front surface sits just beyond the rail terminus.
+    { name: 'rear-core', position: [0.02, 1.48, -2.13], scale: [1.46, 1.52, 0.40], variant: 2, rotation: [0.04, 0.38, -0.06] },
+    { name: 'rear-west-buttress', position: [-0.88, 1.72, -2.02], scale: [0.82, 1.18, 0.48], variant: 0, rotation: [0.08, 0.74, -0.16] },
+    { name: 'rear-east-buttress', position: [0.94, 1.34, -2.00], scale: [0.76, 1.02, 0.46], variant: 1, rotation: [-0.10, 0.18, 0.12] },
+    { name: 'rear-crown', position: [0.12, 2.54, -1.98], scale: [1.04, 0.72, 0.50], variant: 1, rotation: [0.12, 0.94, 0.04] },
   ];
-  rockShellProfile.moveTo(rockShellOutline[0][0], rockShellOutline[0][1]);
-  for (let i = 1; i < rockShellOutline.length; i++) {
-    rockShellProfile.lineTo(rockShellOutline[i][0], rockShellOutline[i][1]);
-  }
-  rockShellProfile.closePath();
 
-  // This hole is the tunnel's open cross-section: vertical sides and a
-  // semicircular crown. The shell therefore forms a rock arch, not a plug.
-  const tunnelOpening = new THREE.Path();
-  tunnelOpening.moveTo(-0.74, 0.02);
-  tunnelOpening.lineTo(0.74, 0.02);
-  tunnelOpening.lineTo(0.74, 1.36);
-  const openingSegments = 18;
-  for (let i = 1; i <= openingSegments; i++) {
-    const angle = (i / openingSegments) * Math.PI;
-    tunnelOpening.lineTo(
-      Math.cos(angle) * 0.74,
-      1.36 + Math.sin(angle) * 0.74,
+  for (const piece of rockMassPieces) {
+    const rock = addPart(
+      tunnelRockCover,
+      `mine-rock-mass-${piece.name}`,
+      rockGeometries[piece.variant],
+      rockMaterials[piece.variant],
+      piece.position,
+      piece.rotation,
     );
+    rock.scale.set(piece.scale[0], piece.scale[1], piece.scale[2]);
+    rock.userData.rockMassPiece = true;
   }
-  tunnelOpening.closePath();
-  rockShellProfile.holes.push(tunnelOpening);
-
-  const rockShellDepth = 2.05;
-  const rockShell = addPart(
-    tunnelRockCover,
-    'tunnel-rock-cover-continuous-shell',
-    new THREE.ExtrudeGeometry(rockShellProfile, {
-      depth: rockShellDepth,
-      bevelEnabled: false,
-      curveSegments: 4,
-    }),
-    stoneMaterials[2],
-    [0, 0, -1.90],
-  );
-  rockShell.userData.openingWidth = 1.48;
-  rockShell.userData.openingHeight = 2.10;
-  rockShell.userData.coversTunnelRoof = true;
-  rockShell.userData.coversOuterSideWalls = true;
-
-  // The rear rock face closes the far end of the mine behind the rail terminus.
-  // It uses the same irregular outer silhouette, but intentionally has no tunnel
-  // hole: the tunnel remains open at the entrance and terminates against solid rock.
-  const rockBackProfile = new THREE.Shape();
-  rockBackProfile.moveTo(rockShellOutline[0][0], rockShellOutline[0][1]);
-  for (let i = 1; i < rockShellOutline.length; i++) {
-    rockBackProfile.lineTo(rockShellOutline[i][0], rockShellOutline[i][1]);
-  }
-  rockBackProfile.closePath();
-
-  const rockBack = addPart(
-    tunnelRockCover,
-    'tunnel-rock-cover-rear-face',
-    new THREE.ExtrudeGeometry(rockBackProfile, {
-      depth: 0.22,
-      bevelEnabled: false,
-      curveSegments: 3,
-    }),
-    stoneMaterials[2],
-    [0, 0, -1.90],
-  );
-  rockBack.userData.closesTunnelRear = true;
-
-
+  tunnelRockCover.userData.coversTunnelRoof = true;
+  tunnelRockCover.userData.coversOuterSideWalls = true;
+  tunnelRockCover.userData.closesTunnelRear = true;
 
   // MODULE 01e — left-side exterior ground and rubble.
   // Keep the full rail corridor and the right-hand ore stockpile zone unobstructed.
