@@ -12,30 +12,30 @@ const branchMaterial = new THREE.MeshStandardMaterial({
   roughness: 1,
 });
 const leafMaterials = [
-  new THREE.MeshStandardMaterial({ color: '#477e4c', roughness: 1, flatShading: true }),
-  new THREE.MeshStandardMaterial({ color: '#568d50', roughness: 1, flatShading: true }),
-  new THREE.MeshStandardMaterial({ color: '#6b9b58', roughness: 1, flatShading: true }),
-  new THREE.MeshStandardMaterial({ color: '#3e7045', roughness: 1, flatShading: true }),
+  new THREE.MeshStandardMaterial({ color: '#477e4c', roughness: 1, flatShading: false }),
+  new THREE.MeshStandardMaterial({ color: '#568d50', roughness: 1, flatShading: false }),
+  new THREE.MeshStandardMaterial({ color: '#6b9b58', roughness: 1, flatShading: false }),
+  new THREE.MeshStandardMaterial({ color: '#3e7045', roughness: 1, flatShading: false }),
 ];
 const shrubMaterials = [
-  new THREE.MeshStandardMaterial({ color: '#56874a', roughness: 1, flatShading: true }),
-  new THREE.MeshStandardMaterial({ color: '#679653', roughness: 1, flatShading: true }),
-  new THREE.MeshStandardMaterial({ color: '#477a43', roughness: 1, flatShading: true }),
+  new THREE.MeshStandardMaterial({ color: '#56874a', roughness: 1, flatShading: false }),
+  new THREE.MeshStandardMaterial({ color: '#679653', roughness: 1, flatShading: false }),
+  new THREE.MeshStandardMaterial({ color: '#477a43', roughness: 1, flatShading: false }),
 ];
 const rockMaterials = [
-  new THREE.MeshStandardMaterial({ color: '#858477', roughness: 1, flatShading: true }),
-  new THREE.MeshStandardMaterial({ color: '#9b998a', roughness: 1, flatShading: true }),
-  new THREE.MeshStandardMaterial({ color: '#706f66', roughness: 1, flatShading: true }),
+  new THREE.MeshStandardMaterial({ color: '#858477', roughness: 1, flatShading: false }),
+  new THREE.MeshStandardMaterial({ color: '#9b998a', roughness: 1, flatShading: false }),
+  new THREE.MeshStandardMaterial({ color: '#706f66', roughness: 1, flatShading: false }),
 ];
 
 const trunkGeometry = new THREE.CylinderGeometry(0.16, 0.24, 1.55, 7);
 const branchGeometry = new THREE.CylinderGeometry(0.055, 0.095, 0.78, 6);
-const crownGeometry = new THREE.IcosahedronGeometry(0.82, 1);
-const shrubGeometry = new THREE.IcosahedronGeometry(0.56, 1);
+const crownGeometry = new THREE.IcosahedronGeometry(0.82, 2);
+const shrubGeometry = new THREE.IcosahedronGeometry(0.56, 2);
 const rockGeometries = [
-  new THREE.DodecahedronGeometry(0.7, 0),
-  new THREE.IcosahedronGeometry(0.68, 0),
-  new THREE.OctahedronGeometry(0.72, 0),
+  new THREE.DodecahedronGeometry(0.7, 1),
+  new THREE.IcosahedronGeometry(0.68, 1),
+  new THREE.OctahedronGeometry(0.72, 1),
 ];
 const pineGeometry = new THREE.ConeGeometry(0.78, 1.45, 7);
 
@@ -55,6 +55,8 @@ function makeMesh(
 export function createTree(kind: TreeKind = 'broadleaf'): THREE.Group {
   const tree = new THREE.Group();
   tree.name = kind === 'conifer' ? 'environment-tree-conifer' : 'environment-tree-broadleaf';
+  tree.userData.environmentAsset = true;
+  tree.userData.assetType = kind;
 
   const trunk = makeMesh(trunkGeometry, barkMaterial, new THREE.Vector3(0, 0.78, 0));
   tree.add(trunk);
@@ -106,6 +108,8 @@ export function createTree(kind: TreeKind = 'broadleaf'): THREE.Group {
 export function createShrub(): THREE.Group {
   const shrub = new THREE.Group();
   shrub.name = 'environment-shrub';
+  shrub.userData.environmentAsset = true;
+  shrub.userData.assetType = 'shrub';
   const clumps = [
     { x: 0, y: 0.38, z: 0, s: 1.0, material: 0 },
     { x: -0.34, y: 0.3, z: 0.08, s: 0.72, material: 1 },
@@ -128,6 +132,8 @@ export function createRock(variant = 0): THREE.Mesh {
   const index = Math.abs(variant) % rockGeometries.length;
   const rock = makeMesh(rockGeometries[index], rockMaterials[index], new THREE.Vector3(0, 0.34, 0));
   rock.name = 'environment-rock';
+  rock.userData.environmentAsset = true;
+  rock.userData.assetType = 'rock';
   rock.rotation.set(0.12, 0.4, -0.08);
   rock.scale.set(1.0, 0.72, 0.86);
   return rock;
