@@ -423,6 +423,28 @@ export function createIronOreMine(): THREE.Group {
     block.userData.archAngle = angle;
   }
 
+  // Mortar fills the narrow joints between neighboring arch stones.
+  // Each joint follows the local tangent of the arch and stays within its depth.
+  const archMortar = new THREE.MeshStandardMaterial({
+    color: '#514d44',
+    roughness: 1,
+    flatShading: true,
+  });
+  for (let i = 0; i < archSegments - 1; i++) {
+    const jointAngle = ((i + 0.5) / (archSegments - 1)) * Math.PI;
+    const jointX = Math.cos(jointAngle) * archRadius;
+    const jointY = archCenterY + Math.sin(jointAngle) * archRadius;
+    const joint = addPart(
+      arch,
+      `portal-arch-mortar-joint-${i + 1}`,
+      new THREE.BoxGeometry(0.065, 0.33, 0.675),
+      archMortar,
+      [jointX, jointY, -0.005],
+      [0, 0, jointAngle - Math.PI / 2],
+    );
+    joint.userData.archJoint = i + 1;
+  }
+
   // MODULE 02 — rails and ore cart remain separate from the entrance structure.
   const equipment = new THREE.Group();
   equipment.name = 'mine-module-equipment';
