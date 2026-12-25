@@ -344,7 +344,15 @@ export function createIronOreMine(): THREE.Group {
   ];
   const timber = new THREE.MeshStandardMaterial({ color: '#765238', roughness: 0.94 });
   const metal = new THREE.MeshStandardMaterial({ color: '#51585b', roughness: 0.72, metalness: 0.28 });
-  const ore = new THREE.MeshStandardMaterial({ color: '#a65b3c', roughness: 0.95, flatShading: true });
+  // Natural iron ore mixes dark iron-rich faces with rusty hematite/limonite tones.
+  // The restrained palette avoids the single bright terracotta look of the old material.
+  const oreMaterials = [
+    new THREE.MeshStandardMaterial({ color: '#493b35', roughness: 0.96, flatShading: true }),
+    new THREE.MeshStandardMaterial({ color: '#654033', roughness: 0.96, flatShading: true }),
+    new THREE.MeshStandardMaterial({ color: '#80503a', roughness: 0.96, flatShading: true }),
+    new THREE.MeshStandardMaterial({ color: '#9a6240', roughness: 0.96, flatShading: true }),
+    new THREE.MeshStandardMaterial({ color: '#59352d', roughness: 0.96, flatShading: true }),
+  ];
 
   const addPart = (
     parent: THREE.Group,
@@ -644,7 +652,7 @@ export function createIronOreMine(): THREE.Group {
   ];
   oreCartRockPositions.forEach(([x, y, z], i) => {
     const rock = addPart(cart, `ore-cart-rock-${i + 1}`,
-      new THREE.DodecahedronGeometry(1, 0), ore, [x, y, z]);
+      new THREE.DodecahedronGeometry(1, 0), oreMaterials[i % oreMaterials.length], [x, y, z]);
     rock.scale.set(0.13 + (i % 2) * 0.025, 0.10 + (i % 3) * 0.012, 0.13);
     rock.rotation.set(i * 0.31, i * 0.73, i * 0.19);
   });
@@ -652,7 +660,7 @@ export function createIronOreMine(): THREE.Group {
   // MODULE 03 — ore stockpile beside the entrance.
   // It remains hidden until the cart reaches the entrance and unloads.
   // The pile sits to the right of the track, clear of the portal opening,
-  // and stays within the mine's 4x4 model footprint.
+  // and stays within the mine's 5x4 model footprint.
   const stockpile = new THREE.Group();
   stockpile.name = 'ore-stockpile-root';
   stockpile.userData.module = 'ore-stockpile';
@@ -670,7 +678,7 @@ export function createIronOreMine(): THREE.Group {
       stockpile,
       `ore-stockpile-rock-${i + 1}`,
       new THREE.DodecahedronGeometry(1, 0),
-      ore,
+      oreMaterials[(i * 2 + 1) % oreMaterials.length],
       [x, y, z],
     );
     const size = [0.18, 0.15, 0.17, 0.14, 0.16, 0.13, 0.12, 0.13][i];
