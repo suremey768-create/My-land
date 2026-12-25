@@ -127,20 +127,27 @@ function createBroadleafTree(): THREE.Group {
 
   for (let ring = 0; ring <= rings; ring++) {
     const t = ring / rings;
-    const profile = Math.pow(Math.sin(Math.PI * (0.035 + t * 0.93)), 0.72);
-    const radiusX = 1.17 * profile * (1 + 0.10 * Math.sin(t * Math.PI * 1.3));
-    const radiusZ = 1.02 * profile * (1 - 0.06 * Math.cos(t * Math.PI));
-    const y = 1.36 + t * 1.72;
+    // Keep the lower crown open and spreading, then gather it into an uneven
+    // high crown. This avoids the narrow-stem / flat-cap mushroom silhouette.
+    const profile = t < 0.28
+      ? 0.78 + (t / 0.28) * 0.34
+      : t < 0.62
+        ? 1.12 - ((t - 0.28) / 0.34) * 0.10
+        : 1.02 * Math.pow(Math.max(0, (1 - t) / 0.38), 0.78);
+    const radiusX = 1.12 * profile * (1 + 0.09 * Math.sin(t * Math.PI * 1.3));
+    const radiusZ = 0.98 * profile * (1 - 0.07 * Math.cos(t * Math.PI));
+    const y = 1.42 + t * 1.82;
     for (let sector = 0; sector <= sectors; sector++) {
       const angle = (sector / sectors) * Math.PI * 2;
+      const broadAsymmetry = 1 + 0.13 * Math.cos(angle - 0.55) - 0.07 * Math.sin(angle * 2 + 0.4);
       const edgeWave =
         1 +
-        0.055 * Math.sin(angle * 3 + 0.65) +
-        0.032 * Math.cos(angle * 5 - 1.1) +
-        0.018 * Math.sin(angle * 7 + 0.3);
-      const x = centerX + Math.cos(angle) * radiusX * edgeWave;
-      const z = centerZ + Math.sin(angle) * radiusZ * edgeWave;
-      const crownLift = 0.055 * Math.sin(angle * 2 + 0.8) * (1 - t);
+        0.075 * Math.sin(angle * 3 + 0.65) +
+        0.045 * Math.cos(angle * 5 - 1.1) +
+        0.025 * Math.sin(angle * 7 + 0.3);
+      const x = centerX + Math.cos(angle) * radiusX * edgeWave * broadAsymmetry;
+      const z = centerZ + Math.sin(angle) * radiusZ * edgeWave * broadAsymmetry;
+      const crownLift = 0.13 * Math.sin(angle * 2 + 0.8) * (1 - t) + 0.035 * Math.sin(angle * 3 - 0.6) * t;
       vertices.push(x, y + crownLift, z);
 
       const variation = 0.5 + 0.24 * Math.sin(angle * 2.2 + t * 3.4) + 0.16 * Math.cos(angle * 4.1 - t * 2.3);
