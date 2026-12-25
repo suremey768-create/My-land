@@ -74,64 +74,52 @@ function createGrassTexture(): THREE.CanvasTexture {
   if (!context) throw new Error('Unable to create terrain texture canvas');
 
   const random = seededRandom(481516);
-  const broad = makeNoiseGrid(7, random);
-  const medium = makeNoiseGrid(25, random);
-  const fine = makeNoiseGrid(83, random);
+  // Overlapping noise scales create continuous natural variation rather than visible stamps.
+  const broad = makeNoiseGrid(5, random);
+  const medium = makeNoiseGrid(15, random);
+  const fine = makeNoiseGrid(47, random);
+  const micro = makeNoiseGrid(113, random);
   const image = context.createImageData(size, size);
-  // Warmer, fuller greens: olive undertones with sunlit yellow-green variation.
-  const colors = {
-    shadow: [62, 99, 43],
-    dark: [76, 119, 48],
-    base: [91, 137, 54],
-    light: [112, 151, 62],
-    sun: [139, 164, 75],
-  };
 
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
       const u = x / (size - 1);
       const v = y / (size - 1);
-      const variation =
-        (sampleNoise(broad, 7, u, v) - 0.5) * 0.58 +
-        (sampleNoise(medium, 25, u, v) - 0.5) * 0.28 +
-        (sampleNoise(fine, 83, u, v) - 0.5) * 0.14;
-      const shade = THREE.MathUtils.clamp(variation + 0.5, 0, 1);
-      const stops = [colors.shadow, colors.dark, colors.base, colors.light, colors.sun];
-      const scaled = shade * (stops.length - 1);
-      const index = Math.min(stops.length - 2, Math.floor(scaled));
-      const blend = scaled - index;
-      const grassColor = [0, 1, 2].map((channel) =>
-        THREE.MathUtils.lerp(stops[index][channel], stops[index + 1][channel], blend),
-      );
+      const broadNoise = sampleNoise(broad, 5, u, v) - 0.5;
+      const mediumNoise = sampleNoise(medium, 15, u, v) - 0.5;
+      const fineNoise = sampleNoise(fine, 47, u, v) - 0.5;
+      const microNoise = sampleNoise(micro, 113, u, v) - 0.5;
 
-      const surfaceColor = grassColor;
-
-      // A subtle warm/dry tint varies naturally through the grass rather than adding a filter.
-      const warmVariation = (sampleNoise(fine, 83, u, v) - 0.5) * 5;
+      // Keep large-scale color drift restrained; most texture comes from overlapping small scales.
+      const tone = broadNoise * 13 + mediumNoise * 9 + fineNoise * 6 + microNoise * 4;
+      const warmShift = broadNoise * 2.8 + fineNoise * 1.8;
       const offset = (y * size + x) * 4;
-      for (let channel = 0; channel < 3; channel += 1) {
-        image.data[offset + channel] = Math.round(
-          THREE.MathUtils.clamp(surfaceColor[channel] + (channel === 0 ? warmVariation : channel === 1 ? warmVariation * 0.35 : 0), 0, 255),
-        );
-      }
+      image.data[offset] = Math.round(THREE.MathUtils.clamp(91 + tone + warmShift, 0, 255));
+      image.data[offset + 1] = Math.round(THREE.MathUtils.clamp(133 + tone * 0.72 + warmShift * 0.55, 0, 255));
+      image.data[offset + 2] = Math.round(54 + tone * 0.42 + warmShift * 0.2);
       image.data[offset + 3] = 255;
     }
   }
   context.putImageData(image, 0, 0);
 
-  // Fine, sparse grass flecks add scale without creating a repeated stamp pattern.
+  // Fine grass fibers: short, sparse strokes with slight directional variation.
   context.save();
-  for (let i = 0; i < 14500; i += 1) {
+  for (let i = 0; i < 19000; i += 1) {
     const x = random() * size;
     const y = random() * size;
-    const length = 1 + random() * 2.4;
-    context.strokeStyle = random() > 0.5
-      ? 'rgba(38, 72, 28, 0.13)'
-      : 'rgba(232, 210, 135, 0.15)';
-    context.lineWidth = 0.55 + random() * 0.45;
+    const length = 0.8 + random() * 2.8;
+    const lean = (random() - 0.5) * 1.2;
+    const shade = random();
+    const alpha = shade > 0.56
+      ? 0.07 + random() * 0.09
+      : 0.045 + random() * 0.075;
+    context.strokeStyle = shade > 0.56
+      ? 'rgba(42, 76, 29, ' + alpha + ')'
+      : 'rgba(211, 190, 112, ' + alpha + ')';
+    context.lineWidth = 0.45 + random() * 0.55;
     context.beginPath();
     context.moveTo(x, y);
-    context.lineTo(x + length * 0.45, y - length);
+    context.lineTo(x + lean, y - length);
     context.stroke();
   }
   context.restore();
