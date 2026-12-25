@@ -222,6 +222,21 @@ const cameraController = createCameraController(
   () => !placement?.isActive() && !placement?.isHolding() && (environmentEditor?.canPan() ?? true),
 );
 const { camera } = cameraController;
+const cameraRotateButton = document.createElement('button');
+cameraRotateButton.type = 'button';
+cameraRotateButton.className = 'camera-rotate-toggle';
+cameraRotateButton.textContent = '↻ چرخش دوربین';
+cameraRotateButton.setAttribute('aria-pressed', 'false');
+cameraRotateButton.setAttribute('aria-label', 'فعال‌سازی چرخش آزاد دوربین');
+cameraRotateButton.addEventListener('click', () => {
+  const enabled = !cameraController.isRotationMode();
+  cameraController.setRotationMode(enabled);
+  cameraRotateButton.classList.toggle('is-active', enabled);
+  cameraRotateButton.textContent = enabled ? '× پایان چرخش' : '↻ چرخش دوربین';
+  cameraRotateButton.setAttribute('aria-pressed', String(enabled));
+  cameraRotateButton.setAttribute('aria-label', enabled ? 'پایان چرخش دوربین' : 'فعال‌سازی چرخش آزاد دوربین');
+});
+container.appendChild(cameraRotateButton);
 environmentEditor = createEnvironmentEditor(scene, camera, renderer.domElement);
 const ironMine = createIronMineWorldSystem(scene);
 const animationClock = new THREE.Clock();
