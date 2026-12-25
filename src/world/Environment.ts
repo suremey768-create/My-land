@@ -382,10 +382,14 @@ export function createIronOreMine(): THREE.Group {
   hole.lineTo(-0.76, 0.015); hole.closePath();
   outer.holes.push(hole);
 
+  // Give the tunnel real side walls and visible depth instead of a flat black card.
   const portal = new THREE.Mesh(
-    new THREE.ShapeGeometry(inner, 12), tunnel,
+    new THREE.ExtrudeGeometry(inner, { depth: 0.78, bevelEnabled: false, curveSegments: 12 }),
+    tunnel,
   );
-  portal.position.set(0, 0.035, 0.37);
+  portal.position.set(0, 0.035, -0.42);
+  portal.castShadow = false;
+  portal.receiveShadow = true;
   mine.add(portal);
 
   const frame = new THREE.Mesh(
@@ -425,16 +429,20 @@ export function createIronOreMine(): THREE.Group {
   addRock(-1.48, 0.66, 0.31, 0.22, 0.12, 0.11, ore);
   addRock(1.48, 0.62, 0.27, 0.24, 0.12, 0.12, ore);
 
-  // Small ore cart beside the track, with four visible wheels.
-  beam(0.68, 0.12, 0.62, 1.13, 0.23, 1.02, rail);
-  beam(0.62, 0.28, 0.56, 1.13, 0.43, 1.02, timber);
-  for (const x of [0.79, 1.47]) for (const z of [0.79, 1.25]) {
+  // The ore cart sits directly on the rails, centered on the track.
+  beam(0.68, 0.12, 0.62, 0, 0.27, 1.32, rail);
+  beam(0.62, 0.28, 0.56, 0, 0.49, 1.32, timber);
+  for (const x of [-0.34, 0.34]) for (const z of [1.02, 1.62]) {
     const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.085, 10), rail);
-    wheel.position.set(x, 0.14, z);
+    wheel.position.set(x, 0.2075, z);
     wheel.rotation.z = Math.PI / 2;
-    wheel.castShadow = true; mine.add(wheel);
+    wheel.castShadow = true;
+    wheel.receiveShadow = true;
+    mine.add(wheel);
   }
-  for (const [x, z] of [[0.96,0.91],[1.22,0.92],[1.08,1.12],[1.31,1.15]]) addRock(x, 0.61, z, 0.15, 0.12, 0.14, ore);
+  for (const [x, z] of [[-0.16,1.19],[0.02,1.31],[0.17,1.43],[0,1.51]]) {
+    addRock(x, 0.68, z, 0.15, 0.12, 0.14, ore);
+  }
 
   return mine;
 }
