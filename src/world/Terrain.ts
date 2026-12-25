@@ -186,7 +186,6 @@ function createSoilPrototypeTexture(): THREE.CanvasTexture {
       const u = (x / (size - 1)) * 2 - 1;
       const v = (y / (size - 1)) * 2 - 1;
       const angle = Math.atan2(v, u);
-      const radius = Math.sqrt(u * u + v * v);
 
       // Warp the boundary at several scales so it does not read as an ellipse.
       const warpX = u + (sampleNoise(broad, 6, x / (size - 1), y / (size - 1)) - 0.5) * 0.22;
@@ -219,6 +218,7 @@ function createSoilPrototypeTexture(): THREE.CanvasTexture {
 
   // Sparse fine grains add material scale without drawing visible repeated marks.
   context.save();
+  context.globalCompositeOperation = 'source-atop';
   for (let i = 0; i < 4200; i += 1) {
     const x = random() * size;
     const y = random() * size;
