@@ -28,8 +28,8 @@ const rockMaterials = [
   new THREE.MeshStandardMaterial({ color: '#706f66', roughness: 1, flatShading: false }),
 ];
 
-const trunkGeometry = new THREE.CylinderGeometry(0.16, 0.24, 1.55, 7);
-const branchGeometry = new THREE.CylinderGeometry(0.055, 0.095, 0.78, 6);
+const trunkGeometry = new THREE.CylinderGeometry(0.16, 0.24, 1.55, 10);
+const branchGeometry = new THREE.CylinderGeometry(0.055, 0.095, 0.78, 8);
 const crownGeometry = new THREE.IcosahedronGeometry(0.82, 2);
 const shrubGeometry = new THREE.IcosahedronGeometry(0.56, 2);
 const rockGeometries = [
@@ -37,7 +37,7 @@ const rockGeometries = [
   new THREE.IcosahedronGeometry(0.68, 1),
   new THREE.OctahedronGeometry(0.72, 1),
 ];
-const pineGeometry = new THREE.ConeGeometry(0.78, 1.45, 7);
+const pineGeometry = new THREE.ConeGeometry(0.78, 1.45, 10);
 
 function makeMesh(
   geometry: THREE.BufferGeometry,
