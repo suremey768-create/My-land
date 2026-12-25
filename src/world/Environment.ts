@@ -554,67 +554,7 @@ export function createIronOreMine(): THREE.Group {
   ceilingStone.userData.clearWidth = 1.48;
   ceilingStone.userData.ceilingThickness = ceilingOuterRadius - ceilingInnerRadius;
 
-  // MODULE 01d2 — individual rock cover resting on top of the arched tunnel.
-  // The stones follow the ceiling curvature in three depth rows. They stay
-  // behind the portal's rear face, leaving the entrance arch and opening clear.
-  const tunnelOverburden = new THREE.Group();
-  tunnelOverburden.name = 'mine-module-01d2-rock-overburden';
-  tunnelOverburden.userData.module = 'rock-overburden';
-  mine.add(tunnelOverburden);
-
-  const roofRockRows: Array<{
-    z: number;
-    stones: Array<{
-      x: number;
-      y: number;
-      scale: readonly [number, number, number];
-      variant: number;
-      rotation: number;
-    }>;
-  }> = [
-    {
-      z: -1.38,
-      stones: [
-        { x: -0.76, y: 2.16, scale: [0.58, 0.38, 0.62], variant: 1, rotation: 0.32 },
-        { x: -0.25, y: 2.48, scale: [0.62, 0.40, 0.66], variant: 2, rotation: 0.78 },
-        { x: 0.34, y: 2.45, scale: [0.64, 0.42, 0.64], variant: 0, rotation: 1.14 },
-        { x: 0.78, y: 2.12, scale: [0.56, 0.36, 0.60], variant: 1, rotation: 0.54 },
-      ],
-    },
-    {
-      z: -0.82,
-      stones: [
-        { x: -0.76, y: 2.16, scale: [0.60, 0.38, 0.64], variant: 2, rotation: 0.94 },
-        { x: -0.22, y: 2.49, scale: [0.66, 0.42, 0.68], variant: 0, rotation: 0.28 },
-        { x: 0.38, y: 2.43, scale: [0.62, 0.40, 0.66], variant: 1, rotation: 1.32 },
-        { x: 0.78, y: 2.12, scale: [0.56, 0.36, 0.60], variant: 2, rotation: 0.62 },
-      ],
-    },
-    {
-      z: -0.26,
-      stones: [
-        { x: -0.74, y: 2.17, scale: [0.58, 0.37, 0.60], variant: 0, rotation: 0.48 },
-        { x: -0.24, y: 2.48, scale: [0.62, 0.40, 0.62], variant: 1, rotation: 1.08 },
-        { x: 0.34, y: 2.45, scale: [0.64, 0.41, 0.62], variant: 2, rotation: 0.72 },
-        { x: 0.76, y: 2.14, scale: [0.56, 0.36, 0.58], variant: 0, rotation: 1.42 },
-      ],
-    },
-  ];
-
-  roofRockRows.forEach((row, rowIndex) => {
-    row.stones.forEach((spec, stoneIndex) => {
-      const stone = addPart(
-        tunnelOverburden,
-        `tunnel-roof-rock-row-${rowIndex + 1}-stone-${stoneIndex + 1}`,
-        rockGeometries[spec.variant],
-        stoneMaterials[spec.variant],
-        [spec.x, spec.y, row.z],
-        [0.04, spec.rotation, -0.03],
-      );
-      stone.scale.set(spec.scale[0], spec.scale[1], spec.scale[2]);
-      stone.userData.coversTunnelCeiling = true;
-    });
-  });
+  // No exterior rock cover above the tunnel; keep the arched roof exposed.
 
   // MODULE 01e — left-side exterior ground and rubble.
   // Keep the full rail corridor and the right-hand ore stockpile zone unobstructed.
