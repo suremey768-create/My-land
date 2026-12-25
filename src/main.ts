@@ -227,6 +227,8 @@ cameraRotateButton.type = 'button';
 cameraRotateButton.className = 'camera-rotate-toggle';
 cameraRotateButton.textContent = '↻ چرخش دوربین';
 cameraRotateButton.setAttribute('aria-pressed', 'false');
+const cameraHint = document.querySelector<HTMLElement>('#scene-hint');
+const defaultCameraHint = cameraHint?.textContent ?? '';
 cameraRotateButton.setAttribute('aria-label', 'فعال‌سازی چرخش آزاد دوربین');
 cameraRotateButton.addEventListener('click', () => {
   const enabled = !cameraController.isRotationMode();
@@ -234,6 +236,9 @@ cameraRotateButton.addEventListener('click', () => {
   cameraRotateButton.classList.toggle('is-active', enabled);
   cameraRotateButton.textContent = enabled ? '× پایان چرخش' : '↻ چرخش دوربین';
   cameraRotateButton.setAttribute('aria-pressed', String(enabled));
+  if (cameraHint) cameraHint.textContent = enabled
+    ? 'برای چرخش آزاد، صفحه را بکش · برای زوم، دو انگشت'
+    : defaultCameraHint;
   cameraRotateButton.setAttribute('aria-label', enabled ? 'پایان چرخش دوربین' : 'فعال‌سازی چرخش آزاد دوربین');
 });
 container.appendChild(cameraRotateButton);
