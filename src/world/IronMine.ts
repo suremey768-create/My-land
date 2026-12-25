@@ -45,6 +45,8 @@ export function createIronMineWorldSystem(scene: THREE.Scene): IronMineWorldSyst
 
   const oreCart = model.getObjectByName('ore-cart-root');
   if (!oreCart) throw new Error('Iron mine model is missing its ore cart root.');
+  const oreStockpile = model.getObjectByName('ore-stockpile-root');
+  if (!oreStockpile) throw new Error('Iron mine model is missing its ore stockpile.');
   let cartDirection = -1;
   let cartPause = 0;
   // Cart axle centers are at local Z 0.58 and 1.18; these asymmetric
@@ -77,6 +79,7 @@ export function createIronMineWorldSystem(scene: THREE.Scene): IronMineWorldSyst
       } else if (oreCart.position.z >= cartMaxZ) {
         oreCart.position.z = cartMaxZ;
         for (const rock of cartOre) rock.visible = false;
+        oreStockpile.visible = true;
         cartDirection = -1;
         cartPause = 0.9;
       }
