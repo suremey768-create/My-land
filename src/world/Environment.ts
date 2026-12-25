@@ -335,7 +335,7 @@ export function createIronOreMine(): THREE.Group {
   mine.name = 'environment-iron-ore-mine';
   mine.userData.environmentAsset = true;
   mine.userData.assetType = 'ironMine';
-  mine.userData.footprint = [4, 4];
+  mine.userData.footprint = [5, 4];
 
   const stoneMaterials = [
     new THREE.MeshStandardMaterial({ color: '#77766d', roughness: 0.96, flatShading: true }),
@@ -560,7 +560,7 @@ export function createIronOreMine(): THREE.Group {
     x: number, y: number, z: number, material: THREE.Material) =>
     addPart(equipment, name, new THREE.BoxGeometry(width, height, depth), material, [x, y, z]);
 
-  // Extend the fixed track almost to both Z edges of the 4x4 mine footprint.
+  // Extend the fixed track almost to both Z edges of the 5x4 mine footprint.
   // Equipment is offset by -1.63, so these local coordinates map to
   // model-space Z = -1.90 ... +1.90 without crossing the footprint boundary.
   const railStartZ = -0.27;
@@ -588,7 +588,7 @@ export function createIronOreMine(): THREE.Group {
     addPart(cart, name, new THREE.BoxGeometry(width, height, depth), material, [x, y, z]);
 
   // A recognisable open-top mine cart: narrow floor, outward-sloped timber sides,
-  // reinforced rim and four exposed wheels. All parts stay inside the 4x4 footprint.
+  // reinforced rim and four exposed wheels. All parts stay inside the 5x4 footprint.
   cartBeam('ore-cart-underframe', 0.68, 0.12, 0.62, 0, 0.27, 0.88, metal);
   cartBeam('ore-cart-floor', 0.56, 0.075, 0.58, 0, 0.355, 0.88, timber);
 
@@ -656,7 +656,7 @@ export function createIronOreMine(): THREE.Group {
   const stockpile = new THREE.Group();
   stockpile.name = 'ore-stockpile-root';
   stockpile.userData.module = 'ore-stockpile';
-  stockpile.position.set(1.20, 0, 1.22);
+  stockpile.position.set(2.20, 0, 1.22);
   stockpile.visible = false;
   mine.add(stockpile);
 
