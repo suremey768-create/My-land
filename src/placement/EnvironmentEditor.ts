@@ -89,9 +89,10 @@ export function createEnvironmentEditor(scene: THREE.Scene, camera: THREE.Camera
         if (!item || !Array.isArray(item.position) || !Array.isArray(item.scale)) continue;
         let asset = existing.get(item.id);
         if (!asset) {
+          const savedNumericId = Number(item.id.split('-').pop()) || 0;
           asset = item.type === 'broadleaf' || item.type === 'conifer'
             ? createTree(item.type)
-            : item.type === 'shrub' ? createShrub() : createRock();
+            : item.type === 'shrub' ? createShrub() : createRock(savedNumericId % 3);
           asset.userData.environmentAsset = true;
           asset.userData.assetType = item.type;
           asset.userData.assetId = item.id;
@@ -159,12 +160,13 @@ export function createEnvironmentEditor(scene: THREE.Scene, camera: THREE.Camera
   }
 
   function createAsset(type: EnvironmentAssetType, point: THREE.Vector3) {
+    const assetId = 'environment-' + nextId++;
     const clone = type === 'broadleaf' || type === 'conifer'
       ? createTree(type)
-      : type === 'shrub' ? createShrub() : createRock();
+      : type === 'shrub' ? createShrub() : createRock(nextId % 3);
     clone.userData.environmentAsset = true;
     clone.userData.assetType = type;
-    clone.userData.assetId = 'environment-' + nextId++;
+    clone.userData.assetId = assetId;
     clone.name = 'placed-' + type + '-' + clone.userData.assetId;
     clone.position.set(point.x, 0, point.z);
     clone.rotation.y = 0;
