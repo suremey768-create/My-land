@@ -224,6 +224,7 @@ const cameraController = createCameraController(
 const { camera } = cameraController;
 environmentEditor = createEnvironmentEditor(scene, camera, renderer.domElement);
 const ironMine = createIronMineWorldSystem(scene);
+const animationClock = new THREE.Clock();
 const selection = createPlotSelection(renderer.domElement, camera, farmingPlots, ironMine);
 
 const defaultAssetState: AssetState = {
@@ -393,9 +394,11 @@ resize();
 
 function animate(): void {
   requestAnimationFrame(animate);
+  const deltaSeconds = animationClock.getDelta();
   cameraController.update();
   placement?.update();
   environmentEditor?.update();
+  ironMine.update(deltaSeconds);
   renderer.render(scene, camera);
 }
 animate();
