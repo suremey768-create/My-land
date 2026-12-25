@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createRock, createShrub, createTree } from '../world/Environment';
 
 type EnvironmentAssetType = 'broadleaf' | 'conifer' | 'shrub' | 'rock';
 const STORAGE_KEY = 'my-land.environment-layout.v1';
@@ -81,13 +82,16 @@ export function createEnvironmentEditor(scene: THREE.Scene, camera: THREE.Camera
       if (!Array.isArray(saved)) return;
       const byId = new Map(saved.map((item) => [item.id, item]));
       const existing = new Map(getAssets().map((asset) => [String(asset.userData.assetId), asset]));
+      for (const asset of getAssets()) {
+        if (!byId.has(String(asset.userData.assetId))) scene.remove(asset);
+      }
       for (const item of saved) {
         if (!item || !Array.isArray(item.position) || !Array.isArray(item.scale)) continue;
         let asset = existing.get(item.id);
         if (!asset) {
-          const template = getAssets().find((candidate) => candidate.userData.assetType === item.type);
-          if (!template) continue;
-          asset = template.clone(true);
+          asset = item.type === 'broadleaf' || item.type === 'conifer'
+            ? createTree(item.type)
+            : item.type === 'shrub' ? createShrub() : createRock();
           asset.userData.environmentAsset = true;
           asset.userData.assetType = item.type;
           asset.userData.assetId = item.id;
@@ -154,19 +158,17 @@ export function createEnvironmentEditor(scene: THREE.Scene, camera: THREE.Camera
   }
 
   function createAsset(type: EnvironmentAssetType, point: THREE.Vector3) {
-    const template = getAssets().find((asset) => asset.userData.assetType === type);
-    if (!template) {
-      setStatus('نمونه‌ای از این دارایی در محیط پیدا نشد.');
-      return;
-    }
-    const clone = template.clone(true);
+    const clone = type === 'broadleaf' || type === 'conifer'
+      ? createTree(type)
+      : type === 'shrub' ? createShrub() : createRock();
     clone.userData.environmentAsset = true;
     clone.userData.assetType = type;
     clone.userData.assetId = 'environment-' + nextId++;
     clone.name = 'placed-' + type + '-' + clone.userData.assetId;
     clone.position.set(point.x, 0, point.z);
     clone.rotation.y = 0;
-    clone.scale.setScalar(type === 'broadleaf' || type === 'conifer' ? 0.9 : 0.82);
+    if (type === 'broadleaf' || type === 'conifer' || type === 'shrub') clone.scale.setScalar(type === 'shrub' ? 0.82 : 0.9);
+    else clone.scale.multiplyScalar(0.82);
     scene.add(clone);
     selected = clone;
     pendingType = null;
