@@ -1,14 +1,14 @@
 import * as THREE from 'three';
-import { createIronOreMine, createRock, createShrub, createTree } from '../world/Environment';
+import { createRock, createShrub, createTree } from '../world/Environment';
 
-type EnvironmentAssetType = 'broadleaf' | 'conifer' | 'shrub' | 'rock' | 'ironMine';
+type EnvironmentAssetType = 'broadleaf' | 'conifer' | 'shrub' | 'rock';
 const STORAGE_KEY = 'my-land.environment-layout.v2';
 const LEGACY_STORAGE_KEY = 'my-land.environment-layout.v1';
 const ENVIRONMENT_SCALE = 0.82;
 
 interface SavedAsset {
   id: string;
-  type: EnvironmentAssetType;
+  type: EnvironmentAssetType | 'ironMine';
   position: [number, number, number];
   rotationY: number;
   scale: [number, number, number];
@@ -19,7 +19,6 @@ const TYPE_LABELS: Record<EnvironmentAssetType, string> = {
   conifer: 'درخت سوزنی‌برگ',
   shrub: 'درختچه',
   rock: 'سنگ',
-  ironMine: 'معدن سنگ‌آهن',
 };
 
 export function createEnvironmentEditor(scene: THREE.Scene, camera: THREE.Camera, canvas: HTMLCanvasElement) {
@@ -83,8 +82,10 @@ export function createEnvironmentEditor(scene: THREE.Scene, camera: THREE.Camera
       const legacyRaw = currentRaw ? null : localStorage.getItem(LEGACY_STORAGE_KEY);
       const raw = currentRaw ?? legacyRaw;
       if (!raw) return;
-      const saved = JSON.parse(raw) as SavedAsset[];
-      if (!Array.isArray(saved)) return;
+      const parsed = JSON.parse(raw) as SavedAsset[];
+      if (!Array.isArray(parsed)) return;
+      const saved = parsed.filter((item) => item?.type !== 'ironMine');
+      if (saved.length !== parsed.length) localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
       // Migrate the previous layout exactly once so existing placements shrink too.
       if (!currentRaw && legacyRaw) {
         for (const item of saved) {
@@ -111,8 +112,7 @@ export function createEnvironmentEditor(scene: THREE.Scene, camera: THREE.Camera
           asset = item.type === 'broadleaf' || item.type === 'conifer'
             ? createTree(item.type)
             : item.type === 'shrub' ? createShrub()
-              : item.type === 'ironMine' ? createIronOreMine()
-                : createRock(savedNumericId % 3);
+              : createRock(savedNumericId % 3);
           asset.userData.environmentAsset = true;
           asset.userData.assetType = item.type;
           asset.userData.assetId = item.id;
@@ -184,8 +184,7 @@ export function createEnvironmentEditor(scene: THREE.Scene, camera: THREE.Camera
     const clone = type === 'broadleaf' || type === 'conifer'
       ? createTree(type)
       : type === 'shrub' ? createShrub()
-        : type === 'ironMine' ? createIronOreMine()
-          : createRock(nextId % 3);
+        : createRock(nextId % 3);
     clone.userData.environmentAsset = true;
     clone.userData.assetType = type;
     clone.userData.assetId = assetId;
@@ -194,8 +193,6 @@ export function createEnvironmentEditor(scene: THREE.Scene, camera: THREE.Camera
     clone.rotation.y = 0;
     if (type === 'broadleaf' || type === 'conifer' || type === 'shrub') {
       clone.scale.setScalar((type === 'shrub' ? 0.82 : 0.9) * ENVIRONMENT_SCALE);
-    } else if (type === 'ironMine') {
-      clone.scale.setScalar(ENVIRONMENT_SCALE);
     } else {
       clone.scale.multiplyScalar(0.82 * ENVIRONMENT_SCALE);
     }
