@@ -326,10 +326,9 @@ export function createRock(variant = 0): THREE.Mesh {
 
 
 /**
- * First modular mine milestone: a standalone stone portal kit.
- * Coordinate contract: Y is up, the entrance faces +Z, and the origin is
- * centered on the 4x4 mine footprint. The tunnel, terrain mass and equipment
- * are intentionally separate follow-up modules.
+ * Modular iron mine. The entrance frame is the first independently authored
+ * construction stage; arch stones and the surrounding rock mass are added later.
+ * Coordinate convention: Y is up, the mine entrance faces +Z, origin is centered.
  */
 export function createIronOreMine(): THREE.Group {
   const mine = new THREE.Group();
@@ -337,134 +336,108 @@ export function createIronOreMine(): THREE.Group {
   mine.userData.environmentAsset = true;
   mine.userData.assetType = 'ironMine';
   mine.userData.footprint = [4, 4];
-  mine.userData.moduleVersion = 1;
-
-  const portal = new THREE.Group();
-  portal.name = 'mine-module-portal-skeleton';
-  portal.userData.module = 'portal-skeleton';
-  mine.add(portal);
 
   const stoneMaterials = [
-    new THREE.MeshStandardMaterial({ color: '#817f74', roughness: 0.96, flatShading: true }),
-    new THREE.MeshStandardMaterial({ color: '#929083', roughness: 0.96, flatShading: true }),
-    new THREE.MeshStandardMaterial({ color: '#737168', roughness: 0.96, flatShading: true }),
+    new THREE.MeshStandardMaterial({ color: '#77766d', roughness: 0.96, flatShading: true }),
+    new THREE.MeshStandardMaterial({ color: '#898679', roughness: 0.96, flatShading: true }),
+    new THREE.MeshStandardMaterial({ color: '#69685f', roughness: 0.96, flatShading: true }),
   ];
+  const timber = new THREE.MeshStandardMaterial({ color: '#765238', roughness: 0.94 });
+  const metal = new THREE.MeshStandardMaterial({ color: '#51585b', roughness: 0.72, metalness: 0.28 });
+  const ore = new THREE.MeshStandardMaterial({ color: '#a65b3c', roughness: 0.95, flatShading: true });
 
-  const addPortalBlock = (
+  const addPart = (
     parent: THREE.Group,
     name: string,
-    x: number,
-    y: number,
-    z: number,
-    width: number,
-    height: number,
-    depth: number,
-    materialIndex: number,
-  ) => {
-    const block = new THREE.Mesh(
-      new THREE.BoxGeometry(width, height, depth),
-      stoneMaterials[materialIndex % stoneMaterials.length],
-    );
-    block.name = name;
-    block.position.set(x, y, z);
-    block.castShadow = true;
-    block.receiveShadow = true;
-    block.userData.portalPart = true;
-    parent.add(block);
-    return block;
+    geometry: THREE.BufferGeometry,
+    material: THREE.Material,
+    position: readonly [number, number, number],
+    rotation: readonly [number, number, number] = [0, 0, 0],
+  ): THREE.Mesh => {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = name;
+    mesh.position.set(position[0], position[1], position[2]);
+    mesh.rotation.set(rotation[0], rotation[1], rotation[2]);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
   };
 
-  // Shared opening dimensions: 1.56 wide, 1.72 high to the arch crown.
-  // The two piers are built from individually replaceable stone courses.
-  const innerHalfWidth = 0.78;
-  const springHeight = 0.94;
-  const ringThickness = 0.27;
-  const portalDepth = 0.30;
-  const pierCenter = innerHalfWidth + ringThickness / 2;
+  const stoneUnit = (
+    parent: THREE.Group,
+    name: string,
+    size: readonly [number, number, number],
+    position: readonly [number, number, number],
+    materialIndex: number,
+    rotationZ = 0,
+  ) => addPart(
+    parent,
+    name,
+    new THREE.BoxGeometry(size[0], size[1], size[2]),
+    stoneMaterials[materialIndex % stoneMaterials.length],
+    position,
+    [0, 0, rotationZ],
+  );
 
+  // MODULE 01 — entrance frame. The clear opening is kept free of geometry.
+  const entranceFrame = new THREE.Group();
+  entranceFrame.name = 'mine-module-01-entrance-frame';
+  entranceFrame.userData.module = 'entrance-frame';
+  entranceFrame.userData.clearOpening = { width: 1.42, height: 1.58 };
+  mine.add(entranceFrame);
+
+  // Each pier is assembled from three individually named stone courses.
   for (const side of [-1, 1]) {
-    const pier = new THREE.Group();
-    pier.name = side < 0 ? 'portal-left-pier' : 'portal-right-pier';
-    pier.userData.connection = side < 0 ? 'left-arch-spring' : 'right-arch-spring';
-    portal.add(pier);
-
-    const courseHeights = [0.30, 0.31, 0.33];
-    let baseY = 0;
-    courseHeights.forEach((height, index) => {
-      addPortalBlock(
-        pier,
-        `pier-${side < 0 ? 'left' : 'right'}-course-${index + 1}`,
-        side * pierCenter,
-        baseY + height / 2,
-        0.02,
-        ringThickness,
-        height - 0.025,
-        portalDepth,
-        index + (side > 0 ? 1 : 0),
-      );
-      baseY += height;
-    });
+    const x = side * 0.98;
+    const label = side < 0 ? 'left' : 'right';
+    stoneUnit(entranceFrame, `portal-${label}-base`, [0.58, 0.48, 0.62], [x, 0.26, 0.02], side < 0 ? 1 : 0, side * -0.025);
+    stoneUnit(entranceFrame, `portal-${label}-middle`, [0.52, 0.58, 0.58], [x + side * 0.015, 0.78, -0.015], side < 0 ? 0 : 2, side * 0.018);
+    stoneUnit(entranceFrame, `portal-${label}-cap`, [0.56, 0.48, 0.62], [x - side * 0.01, 1.31, 0.005], side < 0 ? 2 : 1, side * -0.012);
   }
 
-  // Nine wedge-shaped voussoirs form a true open arch. Each stone is its own
-  // mesh, with a small joint gap, so the curvature is deliberate and editable.
-  const innerRadius = innerHalfWidth;
-  const outerRadius = innerRadius + ringThickness;
-  const segmentCount = 9;
-  const jointAngle = 0.012;
-  const archGroup = new THREE.Group();
-  archGroup.name = 'portal-stone-arch';
-  archGroup.userData.segmentCount = segmentCount;
-  archGroup.userData.innerRadius = innerRadius;
-  archGroup.userData.outerRadius = outerRadius;
-  portal.add(archGroup);
+  // Three fitted crown stones span the piers; no arch or hill is added yet.
+  stoneUnit(entranceFrame, 'portal-crown-left', [0.82, 0.48, 0.64], [-0.66, 1.78, -0.015], 1, -0.035);
+  stoneUnit(entranceFrame, 'portal-crown-center', [0.82, 0.52, 0.66], [0, 1.80, -0.035], 0, 0.012);
+  stoneUnit(entranceFrame, 'portal-crown-right', [0.82, 0.48, 0.64], [0.66, 1.78, -0.015], 2, 0.028);
 
-  for (let i = 0; i < segmentCount; i++) {
-    const a0 = -Math.PI / 2 + (Math.PI * i) / segmentCount + jointAngle;
-    const a1 = -Math.PI / 2 + (Math.PI * (i + 1)) / segmentCount - jointAngle;
-    const point = (radius: number, angle: number): [number, number] => [
-      Math.sin(angle) * radius,
-      springHeight + Math.cos(angle) * radius,
-    ];
+  // MODULE 02 — rails and ore cart remain separate from the entrance structure.
+  const equipment = new THREE.Group();
+  equipment.name = 'mine-module-equipment';
+  equipment.userData.module = 'equipment';
+  mine.add(equipment);
 
-    const shape = new THREE.Shape();
-    const outerStart = point(outerRadius, a0);
-    const outerEnd = point(outerRadius, a1);
-    const innerEnd = point(innerRadius, a1);
-    const innerStart = point(innerRadius, a0);
-    shape.moveTo(outerStart[0], outerStart[1]);
-    shape.lineTo(outerEnd[0], outerEnd[1]);
-    shape.lineTo(innerEnd[0], innerEnd[1]);
-    shape.lineTo(innerStart[0], innerStart[1]);
-    shape.closePath();
+  const beam = (name: string, width: number, height: number, depth: number,
+    x: number, y: number, z: number, material: THREE.Material) =>
+    addPart(equipment, name, new THREE.BoxGeometry(width, height, depth), material, [x, y, z]);
 
-    const voussoir = new THREE.Mesh(
-      new THREE.ExtrudeGeometry(shape, {
-        depth: portalDepth,
-        bevelEnabled: true,
-        bevelSegments: 1,
-        bevelSize: 0.012,
-        bevelThickness: 0.012,
-        curveSegments: 1,
-      }),
-      stoneMaterials[(i + 1) % stoneMaterials.length],
-    );
-    voussoir.name = `portal-voussoir-${String(i + 1).padStart(2, '0')}`;
-    voussoir.position.z = -portalDepth / 2;
-    voussoir.castShadow = true;
-    voussoir.receiveShadow = true;
-    voussoir.userData.portalPart = true;
-    voussoir.userData.connection = i === 0 ? 'left-spring'
-      : i === segmentCount - 1 ? 'right-spring' : 'adjacent-voussoirs';
-    archGroup.add(voussoir);
+  for (const x of [-0.27, 0.27]) beam('rail', 0.065, 0.055, 1.62, x, 0.065, 1.35, metal);
+  for (let i = 0; i < 6; i++) {
+    beam(`sleeper-${i + 1}`, 0.78, 0.065, 0.11, 0, 0.045, 0.70 + i * 0.27, timber);
   }
 
-  // The center voussoir is the keystone; keep it integrated with the arch
-  // instead of layering a second overlapping stone over the opening.
-  const crownStone = archGroup.children[Math.floor(segmentCount / 2)] as THREE.Mesh;
-  crownStone.name = 'portal-crown-keystone';
-  crownStone.material = stoneMaterials[1];
-  crownStone.userData.connection = 'crown';
+  beam('ore-cart-underframe', 0.68, 0.12, 0.62, 0, 0.27, 1.28, metal);
+  beam('ore-cart-body', 0.62, 0.28, 0.56, 0, 0.49, 1.28, timber);
+  for (const x of [-0.34, 0.34]) {
+    for (const z of [0.98, 1.58]) {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.085, 10), metal);
+      wheel.name = 'ore-cart-wheel';
+      wheel.position.set(x, 0.2075, z);
+      wheel.rotation.z = Math.PI / 2;
+      wheel.castShadow = true;
+      wheel.receiveShadow = true;
+      equipment.add(wheel);
+    }
+  }
+
+  for (const [i, position] of [
+    [-0.16, 1.15, 0.68], [0.02, 1.27, 0.68], [0.17, 1.39, 0.68], [0, 1.47, 0.68],
+  ].entries()) {
+    const [x, z, y] = position;
+    const rock = addPart(equipment, `ore-cart-rock-${i + 1}`,
+      new THREE.DodecahedronGeometry(1, 0), ore, [x, y, z]);
+    rock.scale.set(0.19, 0.12, 0.16);
+  }
 
   return mine;
 }
