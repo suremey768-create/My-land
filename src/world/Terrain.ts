@@ -65,6 +65,10 @@ function sampleNoise(grid: Float32Array, size: number, x: number, y: number): nu
  * Broad color drift gives the grass natural variation; fine noise prevents a flat,
  * plastic-looking surface. A fixed seed keeps the result stable between sessions.
  */
+/**
+ * A polished, game-style grass surface: lush color fields, soft tonal clusters,
+ * and restrained stylized grass tufts. The texture is continuous and non-tiled.
+ */
 function createGrassTexture(): THREE.CanvasTexture {
   const size = TERRAIN.textureSize;
   const canvas = document.createElement('canvas');
@@ -74,53 +78,91 @@ function createGrassTexture(): THREE.CanvasTexture {
   if (!context) throw new Error('Unable to create terrain texture canvas');
 
   const random = seededRandom(481516);
-  // Overlapping noise scales create continuous natural variation rather than visible stamps.
   const broad = makeNoiseGrid(5, random);
-  const medium = makeNoiseGrid(15, random);
-  const fine = makeNoiseGrid(47, random);
-  const micro = makeNoiseGrid(113, random);
+  const medium = makeNoiseGrid(13, random);
+  const fine = makeNoiseGrid(39, random);
+  const micro = makeNoiseGrid(97, random);
   const image = context.createImageData(size, size);
+
+  const palette = [
+    [72, 119, 49],
+    [88, 139, 55],
+    [105, 157, 64],
+    [124, 171, 72],
+    [143, 181, 82],
+  ];
 
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
       const u = x / (size - 1);
       const v = y / (size - 1);
-      const broadNoise = sampleNoise(broad, 5, u, v) - 0.5;
-      const mediumNoise = sampleNoise(medium, 15, u, v) - 0.5;
-      const fineNoise = sampleNoise(fine, 47, u, v) - 0.5;
-      const microNoise = sampleNoise(micro, 113, u, v) - 0.5;
+      const n0 = sampleNoise(broad, 5, u, v) - 0.5;
+      const n1 = sampleNoise(medium, 13, u, v) - 0.5;
+      const n2 = sampleNoise(fine, 39, u, v) - 0.5;
+      const n3 = sampleNoise(micro, 97, u, v) - 0.5;
 
-      // Keep large-scale color drift restrained; most texture comes from overlapping small scales.
-      const tone = broadNoise * 13 + mediumNoise * 9 + fineNoise * 6 + microNoise * 4;
-      const warmShift = broadNoise * 2.8 + fineNoise * 1.8;
+      // Broad fields define the soft stylized color variation; finer scales only enrich it.
+      const tone = THREE.MathUtils.clamp(0.52 + n0 * 0.48 + n1 * 0.25 + n2 * 0.12 + n3 * 0.05, 0, 1);
+      const scaled = tone * (palette.length - 1);
+      const index = Math.min(palette.length - 2, Math.floor(scaled));
+      const blend = scaled - index;
       const offset = (y * size + x) * 4;
-      image.data[offset] = Math.round(THREE.MathUtils.clamp(91 + tone + warmShift, 0, 255));
-      image.data[offset + 1] = Math.round(THREE.MathUtils.clamp(133 + tone * 0.72 + warmShift * 0.55, 0, 255));
-      image.data[offset + 2] = Math.round(54 + tone * 0.42 + warmShift * 0.2);
+
+      for (let channel = 0; channel < 3; channel += 1) {
+        const value = THREE.MathUtils.lerp(palette[index][channel], palette[index + 1][channel], blend);
+        const subtleWarmth = channel === 0 ? n0 * 2.2 : channel === 1 ? n0 * 1.1 : 0;
+        image.data[offset + channel] = Math.round(THREE.MathUtils.clamp(value + subtleWarmth, 0, 255));
+      }
       image.data[offset + 3] = 255;
     }
   }
   context.putImageData(image, 0, 0);
 
-  // Fine grass fibers: short, sparse strokes with slight directional variation.
+  // Soft, irregular color blooms break up the surface without looking like painted circles.
   context.save();
-  for (let i = 0; i < 19000; i += 1) {
+  context.globalCompositeOperation = 'soft-light';
+  for (let i = 0; i < 145; i += 1) {
     const x = random() * size;
     const y = random() * size;
-    const length = 0.8 + random() * 2.8;
-    const lean = (random() - 0.5) * 1.2;
-    const shade = random();
-    const alpha = shade > 0.56
-      ? 0.07 + random() * 0.09
-      : 0.045 + random() * 0.075;
-    context.strokeStyle = shade > 0.56
-      ? 'rgba(42, 76, 29, ' + alpha + ')'
-      : 'rgba(211, 190, 112, ' + alpha + ')';
-    context.lineWidth = 0.45 + random() * 0.55;
+    const radiusX = 7 + random() * 27;
+    const radiusY = radiusX * (0.45 + random() * 0.8);
+    const gradient = context.createRadialGradient(x, y, 0, x, y, Math.max(radiusX, radiusY));
+    const light = random() > 0.48;
+    gradient.addColorStop(0, light ? 'rgba(177, 205, 105, 0.18)' : 'rgba(42, 91, 36, 0.16)');
+    gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    context.fillStyle = gradient;
     context.beginPath();
-    context.moveTo(x, y);
-    context.lineTo(x + lean, y - length);
-    context.stroke();
+    context.ellipse(x, y, radiusX, radiusY, random() * Math.PI, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.restore();
+
+  // Small stylized tufts: grouped curved strokes, sparse enough to preserve a clean city-builder look.
+  context.save();
+  for (let i = 0; i < 2350; i += 1) {
+    const x = random() * size;
+    const y = random() * size;
+    const tuftScale = 0.65 + random() * 0.8;
+    const dark = random() > 0.53;
+    const alpha = 0.10 + random() * 0.10;
+    context.strokeStyle = dark
+      ? 'rgba(48, 91, 35, ' + alpha + ')'
+      : 'rgba(190, 207, 119, ' + alpha + ')';
+    context.lineWidth = 0.65 + random() * 0.65;
+    context.lineCap = 'round';
+    for (let blade = 0; blade < 3; blade += 1) {
+      const spread = (blade - 1) * 1.35 * tuftScale;
+      const height = (2.2 + random() * 2.8) * tuftScale;
+      context.beginPath();
+      context.moveTo(x + spread * 0.35, y);
+      context.quadraticCurveTo(
+        x + spread,
+        y - height * 0.58,
+        x + spread * 0.75 + (random() - 0.5) * 1.2,
+        y - height,
+      );
+      context.stroke();
+    }
   }
   context.restore();
 
