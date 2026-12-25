@@ -550,6 +550,10 @@ export function createIronOreMine(): THREE.Group {
   const equipment = new THREE.Group();
   equipment.name = 'mine-module-equipment';
   equipment.userData.module = 'equipment';
+  // The portal is at Z=+0.5 and the tunnel extends toward -Z.
+  // Shift the complete rail-and-cart assembly inward so the cart sits inside
+  // the tunnel and the rails run from the portal threshold toward its back.
+  equipment.position.z = -1.63;
   mine.add(equipment);
 
   const beam = (name: string, width: number, height: number, depth: number,
