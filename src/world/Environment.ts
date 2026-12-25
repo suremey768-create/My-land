@@ -560,17 +560,18 @@ export function createIronOreMine(): THREE.Group {
     x: number, y: number, z: number, material: THREE.Material) =>
     addPart(equipment, name, new THREE.BoxGeometry(width, height, depth), material, [x, y, z]);
 
-  // Rails run from just outside the portal threshold through the entrance
-  // and deep into the mine. The cart stays in its existing position.
-  const railStartZ = -0.08;
-  const railEndZ = 1.92;
+  // Extend the fixed track almost to both Z edges of the 4x4 mine footprint.
+  // Equipment is offset by -1.63, so these local coordinates map to
+  // model-space Z = -1.90 ... +1.90 without crossing the footprint boundary.
+  const railStartZ = -0.27;
+  const railEndZ = 3.53;
   const railLength = railEndZ - railStartZ;
   const railCenterZ = (railStartZ + railEndZ) / 2;
   for (const x of [-0.27, 0.27]) {
     beam('rail', 0.065, 0.055, railLength, x, 0.065, railCenterZ, metal);
   }
-  // Evenly spaced sleepers support the full visible rail run.
-  const sleeperCount = 9;
+  // More sleepers keep the longer track evenly supported.
+  const sleeperCount = 17;
   for (let i = 0; i < sleeperCount; i++) {
     const z = railStartZ + 0.08 + i * ((railLength - 0.16) / (sleeperCount - 1));
     beam(`sleeper-${i + 1}`, 0.78, 0.065, 0.11, 0, 0.045, z, timber);
