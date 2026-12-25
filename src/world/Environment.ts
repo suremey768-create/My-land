@@ -441,22 +441,24 @@ export function createIronOreMine(): THREE.Group {
   beam('ore-cart-rim-front', 0.82, 0.055, 0.055, 0, 0.705, 1.245, metal);
   beam('ore-cart-rim-rear', 0.82, 0.055, 0.055, 0, 0.705, 0.515, metal);
 
-  // Axles connect each wheel pair beneath the chassis.
+  // Wheel treads sit directly over the two rails (rail centers: X = +/-0.27).
+  // The wheel bottom is aligned with the rail top: 0.2225 - 0.13 = 0.0925.
+  const wheelCenterY = 0.2225;
   for (const z of [0.58, 1.18]) {
-    const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.78, 8), metal);
+    const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.60, 8), metal);
     axle.name = 'ore-cart-axle';
-    axle.position.set(0, 0.205, z);
+    axle.position.set(0, wheelCenterY, z);
     axle.rotation.z = Math.PI / 2;
     axle.castShadow = true;
     axle.receiveShadow = true;
     equipment.add(axle);
   }
 
-  for (const x of [-0.39, 0.39]) {
+  for (const x of [-0.27, 0.27]) {
     for (const z of [0.58, 1.18]) {
-      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.085, 12), metal);
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.10, 12), metal);
       wheel.name = 'ore-cart-wheel';
-      wheel.position.set(x, 0.205, z);
+      wheel.position.set(x, wheelCenterY, z);
       wheel.rotation.z = Math.PI / 2;
       wheel.castShadow = true;
       wheel.receiveShadow = true;
