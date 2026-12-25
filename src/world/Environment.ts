@@ -356,8 +356,9 @@ export function createIronOreMine(): THREE.Group {
   positions.needsUpdate = true;
   hillGeometry.computeVertexNormals();
   const hill = new THREE.Mesh(hillGeometry, rock);
-  hill.position.set(0, 0.72, -0.48);
-  hill.scale.set(1.98, 0.94, 0.82);
+  // Keep the rock mass behind the portal so it cannot cover the tunnel opening.
+  hill.position.set(0, 0.72, -0.82);
+  hill.scale.set(1.98, 0.94, 0.56);
   hill.castShadow = true; hill.receiveShadow = true;
   mine.add(hill);
 
@@ -382,21 +383,30 @@ export function createIronOreMine(): THREE.Group {
   hole.lineTo(-0.76, 0.015); hole.closePath();
   outer.holes.push(hole);
 
-  // Give the tunnel real side walls and visible depth instead of a flat black card.
-  const portal = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(inner, { depth: 0.78, bevelEnabled: false, curveSegments: 12 }),
-    tunnel,
-  );
-  portal.position.set(0, 0.035, -0.42);
+  // The dark arch is the tunnel's rear wall. The side lining below creates visible depth.
+  const portal = new THREE.Mesh(new THREE.ShapeGeometry(inner, 12), tunnel);
+  portal.position.set(0, 0.035, -0.20);
   portal.castShadow = false;
   portal.receiveShadow = true;
   mine.add(portal);
+
+  // Recessed tunnel lining: two side walls and a ceiling strip between the rear wall and portal.
+  const lining = new THREE.MeshStandardMaterial({ color: '#34332f', roughness: 1, side: THREE.DoubleSide });
+  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.88, 0.48), lining);
+  leftWall.position.set(-0.77, 0.47, 0.04);
+  mine.add(leftWall);
+  const rightWall = leftWall.clone();
+  rightWall.position.x = 0.77;
+  mine.add(rightWall);
+  const ceiling = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.12, 0.48), lining);
+  ceiling.position.set(0, 1.43, 0.04);
+  mine.add(ceiling);
 
   const frame = new THREE.Mesh(
     new THREE.ExtrudeGeometry(outer, { depth: 0.12, bevelEnabled: true, bevelSegments: 1, bevelSize: 0.025, bevelThickness: 0.025, curveSegments: 12 }),
     rockLight,
   );
-  frame.position.set(0, 0.025, 0.48);
+  frame.position.set(0, 0.025, 0.30);
   frame.castShadow = true; frame.receiveShadow = true;
   mine.add(frame);
 
@@ -407,9 +417,9 @@ export function createIronOreMine(): THREE.Group {
     mesh.castShadow = true; mesh.receiveShadow = true; mine.add(mesh);
     return mesh;
   };
-  beam(0.13, 1.24, 0.14, -0.78, 0.64, 0.66, timber);
-  beam(0.13, 1.24, 0.14, 0.78, 0.64, 0.66, timber);
-  beam(1.72, 0.14, 0.14, 0, 1.29, 0.66, timberLight);
+  beam(0.13, 1.24, 0.14, -0.78, 0.64, 0.48, timber);
+  beam(0.13, 1.24, 0.14, 0.78, 0.64, 0.48, timber);
+  beam(1.72, 0.14, 0.14, 0, 1.29, 0.48, timberLight);
 
   // Rails leave the tunnel and stop before the cart; sleepers are perpendicular.
   for (const x of [-0.27, 0.27]) beam(0.065, 0.055, 1.62, x, 0.065, 1.43, rail);
