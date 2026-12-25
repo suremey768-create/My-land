@@ -109,7 +109,7 @@ export function createAssetPlacementController(options: Options) {
     restoring = true;
     activeAssetId = id;
     setActive(true);
-    feedback!.textContent = 'محل قرارگیری پلات را روی زمین انتخاب کن.';
+    feedback!.textContent = 'محل قرارگیری دارایی را روی زمین انتخاب کن.';
   }
 
   function gridAt(x: number, y: number): GridPosition | null {
@@ -247,7 +247,7 @@ export function createAssetPlacementController(options: Options) {
     if (!active || !id) return;
     if (options.storeAsset(id)) {
       setActive(false);
-      feedback!.textContent = 'پلات به انبار منتقل شد.';
+      feedback!.textContent = 'دارایی به انبار منتقل شد.';
     }
   });
   confirm!.addEventListener('click', () => {
