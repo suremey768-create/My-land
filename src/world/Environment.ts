@@ -66,7 +66,6 @@ function makeRockGeometry(variant: number): THREE.BufferGeometry {
   return geometry;
 }
 
-const canopyGeometries = [makeCanopyGeometry(0.7), makeCanopyGeometry(2.1), makeCanopyGeometry(3.8), makeCanopyGeometry(5.2)];
 const shrubGeometries = [makeCanopyGeometry(1.4), makeCanopyGeometry(3.2), makeCanopyGeometry(4.7)];
 const rockGeometries = [makeRockGeometry(0), makeRockGeometry(1), makeRockGeometry(2)];
 
@@ -180,7 +179,7 @@ function createBroadleafTree(): THREE.Group {
   return tree;
 }
 
-/** Broadleaf canopy uses irregular flattened masses with visible branching, not smooth spheres. */
+/** Creates either the authored broadleaf form or the existing conifer form. */
 export function createTree(kind: TreeKind = 'broadleaf'): THREE.Group {
   const tree = new THREE.Group();
   tree.name = kind === 'conifer' ? 'environment-tree-conifer' : 'environment-tree-broadleaf';
