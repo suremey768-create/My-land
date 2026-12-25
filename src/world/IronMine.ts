@@ -10,6 +10,7 @@ export interface IronMineWorldSystem {
   setSelected(selected: boolean): void;
   setGridPosition(position: GridPosition): void;
   setVisible(visible: boolean): void;
+  update(deltaSeconds: number): void;
 }
 
 /** Owns the mine's world model and interaction target; gameplay state lives in AssetSystem. */
@@ -42,10 +43,34 @@ export function createIronMineWorldSystem(scene: THREE.Scene): IronMineWorldSyst
   root.add(hit);
   scene.add(root);
 
+  const oreCart = model.getObjectByName('ore-cart-root');
+  if (!oreCart) throw new Error('Iron mine model is missing its ore cart root.');
+  let cartDirection = -1;
+  let cartPause = 0;
+  const cartTravelLimit = 0.45;
+  const cartSpeed = 0.34;
+
   return {
     hitAreas: [hit],
     setSelected: (selected) => { outline.visible = selected; },
     setVisible: (visible) => { root.visible = visible; hit.visible = visible; },
+    update: (deltaSeconds) => {
+      const delta = Math.min(Math.max(deltaSeconds, 0), 0.05);
+      if (cartPause > 0) {
+        cartPause = Math.max(0, cartPause - delta);
+        return;
+      }
+      oreCart.position.z += cartDirection * cartSpeed * delta;
+      if (oreCart.position.z <= -cartTravelLimit) {
+        oreCart.position.z = -cartTravelLimit;
+        cartDirection = 1;
+        cartPause = 0.9;
+      } else if (oreCart.position.z >= cartTravelLimit) {
+        oreCart.position.z = cartTravelLimit;
+        cartDirection = -1;
+        cartPause = 0.9;
+      }
+    },
     setGridPosition: (position) => {
       root.position.set(
         (position.x + MINE_FOOTPRINT.width / 2 - GRID_CONFIG.originCellX) * GRID_CONFIG.tileSize,
