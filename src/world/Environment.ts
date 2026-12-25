@@ -85,13 +85,6 @@ const canopyGeometries = [makeCanopyGeometry(0.7), makeCanopyGeometry(2.1), make
 const shrubGeometries = [makeCanopyGeometry(1.4), makeCanopyGeometry(3.2), makeCanopyGeometry(4.7)];
 const rockGeometries = [makeRockGeometry(0), makeRockGeometry(1), makeRockGeometry(2)];
 
-function addBranch(tree: THREE.Group, start: THREE.Vector3, end: THREE.Vector3, radiusStart: number, radiusEnd: number): void {
-  const direction = new THREE.Vector3().subVectors(end, start);
-  const geometry = new THREE.CylinderGeometry(radiusEnd, radiusStart, direction.length(), 7);
-  const branch = makeMesh(geometry, branchMaterial, start.clone().add(end).multiplyScalar(0.5));
-  branch.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
-  tree.add(branch);
-}
 
 function addCanopyCluster(parent: THREE.Group, x: number, y: number, z: number, sx: number, sy: number, sz: number, material: number, seed: number): void {
   const mesh = makeMesh(canopyGeometries[seed % canopyGeometries.length], leafMaterials[material], new THREE.Vector3(x, y, z));
