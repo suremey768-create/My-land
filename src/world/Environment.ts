@@ -143,12 +143,10 @@ function createBroadleafTree(): THREE.Group {
     { start: [0.025, 1.38, 0.015], end: [1.22, 2.34, -0.50], radius: 0.08 },
   ] as const;
 
-  const branchEnds: THREE.Vector3[] = [];
   for (const spec of mainBranches) {
     const start = new THREE.Vector3(...spec.start);
     const end = new THREE.Vector3(...spec.end);
     addBranch(start, end, spec.radius);
-    branchEnds.push(end);
 
     // Two secondary forks extend each main limb and create a natural branching rhythm.
     const direction = end.clone().sub(start);
@@ -160,7 +158,6 @@ function createBroadleafTree(): THREE.Group {
     forkB.y += 0.22;
     addBranch(forkBase, forkA, spec.radius * 0.58);
     addBranch(forkBase, forkB, spec.radius * 0.52);
-    branchEnds.push(forkA, forkB);
   }
 
   // Foliage sprays sit along the limbs as well as at their tips, so branches
