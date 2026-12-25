@@ -373,7 +373,6 @@ export function createIronOreMine(): THREE.Group {
     return shape;
   };
   const outer = makeArch(0.94, 1.02, 1.76);
-  const inner = makeArch(0.76, 0.91, 1.48);
   const hole = new THREE.Path();
   hole.moveTo(-0.76, 0.015); hole.lineTo(-0.76, 0.91);
   hole.quadraticCurveTo(-0.76, 1.48, 0, 1.48);
