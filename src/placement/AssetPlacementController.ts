@@ -41,7 +41,9 @@ export function createAssetPlacementController(options: Options) {
   let holdStart: { x: number; y: number; id: string; pointerId: number } | null = null;
   let placementPointerId: number | null = null;
   let ignoreNextTap = false;
-  let preview: THREE.LineSegments | null = null;
+  let preview: THREE.Group | null = null;
+  let previewWire: THREE.LineSegments | null = null;
+  let previewFill: THREE.Mesh | null = null;
   const placementGrid = createPlacementGrid(scene);
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
@@ -53,19 +55,50 @@ export function createAssetPlacementController(options: Options) {
     return id ? getState().assets.find((item) => item.id === id) : undefined;
   };
 
+  // Tints both the wire outline and its translucent backing so the state
+  // color stays readable over the textured terrain.
+  function setPreviewTint(wireColor: number, fillColor: number): void {
+    (previewWire?.material as THREE.LineBasicMaterial | undefined)?.color.setHex(wireColor);
+    (previewFill?.material as THREE.MeshBasicMaterial | undefined)?.color.setHex(fillColor);
+  }
+
   function makePreview(asset: WorldAsset) {
     if (preview) {
       scene.remove(preview);
-      preview.geometry.dispose();
-      (preview.material as THREE.Material).dispose();
+      preview.traverse((child) => {
+        if (child instanceof THREE.Mesh || child instanceof THREE.LineSegments) {
+          child.geometry.dispose();
+          (child.material as THREE.Material).dispose();
+        }
+      });
     }
     const width = asset.footprint.width * GRID_CONFIG.tileSize - GRID_CONFIG.visualGap;
     const depth = asset.footprint.depth * GRID_CONFIG.tileSize - GRID_CONFIG.visualGap;
-    preview = new THREE.LineSegments(
+    const group = new THREE.Group();
+    const wire = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(width, 0.18, depth)),
       new THREE.LineBasicMaterial({ color: 0x78d68b, transparent: true, opacity: 0.95 }),
     );
-    preview.position.y = 0.2;
+    // A soft backing quad keeps the footprint readable against the
+    // detailed ground surface without hiding it.
+    const fill = new THREE.Mesh(
+      new THREE.PlaneGeometry(width, depth),
+      new THREE.MeshBasicMaterial({
+        color: 0x9ff0a8,
+        transparent: true,
+        opacity: 0.45,
+        depthWrite: false,
+      }),
+    );
+    fill.rotation.x = -Math.PI / 2;
+    fill.position.y = -0.085;
+    fill.renderOrder = 1;
+    wire.renderOrder = 2;
+    group.add(fill, wire);
+    group.position.y = 0.2;
+    preview = group;
+    previewWire = wire;
+    previewFill = fill;
     scene.add(preview);
   }
 
@@ -88,12 +121,12 @@ export function createAssetPlacementController(options: Options) {
     makePreview(asset);
     if (asset.location.type === 'world') {
       const origin = asset.location.gridPosition;
-      preview!.position.set(
+      (preview as THREE.Group | null)!.position.set(
         (origin.x + asset.footprint.width / 2 - GRID_CONFIG.originCellX) * GRID_CONFIG.tileSize,
         0.2,
         (origin.z + asset.footprint.depth / 2 - GRID_CONFIG.originCellZ) * GRID_CONFIG.tileSize,
       );
-      (preview!.material as THREE.LineBasicMaterial).color.setHex(0xd7bd77);
+      setPreviewTint(0xd7bd77, 0xe8cf8a);
     }
     feedback!.textContent = '';
   }
@@ -140,7 +173,7 @@ export function createAssetPlacementController(options: Options) {
       0.2,
       (destination.z + asset.footprint.depth / 2 - GRID_CONFIG.originCellZ) * GRID_CONFIG.tileSize,
     );
-    (preview.material as THREE.LineBasicMaterial).color.setHex(valid ? 0x8bd47b : 0xe8756c);
+    setPreviewTint(valid ? 0x86f09c : 0xf08a7c, valid ? 0x9ff0a8 : 0xe8756c);
     confirm!.disabled = !valid;
     confirm!.setAttribute('aria-label', valid ? 'تأیید محل جدید' : 'محل انتخاب‌شده نامعتبر است');
   }
@@ -257,7 +290,7 @@ export function createAssetPlacementController(options: Options) {
     if (!result.ok) {
       valid = false;
       confirm!.disabled = true;
-      (preview?.material as THREE.LineBasicMaterial | undefined)?.color.setHex(0xe8756c);
+      setPreviewTint(0xe8756c, 0xe8756c);
       return;
     }
     setState(result.state);
