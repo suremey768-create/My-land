@@ -451,6 +451,43 @@ export function createIronOreMine(): THREE.Group {
     voussoir.userData.archSegment = i + 1;
   }
 
+  // MODULE 01c — interior tunnel side walls.
+  // The inner faces align with the 1.48-unit portal opening; the walls begin
+  // slightly behind the portal and continue beyond the end of the visible rails.
+  const tunnelWalls = new THREE.Group();
+  tunnelWalls.name = 'mine-module-01c-tunnel-side-walls';
+  tunnelWalls.userData.module = 'tunnel-side-walls';
+  tunnelWalls.userData.clearWidth = 1.48;
+  mine.add(tunnelWalls);
+
+  const tunnelWallInnerX = 0.74;
+  const tunnelWallThickness = 0.34;
+  const tunnelWallCenterX = tunnelWallInnerX + tunnelWallThickness / 2;
+  const tunnelWallCourseHeight = 0.68;
+  const tunnelWallBlockLength = 0.66;
+  const tunnelWallStartZ = 0.27;
+  const tunnelWallBlockCount = 4;
+  const tunnelWallStep = 0.62;
+
+  for (const side of [-1, 1]) {
+    const sideName = side < 0 ? 'left' : 'right';
+    for (let course = 0; course < 2; course++) {
+      for (let block = 0; block < tunnelWallBlockCount; block++) {
+        const z = tunnelWallStartZ + block * tunnelWallStep + (course % 2) * 0.12;
+        const materialIndex = (block + course + (side < 0 ? 1 : 0)) % stoneMaterials.length;
+        const wallStone = addPart(
+          tunnelWalls,
+          `tunnel-wall-${sideName}-course-${course + 1}-block-${block + 1}`,
+          new THREE.BoxGeometry(tunnelWallThickness, tunnelWallCourseHeight, tunnelWallBlockLength),
+          stoneMaterials[materialIndex],
+          [side * tunnelWallCenterX, course * tunnelWallCourseHeight + tunnelWallCourseHeight / 2, z],
+          [0, 0, side * (block % 2 === 0 ? 0.008 : -0.008)],
+        );
+        wallStone.userData.tunnelWall = sideName;
+      }
+    }
+  }
+
   // MODULE 02 — rails and ore cart remain separate from the entrance structure.
   const equipment = new THREE.Group();
   equipment.name = 'mine-module-equipment';
