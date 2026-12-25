@@ -327,59 +327,114 @@ export function createRock(variant = 0): THREE.Mesh {
 
 /** Stylized underground iron mine entrance, built as a readable standalone game asset. */
 /** Iron mine: geometry translated from the Python GLB generator, Y-up. */
+/** Compact, solid-backed underground iron mine with a recessed readable tunnel. */
 export function createIronOreMine(): THREE.Group {
   const mine = new THREE.Group();
   mine.name = 'environment-iron-ore-mine';
   mine.userData.environmentAsset = true;
   mine.userData.assetType = 'ironMine';
-  const mat = (color: string) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, flatShading: true, side: THREE.DoubleSide });
-  const rock = mat('#686c71'), light = mat('#97948b'), dark = mat('#202328');
-  const wood = mat('#6f4226'), wood2 = mat('#996338'), iron = mat('#4b535b'), ore = mat('#a0593d');
-  // Source coordinates are x, y (ground), z (height); convert to Three.js.
-  const add = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => {
-    const mesh = new THREE.Mesh(g, m);
-    mesh.position.set(x, z, -y);
+
+  const material = (color: string, flat = true) =>
+    new THREE.MeshStandardMaterial({ color, roughness: 0.92, flatShading: flat });
+  const rock = material('#77766d');
+  const rockLight = material('#918d80');
+  const rockDark = material('#55564f');
+  const tunnel = material('#252522');
+  const timber = material('#765238', false);
+  const timberLight = material('#98704b', false);
+  const rail = material('#51585b', false);
+  const ore = material('#a65b3c');
+
+  // One continuous low mound; its front edge stays behind the tunnel portal.
+  const hillGeometry = new THREE.IcosahedronGeometry(1, 2);
+  const positions = hillGeometry.getAttribute('position') as THREE.BufferAttribute;
+  for (let i = 0; i < positions.count; i++) {
+    const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i);
+    const n = 1 + 0.055 * Math.sin(x * 8 + z * 4) * Math.cos(y * 7);
+    positions.setXYZ(i, x * n, y * (0.94 + 0.04 * Math.sin(x * 5)), z * n);
+  }
+  positions.needsUpdate = true;
+  hillGeometry.computeVertexNormals();
+  const hill = new THREE.Mesh(hillGeometry, rock);
+  hill.position.set(0, 0.72, -0.48);
+  hill.scale.set(1.98, 0.94, 0.82);
+  hill.castShadow = true; hill.receiveShadow = true;
+  mine.add(hill);
+
+  // A dark arched tunnel sits in front of the mound, not as a protruding box.
+  const makeArch = (halfWidth: number, spring: number, crown: number) => {
+    const shape = new THREE.Shape();
+    shape.moveTo(-halfWidth, 0);
+    shape.lineTo(-halfWidth, spring);
+    shape.quadraticCurveTo(-halfWidth, crown, 0, crown);
+    shape.quadraticCurveTo(halfWidth, crown, halfWidth, spring);
+    shape.lineTo(halfWidth, 0);
+    shape.closePath();
+    return shape;
+  };
+  const outer = makeArch(0.94, 1.02, 1.76);
+  const inner = makeArch(0.76, 0.91, 1.48);
+  const hole = new THREE.Path();
+  hole.moveTo(-0.76, 0.015); hole.lineTo(-0.76, 0.91);
+  hole.quadraticCurveTo(-0.76, 1.48, 0, 1.48);
+  hole.quadraticCurveTo(0.76, 1.48, 0.76, 0.91);
+  hole.lineTo(0.76, 0.015); hole.closePath();
+  outer.holes.push(hole);
+
+  const portal = new THREE.Mesh(
+    new THREE.ShapeGeometry(inner, 12), tunnel,
+  );
+  portal.position.set(0, 0.035, 0.37);
+  mine.add(portal);
+
+  const frame = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(outer, { depth: 0.12, bevelEnabled: true, bevelSegments: 1, bevelSize: 0.025, bevelThickness: 0.025, curveSegments: 12 }),
+    rockLight,
+  );
+  frame.position.set(0, 0.025, 0.48);
+  frame.castShadow = true; frame.receiveShadow = true;
+  mine.add(frame);
+
+  // Two aligned timber posts and a single lintel, scaled to the opening.
+  const beam = (w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    mesh.position.set(x, y, z);
     mesh.castShadow = true; mesh.receiveShadow = true; mine.add(mesh);
     return mesh;
   };
-  const box = (x: number, y: number, z: number, w: number, d: number, h: number, m: THREE.Material) =>
-    add(new THREE.BoxGeometry(w, h, d), m, x, y, z);
-  const stone = (x: number, y: number, z: number, a: number, b: number, c: number, m: THREE.Material) => {
-    const mesh = add(new THREE.IcosahedronGeometry(1, 0), m, x, y, z);
-    mesh.scale.set(a, c, b);
+  beam(0.13, 1.24, 0.14, -0.78, 0.64, 0.66, timber);
+  beam(0.13, 1.24, 0.14, 0.78, 0.64, 0.66, timber);
+  beam(1.72, 0.14, 0.14, 0, 1.29, 0.66, timberLight);
+
+  // Rails leave the tunnel and stop before the cart; sleepers are perpendicular.
+  for (const x of [-0.27, 0.27]) beam(0.065, 0.055, 1.62, x, 0.065, 1.43, rail);
+  for (let i = 0; i < 6; i++) beam(0.78, 0.065, 0.11, 0, 0.045, 0.78 + i * 0.27, timber);
+
+  // Ore seams are embedded in the shoulders so they read as part of the deposit.
+  const addRock = (x: number, y: number, z: number, sx: number, sy: number, sz: number, m: THREE.Material) => {
+    const mesh = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), m);
+    mesh.position.set(x, y, z); mesh.scale.set(sx, sy, sz);
+    mesh.rotation.set(0.12, x * 0.4, -0.1);
+    mesh.castShadow = true; mesh.receiveShadow = true; mine.add(mesh);
   };
-  const inner = [[-.72,0],[-.72,.92],[-.55,1.35],[0,1.53],[.55,1.35],[.72,.92],[.72,0]];
-  const outer = [[-1.95,0],[-1.82,.85],[-1.22,1.65],[-.15,2.05],[.95,1.82],[1.75,1.05],[1.95,0]];
-  const back = outer.map(([x,z]) => [x*.77,z*.74]);
-  const ring = (a: number[][], y: number) => a.map(([x,z]) => [x,z,-y]);
-  const strip = (a: number[][], b: number[][], m: THREE.Material) => {
-    const v: number[] = [];
-    for(let i=0;i<a.length-1;i++) v.push(...a[i],...a[i+1],...b[i+1],...a[i],...b[i+1],...b[i]);
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position',new THREE.Float32BufferAttribute(v,3)); g.computeVertexNormals();
-    add(g,m,0,0,0);
-  };
-  strip(ring(inner,-.65),ring(outer,-.58),rock);
-  strip(ring(outer,-.58),ring(back,1.55),rock);
-  strip(ring(back,1.55),ring(back.map(([x,z])=>[x*.05,z*.03]),1.85),rock);
-  strip(ring(inner,-.65),ring(inner,.65),dark);
-  box(0,.67,.75,1.45,.05,1.5,dark);
-  for(const x of [-.76,.76]) box(x,-.73,.65,.16,.18,1.3,wood);
-  box(0,-.73,1.32,1.7,.2,.18,wood2);
-  for(const x of [-.29,.29]) box(x,-1.12,.10,.065,1.65,.065,iron);
-  for(let i=0;i<6;i++) box(0,-1.88+i*1.38/5,.05,.83,.12,.08,wood);
-  stone(-1.55,-.55,.38,.48,.45,.48,light);
-  stone(1.48,-.5,.4,.5,.4,.55,light);
-  stone(-1.2,.25,1.4,.55,.65,.38,light);
-  stone(.9,.45,1.65,.65,.55,.3,light);
-  for(const [x,y,z] of [[-1.48,-.88,.5],[1.42,-.82,.56],[1.56,-.68,.7]]) stone(x,y,z,.22,.14,.15,ore);
-  box(1.05,-1.25,.25,.7,.75,.13,iron);
-  box(1.05,-1.25,.42,.65,.68,.26,wood);
-  for(const x of [.68,1.42]) for(const y of [-1.48,-1.02]) {
-    const wheel=add(new THREE.CylinderGeometry(.13,.13,.09,10),iron,x,y,.15);
-    wheel.rotation.z=Math.PI/2;
+  addRock(-1.42, 0.47, 0.12, 0.43, 0.32, 0.34, rockLight);
+  addRock(1.43, 0.42, 0.08, 0.45, 0.30, 0.38, rockDark);
+  addRock(-1.12, 1.02, -0.05, 0.48, 0.22, 0.28, rockLight);
+  addRock(1.18, 1.08, -0.10, 0.50, 0.24, 0.30, rockLight);
+  addRock(-1.48, 0.66, 0.31, 0.22, 0.12, 0.11, ore);
+  addRock(1.48, 0.62, 0.27, 0.24, 0.12, 0.12, ore);
+
+  // Small ore cart beside the track, with four visible wheels.
+  beam(0.68, 0.12, 0.62, 1.13, 0.23, 1.02, rail);
+  beam(0.62, 0.28, 0.56, 1.13, 0.43, 1.02, timber);
+  for (const x of [0.79, 1.47]) for (const z of [0.79, 1.25]) {
+    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.085, 10), rail);
+    wheel.position.set(x, 0.14, z);
+    wheel.rotation.z = Math.PI / 2;
+    wheel.castShadow = true; mine.add(wheel);
   }
-  for(const [x,y] of [[.9,-1.4],[1.18,-1.3],[1.05,-1.1],[.95,-1.2],[1.2,-1.45]]) stone(x,y,.58,.19,.16,.15,ore);
+  for (const [x, z] of [[0.96,0.91],[1.22,0.92],[1.08,1.12],[1.31,1.15]]) addRock(x, 0.61, z, 0.15, 0.12, 0.14, ore);
+
   return mine;
 }
 
