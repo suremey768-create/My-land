@@ -285,3 +285,33 @@ button.stored-plot-card:active { background: #354a38; }
   .environment-tools button { min-height: 32px; padding: 0 8px; font-size: 9px; }
   .environment-tools-heading span { max-width: 58%; text-align: left; }
 }
+
+
+/* First-class mine interaction panel */
+.mine-panel {
+  position: absolute; z-index: 8; right: 12px; top: 52px; width: min(260px, calc(100% - 24px));
+  display: flex; flex-direction: column; gap: 9px; padding: 12px;
+  border: 1px solid #c58b5266; border-radius: 14px; color: #f5f0df;
+  background: #1b2b21f2; box-shadow: 0 8px 26px #0008; backdrop-filter: blur(12px);
+  pointer-events: auto;
+}
+.mine-panel[hidden] { display: none !important; }
+.mine-panel-heading, .mine-stats { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.mine-panel-heading strong { color: #e7b27c; font-size: 13px; }
+.mine-panel-heading span, .mine-stats { color: #c5cdbd; font-size: 10px; }
+.mine-stats span { display: flex; flex-direction: column; gap: 3px; }
+.mine-stats b { color: #fff0cf; font-size: 13px; }
+.mine-panel button {
+  min-height: 36px; border: 1px solid #c58b5266; border-radius: 9px;
+  color: #fff3df; background: #895b3866; font-size: 11px; cursor: pointer;
+}
+.mine-panel button:disabled { opacity: .4; cursor: default; }
+.stored-mines-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 9px; }
+.stored-mine-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  padding: 12px; border: 1px solid #c58b5255; border-radius: 12px;
+  color: #e8e4d8; background: #76553a22; text-align: right; cursor: pointer;
+}
+.stored-mine-card strong { color: #e8b47d; font-size: 12px; }
+.stored-mine-card span, .stored-mine-card small { color: #b7c5b3; font-size: 10px; }
+.stored-mine-card b { margin-top: 3px; color: #f0d99c; font-size: 10px; }
