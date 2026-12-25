@@ -159,6 +159,7 @@ function showInventory(): void {
   inventorySheet?.classList.remove('is-expanded');
   inventorySheet?.querySelector('.inventory-resize-handle')?.setAttribute('aria-expanded', 'false');
   renderStoredPlots();
+  renderStoredMines();
   inventoryScreen.hidden = false;
   document.body.style.overflow = 'hidden';
   closeInventory?.focus();
@@ -282,6 +283,41 @@ function renderStoredPlots(): void {
   hydratePlotPreviews();
 }
 
+function renderStoredMines(): void {
+  if (!storedMinesList) return;
+  const stored = assetState.assets.filter((asset) => asset.kind === 'mine' && asset.location.type === 'storage');
+  if (storedMineCount) storedMineCount.textContent = new Intl.NumberFormat('fa-IR').format(stored.length) + ' عدد';
+  storedMinesList.innerHTML = stored.length
+    ? stored.map((asset) => '<button type="button" class="stored-mine-card" data-restore-mine="' + asset.id + '"><strong>معدن سنگ‌آهن</strong><span>سطح ' + (asset.level ?? 1) + '</span><small>ذخیره باقی‌مانده: ' + new Intl.NumberFormat('fa-IR').format(asset.mine?.remainingOre ?? 0) + '</small><b>قرار دادن در زمین</b></button>').join('')
+    : '<div class="storage-empty">معدنی در انبار نیست.</div>';
+}
+
+function updateMinePanel(): void {
+  const mine = assetState.assets.find((asset) => asset.id === 'mine-1');
+  const active = selection.getSelectedAssetId() === 'mine-1' && mine?.location.type === 'world';
+  if (minePanel) minePanel.hidden = !active;
+  if (mineRemaining) mineRemaining.textContent = new Intl.NumberFormat('fa-IR').format(mine?.mine?.remainingOre ?? 0);
+  if (ironOreTotal) ironOreTotal.textContent = new Intl.NumberFormat('fa-IR').format(assetState.inventory.ironOre);
+  if (extractMineButton) extractMineButton.disabled = !active || (mine?.mine?.remainingOre ?? 0) <= 0;
+}
+
+storedMinesList?.addEventListener('click', (event) => {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const button = target.closest<HTMLButtonElement>('[data-restore-mine]');
+  if (!button?.dataset.restoreMine || !placement) return;
+  hideInventory();
+  placement.startRestore(button.dataset.restoreMine);
+});
+
+extractMineButton?.addEventListener('click', () => {
+  const result = extractIronOre(assetState, 'mine-1');
+  if (!result.ok) return;
+  setAssetState(result.state);
+  renderStoredMines();
+  updateMinePanel();
+});
+
 storedPlotsList?.addEventListener('click', (event) => {
   const target = event.target;
   if (!(target instanceof Element)) return;
@@ -297,6 +333,9 @@ INITIAL_PLOTS.forEach(({ id }) => {
   const asset = assetState.assets.find((item) => item.id === `plot-${id}`);
   farmingPlots.setPlotVisible(id, asset?.location.type !== 'storage');
 });
+const mineAsset = assetState.assets.find((item) => item.id === 'mine-1');
+ironMine.setVisible(mineAsset?.location.type === 'world');
+if (mineAsset?.location.type === 'world') ironMine.setGridPosition(mineAsset.location.gridPosition);
 
 placement = createAssetPlacementController({
   canvas: renderer.domElement,
@@ -314,6 +353,9 @@ placement = createAssetPlacementController({
     if (match) {
       farmingPlots.setPlotGridPosition(Number(match[1]), position);
       farmingPlots.setPlotVisible(Number(match[1]), true);
+    } else if (assetId === 'mine-1') {
+      ironMine.setGridPosition(position);
+      ironMine.setVisible(true);
     }
   },
   storeAsset: (assetId) => {
@@ -321,17 +363,21 @@ placement = createAssetPlacementController({
     if (!result.ok) return false;
     setAssetState(result.state);
     const match = /^plot-(\d+)$/.exec(assetId);
-    if (match) {
-      farmingPlots.setPlotVisible(Number(match[1]), false);
-      selection.setSelectedPlot(null);
-    }
+    if (match) farmingPlots.setPlotVisible(Number(match[1]), false);
+    if (assetId === 'mine-1') ironMine.setVisible(false);
+    selection.setSelectedPlot(null);
     renderStoredPlots();
+    renderStoredMines();
+    updateMinePanel();
     return true;
   },
 });
 onCanvasTap = (x, y) => {
   if (environmentEditor?.handleTap(x, y)) return;
-  if (!placement?.handleTap(x, y)) selection.selectPlot(x, y);
+  if (!placement?.handleTap(x, y)) {
+    selection.selectPlot(x, y);
+    updateMinePanel();
+  }
 };
 
 function resize(): void {
