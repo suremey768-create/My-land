@@ -373,6 +373,7 @@ export function createIronOreMine(): THREE.Group {
     return shape;
   };
   const outer = makeArch(0.94, 1.02, 1.76);
+  const inner = makeArch(0.76, 0.91, 1.48);
   const hole = new THREE.Path();
   // Hole winding is opposite to the outer contour, as required by ShapeUtils.
   hole.moveTo(0.76, 0.015); hole.lineTo(0.76, 0.91);
