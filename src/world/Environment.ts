@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { WORLD_PALETTE } from '../core/WorldPalette';
 
 type TreeKind = 'broadleaf' | 'conifer';
@@ -23,6 +24,20 @@ const rockMaterials = [
 ];
 
 const trunkMaterial = barkMaterial;
+
+const broadleafLoader = new GLTFLoader();
+let broadleafAssetPromise: Promise<THREE.Group> | null = null;
+
+function loadBroadleafAsset(): Promise<THREE.Group> {
+  broadleafAssetPromise ??= broadleafLoader
+    .loadAsync('/assets/trees/broadleaf_oak_01.gltf')
+    .then((gltf) => gltf.scene)
+    .catch((error: unknown) => {
+      broadleafAssetPromise = null;
+      throw error;
+    });
+  return broadleafAssetPromise;
+}
 
 function makeMesh(geometry: THREE.BufferGeometry, material: THREE.Material, position: THREE.Vector3): THREE.Mesh {
   const mesh = new THREE.Mesh(geometry, material);
@@ -92,45 +107,57 @@ export function createTree(kind: TreeKind = 'broadleaf'): THREE.Group {
   tree.userData.environmentAsset = true;
   tree.userData.assetType = kind;
 
-  const trunk = makeMesh(new THREE.CylinderGeometry(0.105, 0.24, 1.85, 9, 3), trunkMaterial, new THREE.Vector3(0, 0.93, 0));
+  if (kind === 'broadleaf') {
+    // The broadleaf tree is a standalone authored glTF asset, not a stack of
+    // primitive canopy blobs. Load once, then clone for every placed instance.
+    void loadBroadleafAsset().then((asset) => {
+      const model = asset.clone(true);
+      model.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        object.castShadow = true;
+        object.receiveShadow = true;
+      });
+      tree.add(model);
+    }).catch((error: unknown) => {
+      console.error('Unable to load broadleaf_oak_01.gltf', error);
+    });
+    return tree;
+  }
+
+  const trunk = makeMesh(
+    new THREE.CylinderGeometry(0.105, 0.24, 1.85, 9, 3),
+    trunkMaterial,
+    new THREE.Vector3(0, 0.93, 0),
+  );
   trunk.rotation.z = -0.035;
   tree.add(trunk);
-  // Exposed root flares make the trunk sit into the ground instead of ending like a pole.
+
   for (let i = 0; i < 4; i++) {
     const angle = i * Math.PI / 2 + 0.3;
-    const root = makeMesh(new THREE.CylinderGeometry(0.025, 0.13, 0.48, 6), barkMaterial, new THREE.Vector3(Math.cos(angle) * 0.18, 0.17, Math.sin(angle) * 0.18));
+    const root = makeMesh(
+      new THREE.CylinderGeometry(0.025, 0.13, 0.48, 6),
+      barkMaterial,
+      new THREE.Vector3(Math.cos(angle) * 0.18, 0.17, Math.sin(angle) * 0.18),
+    );
     root.rotation.z = Math.cos(angle) * 0.52;
     root.rotation.x = Math.sin(angle) * 0.52;
     tree.add(root);
   }
 
-  if (kind === 'conifer') {
-    // Layered, slightly irregular boughs; each tier has a broad lower skirt and a broken tip.
-    const tiers = [
-      { y: 1.12, radius: 0.92, height: 1.22 },
-      { y: 1.82, radius: 0.72, height: 1.15 },
-      { y: 2.45, radius: 0.49, height: 0.98 },
-    ];
-    tiers.forEach((tier, i) => {
-      const crown = makeMesh(new THREE.ConeGeometry(tier.radius, tier.height, 9, 2), leafMaterials[(i + 1) % leafMaterials.length], new THREE.Vector3(i % 2 ? 0.035 : -0.025, tier.y, 0));
-      crown.rotation.y = i * 0.41;
-      tree.add(crown);
-    });
-  } else {
-    const branchEnds = [
-      new THREE.Vector3(-0.72, 1.82, 0.08),
-      new THREE.Vector3(0.68, 1.88, 0.12),
-      new THREE.Vector3(0.08, 1.92, -0.67),
-      new THREE.Vector3(-0.18, 1.72, 0.68),
-    ];
-    branchEnds.forEach((end) => addBranch(tree, new THREE.Vector3(0, 1.12, 0), end, 0.105, 0.045));
-
-    addCanopyCluster(tree, -0.42, 2.05, 0.08, 0.76, 0.66, 0.72, 0, 0);
-    addCanopyCluster(tree, 0.42, 2.08, 0.12, 0.72, 0.62, 0.76, 1, 1);
-    addCanopyCluster(tree, 0.02, 2.43, -0.08, 0.76, 0.64, 0.72, 2, 2);
-    addCanopyCluster(tree, -0.08, 1.88, -0.48, 0.62, 0.56, 0.62, 3, 3);
-    addCanopyCluster(tree, 0.12, 1.92, 0.48, 0.62, 0.55, 0.62, 1, 1);
-  }
+  const tiers = [
+    { y: 1.12, radius: 0.92, height: 1.22 },
+    { y: 1.82, radius: 0.72, height: 1.15 },
+    { y: 2.45, radius: 0.49, height: 0.98 },
+  ];
+  tiers.forEach((tier, i) => {
+    const crown = makeMesh(
+      new THREE.ConeGeometry(tier.radius, tier.height, 9, 2),
+      leafMaterials[(i + 1) % leafMaterials.length],
+      new THREE.Vector3(i % 2 ? 0.035 : -0.025, tier.y, 0),
+    );
+    crown.rotation.y = i * 0.41;
+    tree.add(crown);
+  });
   return tree;
 }
 
