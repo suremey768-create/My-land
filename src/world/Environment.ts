@@ -624,27 +624,33 @@ export function createIronOreMine(): THREE.Group {
   const rearCapVertices: number[] = [];
   const rearCapFaces: number[] = [];
   const lastSliceIndex = slices.length - 1;
+  // Keep the rear mass compact and irregular instead of stretching it into
+  // a long, evenly tapered capsule. Unequal horizontal/vertical contraction
+  // and a shifted centre break the sausage-like silhouette from rear views.
   const rearRings = [
-    { z: -2.94, scale: 1.00 },
-    { z: -3.04, scale: 0.96 },
-    { z: -3.19, scale: 0.84 },
-    { z: -3.36, scale: 0.66 },
-    { z: -3.51, scale: 0.44 },
-    { z: -3.61, scale: 0.22 },
-    { z: -3.66, scale: 0.08 },
+    { z: -2.94, scaleX: 1.00, scaleY: 1.00 },
+    { z: -3.02, scaleX: 0.96, scaleY: 0.92 },
+    { z: -3.11, scaleX: 0.83, scaleY: 0.87 },
+    { z: -3.19, scaleX: 0.68, scaleY: 0.73 },
+    { z: -3.25, scaleX: 0.49, scaleY: 0.56 },
+    { z: -3.29, scaleX: 0.27, scaleY: 0.35 },
   ];
-  const rearCenterY = 1.18;
+  const rearCenterX = -0.16;
+  const rearCenterY = 1.08;
   const ringCount = outer.length;
   for (let ring = 0; ring < rearRings.length; ring++) {
     const spec = rearRings[ring];
     for (let i = 0; i < ringCount; i++) {
       const [baseX, baseY, baseZ] = outerVertex(lastSliceIndex, i);
-      const taper = spec.scale;
-      const subtleRidge = ring === 0 ? 0 : 0.012 * Math.sin(i * 1.7 + ring);
+      const t = i / Math.max(1, ringCount - 1);
+      const angle = t * Math.PI;
+      const irregularity = ring === 0 ? 0 : 0.026 * Math.sin(angle * 2.4 + ring * 0.9)
+        + 0.014 * Math.sin(angle * 5.1 - ring * 0.6);
+      const ridge = ring === 0 ? 0 : 0.010 * Math.sin(i * 1.7 + ring);
       rearCapVertices.push(
-        baseX * taper,
-        rearCenterY + (baseY - rearCenterY) * taper + subtleRidge,
-        baseZ + (spec.z - slices[lastSliceIndex].z) + subtleRidge * 0.35,
+        rearCenterX + (baseX - rearCenterX) * spec.scaleX + irregularity * (t < 0.5 ? 0.65 : 1.0),
+        rearCenterY + (baseY - rearCenterY) * spec.scaleY + ridge + irregularity * 0.55,
+        baseZ + (spec.z - slices[lastSliceIndex].z) + irregularity * 0.42,
       );
     }
   }
@@ -658,7 +664,7 @@ export function createIronOreMine(): THREE.Group {
     rearCapFaces.push(a + ringCount - 1, b + ringCount - 1, b, a + ringCount - 1, b, a);
   }
   const rearTip = rearCapVertices.length / 3;
-  rearCapVertices.push(-0.02, rearCenterY, -3.70);
+  rearCapVertices.push(-0.20, rearCenterY + 0.02, -3.34);
   const lastRing = (rearRings.length - 1) * ringCount;
   for (let i = 0; i < ringCount - 1; i++) {
     rearCapFaces.push(lastRing + i, rearTip, lastRing + i + 1);
