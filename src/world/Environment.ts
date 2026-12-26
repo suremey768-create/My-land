@@ -692,6 +692,63 @@ export function createIronOreMine(): THREE.Group {
   back.receiveShadow = false;
   rockShell.add(back);
 
+  // Rounded rear cap: continue the outer mountain shell past the tunnel end
+  // and taper the full rock silhouette into a buried rounded crown.
+  const rearCapVertices: number[] = [];
+  const rearCapFaces: number[] = [];
+  const lastSlice = slices[slices.length - 1];
+  const lastRelief = relief[relief.length - 1];
+  const rearRings = [
+    { z: -2.94, scale: 1.00 },
+    { z: -3.18, scale: 0.82 },
+    { z: -3.40, scale: 0.55 },
+    { z: -3.57, scale: 0.25 },
+  ];
+  const rearCenterY = 1.18;
+  const ringCount = outer.length;
+  for (let ring = 0; ring < rearRings.length; ring++) {
+    const spec = rearRings[ring];
+    for (let i = 0; i < ringCount; i++) {
+      const [x, y] = outer[i];
+      const ground = i === 0 || i === ringCount - 1;
+      const shift = ground ? 0 : lastRelief[i] * 0.8 + (slices.length - 1 - 2) * 0.025;
+      const baseX = x * lastSlice.width + shift;
+      const baseY = ground ? -0.035 : y * lastSlice.height + lastRelief[i];
+      const taper = spec.scale;
+      const subtleRidge = (ring === 0 ? 0 : 0.018 * Math.sin(i * 1.7 + ring));
+      rearCapVertices.push(
+        baseX * taper,
+        rearCenterY + (baseY - rearCenterY) * taper + subtleRidge,
+        spec.z + 0.025 * Math.sin(i * 1.35 + ring * 0.8),
+      );
+    }
+  }
+  for (let ring = 0; ring < rearRings.length - 1; ring++) {
+    const a = ring * ringCount;
+    const b = (ring + 1) * ringCount;
+    for (let i = 0; i < ringCount - 1; i++) {
+      rearCapFaces.push(a + i, b + i, b + i + 1, a + i, b + i + 1, a + i + 1);
+    }
+    // Close the lower edge so the rear cap is a continuous rock mass.
+    rearCapFaces.push(a + ringCount - 1, b + ringCount - 1, b, a + ringCount - 1, b, a);
+  }
+  const rearTip = rearCapVertices.length / 3;
+  rearCapVertices.push(-0.02, rearCenterY, -3.68);
+  const lastRing = (rearRings.length - 1) * ringCount;
+  for (let i = 0; i < ringCount - 1; i++) {
+    rearCapFaces.push(lastRing + i, rearTip, lastRing + i + 1);
+  }
+  rearCapFaces.push(lastRing + ringCount - 1, rearTip, lastRing);
+  const rearCapGeometry = new THREE.BufferGeometry();
+  rearCapGeometry.setAttribute('position', new THREE.Float32BufferAttribute(rearCapVertices, 3));
+  rearCapGeometry.setIndex(rearCapFaces);
+  rearCapGeometry.computeVertexNormals();
+  const rearCap = new THREE.Mesh(rearCapGeometry, shellMaterial);
+  rearCap.name = 'mine-rock-rounded-rear-cap';
+  rearCap.castShadow = true;
+  rearCap.receiveShadow = false;
+  rockShell.add(rearCap);
+
   // MODULE 01e — left-side exterior ground and rubble.
   // Keep the full rail corridor and the right-hand ore stockpile zone unobstructed.
   const exterior = new THREE.Group();
