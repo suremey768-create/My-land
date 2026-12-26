@@ -335,7 +335,7 @@ export function createIronOreMine(): THREE.Group {
   mine.name = 'environment-iron-ore-mine';
   mine.userData.environmentAsset = true;
   mine.userData.assetType = 'ironMine';
-  mine.userData.footprint = [5, 4];
+  mine.userData.footprint = [5, 5];
 
   const stoneMaterials = [
     new THREE.MeshStandardMaterial({ color: '#77766d', roughness: 0.96, flatShading: true }),
@@ -462,104 +462,10 @@ export function createIronOreMine(): THREE.Group {
     voussoir.userData.archSegment = i + 1;
   }
 
-  // MODULE 01c — interior tunnel side walls.
-  // The inner faces align with the 1.48-unit portal opening; the walls begin
-  // slightly behind the portal and continue beyond the end of the visible rails.
-  const tunnelWalls = new THREE.Group();
-  tunnelWalls.name = 'mine-module-01c-tunnel-side-walls';
-  tunnelWalls.userData.module = 'tunnel-side-walls';
-  tunnelWalls.userData.clearWidth = 1.48;
-  mine.add(tunnelWalls);
-
-  const tunnelWallInnerX = 0.74;
-  const tunnelWallThickness = 0.34;
-  const tunnelWallCenterX = tunnelWallInnerX + tunnelWallThickness / 2;
-  const tunnelWallCourseHeight = 0.68;
-  const tunnelWallBlockLength = 0.66;
-  // The portal faces +Z, so the tunnel interior must extend toward -Z.
-  // Start the first wall block just behind the portal's rear face, then step inward.
-  const tunnelWallStartZ = -0.18;
-  const tunnelWallBlockCount = 3;
-  const tunnelWallStep = -0.60;
-
-  for (const side of [-1, 1]) {
-    const sideName = side < 0 ? 'left' : 'right';
-    for (let course = 0; course < 2; course++) {
-      for (let block = 0; block < tunnelWallBlockCount; block++) {
-        const z = tunnelWallStartZ + block * tunnelWallStep + (course % 2) * 0.12;
-        const materialIndex = (block + course + (side < 0 ? 1 : 0)) % stoneMaterials.length;
-        const wallStone = addPart(
-          tunnelWalls,
-          `tunnel-wall-${sideName}-course-${course + 1}-block-${block + 1}`,
-          new THREE.BoxGeometry(tunnelWallThickness, tunnelWallCourseHeight, tunnelWallBlockLength),
-          stoneMaterials[materialIndex],
-          [side * tunnelWallCenterX, course * tunnelWallCourseHeight + tunnelWallCourseHeight / 2, z],
-          [0, 0, side * (block % 2 === 0 ? 0.008 : -0.008)],
-        );
-        wallStone.userData.tunnelWall = sideName;
-      }
-    }
-  }
-
-  // MODULE 01d — arched tunnel ceiling.
-  // The ceiling follows the portal's inner/outer arch radii and spans only
-  // the tunnel interior, from the portal's rear face toward negative Z.
-  const tunnelCeiling = new THREE.Group();
-  tunnelCeiling.name = 'mine-module-01d-tunnel-ceiling';
-  tunnelCeiling.userData.module = 'tunnel-ceiling';
-  mine.add(tunnelCeiling);
-
-  const ceilingInnerRadius = 0.74;
-  const ceilingOuterRadius = 1.06;
-  const ceilingCenterY = 1.36;
-  const ceilingDepth = 1.80;
-  const ceilingProfile = new THREE.Shape();
-  const ceilingOuterPoints: THREE.Vector2[] = [];
-  const ceilingInnerPoints: THREE.Vector2[] = [];
-  const ceilingSegments = 18;
-
-  for (let i = 0; i <= ceilingSegments; i++) {
-    const angle = (i / ceilingSegments) * Math.PI;
-    ceilingOuterPoints.push(new THREE.Vector2(
-      Math.cos(angle) * ceilingOuterRadius,
-      ceilingCenterY + Math.sin(angle) * ceilingOuterRadius,
-    ));
-  }
-  for (let i = ceilingSegments; i >= 0; i--) {
-    const angle = (i / ceilingSegments) * Math.PI;
-    ceilingInnerPoints.push(new THREE.Vector2(
-      Math.cos(angle) * ceilingInnerRadius,
-      ceilingCenterY + Math.sin(angle) * ceilingInnerRadius,
-    ));
-  }
-
-  ceilingProfile.moveTo(ceilingOuterPoints[0].x, ceilingOuterPoints[0].y);
-  for (let i = 1; i < ceilingOuterPoints.length; i++) {
-    ceilingProfile.lineTo(ceilingOuterPoints[i].x, ceilingOuterPoints[i].y);
-  }
-  for (const point of ceilingInnerPoints) ceilingProfile.lineTo(point.x, point.y);
-  ceilingProfile.closePath();
-
-  const ceilingStone = addPart(
-    tunnelCeiling,
-    'tunnel-ceiling-arched-stone',
-    new THREE.ExtrudeGeometry(ceilingProfile, {
-      depth: ceilingDepth,
-      bevelEnabled: false,
-      curveSegments: 4,
-    }),
-    stoneMaterials[1],
-    [0, 0, 0.15 - ceilingDepth],
-  );
-  ceilingStone.userData.clearWidth = 1.48;
-  ceilingStone.userData.ceilingThickness = ceilingOuterRadius - ceilingInnerRadius;
-
   // MODULE 01f — continuous natural rock shell around the masonry.
   // The inner profile stays outside the tunnel; only the outer silhouette varies.
-  const rockShell = new THREE.Group();
-  rockShell.name = 'mine-module-01f-rock-shell';
-  rockShell.userData.module = 'rock-shell';
-  mine.add(rockShell);
+  // The rock shell itself forms the tunnel's inner roof and side walls.
+  // Its cavity remains open toward the portal and above the mine floor.
 
   // Profiles run from the left ground contact, over the arch, to the right.
   // The front face is behind the portal, never across its opening.
@@ -674,7 +580,6 @@ export function createIronOreMine(): THREE.Group {
   shell.castShadow = true;
   // Avoid shadow-map acne on this triangulated, self-overlapping rock shell.
   shell.receiveShadow = false;
-  rockShell.add(shell);
 
   // A shallow, multi-ring rock face closes the tunnel at its rear. The gradual
   // contraction makes the end read as a rounded rock wall rather than a flat plug.
@@ -723,7 +628,6 @@ export function createIronOreMine(): THREE.Group {
   back.userData.tunnelBack = true;
   back.castShadow = true;
   back.receiveShadow = false;
-  rockShell.add(back);
 
   // Rounded rear cap: continue directly from the final outer-shell boundary.
   // Its first ring reuses the exact shell coordinates, eliminating the old seam.
@@ -778,7 +682,57 @@ export function createIronOreMine(): THREE.Group {
   rearCap.name = 'mine-rock-rounded-rear-cap';
   rearCap.castShadow = true;
   rearCap.receiveShadow = false;
-  rockShell.add(rearCap);
+
+  // Weld the outer shell, the tunnel's closed rear face, and the rounded
+  // mountain back into one indexed surface. Shared boundary vertices are
+  // deduplicated so normals flow across the joins instead of exposing seams.
+  const unifiedPositions: number[] = [];
+  const unifiedIndices: number[] = [];
+  const welded = new Map<string, number>();
+  const sourceGeometries = [shellGeometry, backGeometry, rearCapGeometry];
+
+  for (const geometry of sourceGeometries) {
+    const position = geometry.getAttribute('position') as THREE.BufferAttribute;
+    const remap: number[] = [];
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i);
+      const y = position.getY(i);
+      const z = position.getZ(i);
+      const key = `${Math.round(x * 100000)},${Math.round(y * 100000)},${Math.round(z * 100000)}`;
+      let target = welded.get(key);
+      if (target === undefined) {
+        target = unifiedPositions.length / 3;
+        welded.set(key, target);
+        unifiedPositions.push(x, y, z);
+      }
+      remap.push(target);
+    }
+
+    const sourceIndex = geometry.index;
+    if (sourceIndex) {
+      for (let i = 0; i < sourceIndex.count; i++) {
+        unifiedIndices.push(remap[sourceIndex.getX(i)]);
+      }
+    } else {
+      for (let i = 0; i < position.count; i++) unifiedIndices.push(remap[i]);
+    }
+  }
+
+  const unifiedRockGeometry = new THREE.BufferGeometry();
+  unifiedRockGeometry.setAttribute('position', new THREE.Float32BufferAttribute(unifiedPositions, 3));
+  unifiedRockGeometry.setIndex(unifiedIndices);
+  unifiedRockGeometry.computeVertexNormals();
+
+  const unifiedRock = new THREE.Mesh(unifiedRockGeometry, shellMaterial);
+  unifiedRock.name = 'mine-rock-mass-unified';
+  unifiedRock.userData.module = 'unified-rock-mass';
+  unifiedRock.userData.tunnelCavity = true;
+  unifiedRock.userData.tunnelBack = true;
+  unifiedRock.castShadow = true;
+  unifiedRock.receiveShadow = false;
+  mine.add(unifiedRock);
+
+  for (const geometry of sourceGeometries) geometry.dispose();
 
   // MODULE 01e — left-side exterior ground and rubble.
   // Keep the full rail corridor and the right-hand ore stockpile zone unobstructed.
