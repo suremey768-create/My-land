@@ -563,16 +563,24 @@ export function createIronOreMine(): THREE.Group {
 
   // Profiles run from the left ground contact, over the arch, to the right.
   // The front face is behind the portal, never across its opening.
-  const inner: Array<readonly [number, number]> = [
+  const innerControl: Array<readonly [number, number]> = [
     [-1.02, 0], [-1.02, 1.36], [-0.94, 1.78], [-0.72, 2.12],
     [-0.39, 2.34], [0, 2.41], [0.39, 2.34], [0.72, 2.12],
     [0.94, 1.78], [1.02, 1.36], [1.02, 0],
   ];
-  const outer: Array<readonly [number, number]> = [
+  const outerControl: Array<readonly [number, number]> = [
     [-1.86, 0], [-1.78, 0.57], [-1.56, 1.48], [-1.48, 2.06],
     [-0.98, 2.43], [-0.42, 2.66], [0.25, 2.48], [0.96, 2.39],
     [1.39, 1.73], [1.73, 0.94], [1.72, 0],
   ];
+  // Interpolate the rock silhouette into a smooth, rounded profile rather than
+  // connecting eleven visibly angular control points.
+  const smoothProfile = (points: Array<readonly [number, number]>) =>
+    new THREE.SplineCurve(points.map(([x, y]) => new THREE.Vector2(x, y)))
+      .getPoints((points.length - 1) * 4)
+      .map((point) => [point.x, point.y] as const);
+  const inner = smoothProfile(innerControl);
+  const outer = smoothProfile(outerControl);
   const slices = [
     { z: 0.12, height: 0.96, width: 0.98 },
     { z: -0.34, height: 1.02, width: 1.00 },
@@ -596,7 +604,17 @@ export function createIronOreMine(): THREE.Group {
     [0, 0.06, -0.09, 0.07, -0.04, 0.08, -0.06, 0.09, -0.07, 0.04, 0],
     [0, -0.04, 0.07, -0.05, 0.08, -0.06, 0.05, -0.08, 0.06, -0.03, 0],
     [0, 0.03, -0.08, 0.06, -0.04, 0.09, -0.07, 0.05, -0.06, 0.03, 0],
-  ];
+  ].map((row) => {
+    const values: number[] = [];
+    for (let segment = 0; segment < row.length - 1; segment++) {
+      for (let step = 0; step < 4; step++) {
+        const t = step / 4;
+        values.push(row[segment] * (1 - t) + row[segment + 1] * t);
+      }
+    }
+    values.push(row[row.length - 1]);
+    return values;
+  });
   const vertices: number[] = [];
   const faces: number[] = [];
   const count = inner.length;
@@ -635,7 +653,7 @@ export function createIronOreMine(): THREE.Group {
   shellGeometry.setIndex(faces);
   shellGeometry.computeVertexNormals();
   const shellMaterial = new THREE.MeshStandardMaterial({
-    color: '#77766b', roughness: 1, flatShading: true, side: THREE.DoubleSide,
+    color: '#77766b', roughness: 1, flatShading: false, side: THREE.DoubleSide,
   });
   const shell = new THREE.Mesh(shellGeometry, shellMaterial);
   shell.name = 'mine-rock-shell-continuous';
