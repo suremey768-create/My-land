@@ -773,7 +773,11 @@ export function createIronOreMine(): THREE.Group {
   tunnelLiningGeometry.computeVertexNormals();
   const tunnelLining = new THREE.Mesh(
     tunnelLiningGeometry,
-    stoneMaterials.map((material) => material.clone()),
+    stoneMaterials.map((material) => {
+      const liningMaterial = material.clone();
+      liningMaterial.side = THREE.DoubleSide;
+      return liningMaterial;
+    }),
   );
   tunnelLining.name = 'mine-tunnel-interior-masonry-lining';
   tunnelLining.userData.module = 'tunnel-interior-lining';
