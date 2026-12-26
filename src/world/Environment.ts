@@ -727,16 +727,6 @@ export function createIronOreMine(): THREE.Group {
   const liningGroups: Array<{ start: number; count: number; materialIndex: number }> = [];
   const liningCenterY = 1.205;
   const liningInset = 0.965;
-  const liningPoint = (profileIndex: number, sliceIndex: number, zOffset: number): readonly [number, number, number] => {
-    const [x, y] = inner[profileIndex];
-    const slice = slices[sliceIndex];
-    return [
-      x * slice.width * liningInset,
-      liningCenterY + (y * slice.height - liningCenterY) * liningInset,
-      slice.z + zOffset,
-    ];
-  };
-
   // Each small quad is an individual stone face. Narrow gaps reveal the darker
   // rock behind them as mortar joints, avoiding a single smooth concrete tube.
   for (let s = 0; s < slices.length - 1; s++) {
@@ -746,8 +736,6 @@ export function createIronOreMine(): THREE.Group {
       const zGap = 0.014;
       const [ax, ay] = inner[p];
       const [bx, by] = inner[p + 1];
-      const midpointX = (ax + bx) * 0.5;
-      const midpointY = (ay + by) * 0.5;
       const insetPoint = (x: number, y: number, z: number, sliceIndex: number): readonly [number, number, number] => {
         const slice = slices[sliceIndex];
         const scaledX = x * slice.width;
