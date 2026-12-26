@@ -21,7 +21,9 @@ function addEmergencyTerrain(scene: THREE.Scene): void {
   });
   const ground = new THREE.Mesh(geometry, material);
   ground.name = 'terrain-emergency-fallback';
-  ground.position.y = 0.004;
+  // Sit just above the slab's top but below the authored grass surface.
+  // If that surface fails to draw, this plane remains visible; otherwise it is occluded.
+  ground.position.y = 0.002;
   ground.frustumCulled = false;
   scene.add(ground);
 }
@@ -52,14 +54,9 @@ export function createWorld(scene: THREE.Scene): FarmingPlots {
     addEmergencyTerrain(scene);
   }
 
-  const terrainSurface = scene.getObjectByName('terrain-grass-surface');
-  const terrainPositions = terrainSurface instanceof THREE.Mesh
-    ? terrainSurface.geometry.getAttribute('position')
-    : undefined;
-  if (!terrainPositions || terrainPositions.count < 3) {
-    console.error('Authored terrain surface is missing or empty; using emergency ground.');
-    addEmergencyTerrain(scene);
-  }
+  // Keep a simple underlay in place even when the authored mesh exists.
+  // It is hidden beneath the authored surface during normal operation.
+  addEmergencyTerrain(scene);
 
   try {
     addDecorativeVegetation(scene);
