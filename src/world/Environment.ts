@@ -578,9 +578,12 @@ export function createIronOreMine(): THREE.Group {
     { z: -0.34, height: 1.02, width: 1.00 },
     { z: -0.92, height: 0.98, width: 0.97 },
     { z: -1.48, height: 1.03, width: 0.95 },
-    // Keep the front and side relief unchanged; build a larger, deeper rear mass.
-    { z: -2.12, height: 1.02, width: 1.04 },
-    { z: -2.42, height: 1.10, width: 1.13 },
+    // Rear mountain mass rounds inward gradually instead of ending as a flat slab.
+    { z: -1.88, height: 1.05, width: 1.04 },
+    { z: -2.22, height: 1.08, width: 1.10 },
+    { z: -2.52, height: 1.02, width: 1.04 },
+    { z: -2.76, height: 0.86, width: 0.88 },
+    { z: -2.94, height: 0.62, width: 0.66 },
   ];
   // Uneven geological ridges, deliberately different on either side.
   const relief = [
@@ -590,6 +593,8 @@ export function createIronOreMine(): THREE.Group {
     [0, -0.03, 0.07, -0.08, 0.04, -0.06, 0.10, -0.03, 0.06, -0.07, 0],
     [0, 0.08, -0.06, 0.11, -0.08, 0.05, -0.09, 0.10, -0.05, 0.07, 0],
     [0, -0.07, 0.12, -0.04, 0.10, -0.08, 0.06, -0.11, 0.09, -0.05, 0],
+    [0, 0.06, -0.09, 0.07, -0.04, 0.08, -0.06, 0.09, -0.07, 0.04, 0],
+    [0, -0.04, 0.07, -0.05, 0.08, -0.06, 0.05, -0.08, 0.06, -0.03, 0],
   ];
   const vertices: number[] = [];
   const faces: number[] = [];
@@ -634,7 +639,8 @@ export function createIronOreMine(): THREE.Group {
   const shell = new THREE.Mesh(shellGeometry, shellMaterial);
   shell.name = 'mine-rock-shell-continuous';
   shell.castShadow = true;
-  shell.receiveShadow = true;
+  // Avoid shadow-map acne on this triangulated, self-overlapping rock shell.
+  shell.receiveShadow = false;
   rockShell.add(shell);
 
   // A recessed, uneven rock face closes the tunnel at the deeper rear boundary.
@@ -643,13 +649,13 @@ export function createIronOreMine(): THREE.Group {
   const backVertices: number[] = [];
   const backFaces: number[] = [];
   const rim = inner;
-  for (const [x, y] of rim) backVertices.push(x, y, -2.42);
+  for (const [x, y] of rim) backVertices.push(x, y, -2.94);
   for (let i = 0; i < rim.length; i++) {
     const [x, y] = rim[i];
     backVertices.push(x * 0.52 - 0.10, 0.94 + (y - 0.94) * 0.53,
-      -2.49 + 0.055 * Math.sin(i * 2.3) + 0.025 * Math.cos(i * 1.4));
+      -3.00 + 0.055 * Math.sin(i * 2.3) + 0.025 * Math.cos(i * 1.4));
   }
-  backVertices.push(-0.18, 0.88, -2.54);
+  backVertices.push(-0.18, 0.88, -3.05);
   const n = rim.length;
   for (let i = 0; i < n - 1; i++) {
     backFaces.push(i, i + 1, n + i, i + 1, n + i + 1, n + i);
@@ -664,7 +670,7 @@ export function createIronOreMine(): THREE.Group {
   back.name = 'mine-rock-back-closure';
   back.userData.tunnelBack = true;
   back.castShadow = true;
-  back.receiveShadow = true;
+  back.receiveShadow = false;
   rockShell.add(back);
 
   // MODULE 01e — left-side exterior ground and rubble.
