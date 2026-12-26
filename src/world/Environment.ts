@@ -554,6 +554,81 @@ export function createIronOreMine(): THREE.Group {
   ceilingStone.userData.clearWidth = 1.48;
   ceilingStone.userData.ceilingThickness = ceilingOuterRadius - ceilingInnerRadius;
 
+  // MODULE 01f — continuous natural rock shell around the masonry.
+  // The inner profile stays outside the tunnel; only the outer silhouette varies.
+  const rockShell = new THREE.Group();
+  rockShell.name = 'mine-module-01f-rock-shell';
+  rockShell.userData.module = 'rock-shell';
+  mine.add(rockShell);
+
+  // Profiles run from the left ground contact, over the arch, to the right.
+  // The front face is behind the portal, never across its opening.
+  const inner: Array<readonly [number, number]> = [
+    [-1.02, 0], [-1.02, 1.36], [-0.94, 1.78], [-0.72, 2.12],
+    [-0.39, 2.34], [0, 2.41], [0.39, 2.34], [0.72, 2.12],
+    [0.94, 1.78], [1.02, 1.36], [1.02, 0],
+  ];
+  const outer: Array<readonly [number, number]> = [
+    [-2.34, 0], [-2.23, 1.12], [-2.03, 1.98], [-1.64, 2.55],
+    [-0.89, 2.96], [-0.12, 3.14], [0.66, 3.05], [1.37, 2.69],
+    [1.86, 2.10], [2.08, 1.18], [2.12, 0],
+  ];
+  const slices = [
+    { z: 0.12, height: 0.91, width: 0.92 },
+    { z: -0.34, height: 1.04, width: 1.00 },
+    { z: -0.92, height: 1.10, width: 1.02 },
+    { z: -1.48, height: 1.04, width: 1.00 },
+    { z: -1.98, height: 0.91, width: 0.94 },
+  ];
+  const vertices: number[] = [];
+  const faces: number[] = [];
+  const count = inner.length;
+  for (let s = 0; s < slices.length; s++) {
+    const slice = slices[s];
+    for (let i = 0; i < count; i++) {
+      const [x, y] = outer[i];
+      const ground = i === 0 || i === count - 1;
+      const ripple = ground ? 0 : 0.07 * Math.sin(i * 2.1 + s * 1.7);
+      vertices.push(x * slice.width, ground ? -0.035 : y * slice.height + ripple, slice.z);
+    }
+    for (const [x, y] of inner) vertices.push(x, y, slice.z);
+  }
+  const idx = (s: number, inside: boolean, i: number) => s * count * 2 + (inside ? count : 0) + i;
+  const quad = (a: number, b: number, c: number, d: number) => {
+    faces.push(a, b, c, a, c, d);
+  };
+  for (let s = 0; s < slices.length - 1; s++) {
+    for (let i = 0; i < count - 1; i++) {
+      quad(idx(s, false, i), idx(s + 1, false, i), idx(s + 1, false, i + 1), idx(s, false, i + 1));
+      quad(idx(s, true, i + 1), idx(s + 1, true, i + 1), idx(s + 1, true, i), idx(s, true, i));
+    }
+    for (const i of [0, count - 1]) {
+      quad(idx(s, false, i), idx(s, true, i), idx(s + 1, true, i), idx(s + 1, false, i));
+    }
+  }
+  for (const s of [0, slices.length - 1]) {
+    for (let i = 0; i < count - 1; i++) {
+      quad(idx(s, false, i), idx(s, false, i + 1), idx(s, true, i + 1), idx(s, true, i));
+    }
+  }
+  const shellGeometry = new THREE.BufferGeometry();
+  shellGeometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  shellGeometry.setIndex(faces);
+  shellGeometry.computeVertexNormals();
+  const shellMaterial = new THREE.MeshStandardMaterial({
+    color: '#77766b', roughness: 1, flatShading: true, side: THREE.DoubleSide,
+  });
+  const shell = new THREE.Mesh(shellGeometry, shellMaterial);
+  shell.name = 'mine-rock-shell-continuous';
+  shell.castShadow = true;
+  shell.receiveShadow = true;
+  rockShell.add(shell);
+
+  // Close the far end behind the tunnel, without placing a wall at its mouth.
+  const back = addPart(rockShell, 'mine-rock-back-closure',
+    new THREE.BoxGeometry(2.15, 2.43, 0.10), shellMaterial, [0, 1.20, -1.99]);
+  back.userData.tunnelBack = true;
+
   // MODULE 01e — left-side exterior ground and rubble.
   // Keep the full rail corridor and the right-hand ore stockpile zone unobstructed.
   const exterior = new THREE.Group();
