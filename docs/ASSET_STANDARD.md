@@ -81,6 +81,20 @@ Budgets are provisional ceilings for the first mobile release and must be valida
 
 Procedural Three.js and authored GLB are both allowed. Compare them in the same scene, at the same scale, camera, and lighting. Choose based on visual quality, editability, file/runtime cost, and performance—not on the production method alone.
 
+## 6A. Python-authored static assets
+
+For large, static, reusable assets whose geometry is becoming difficult to maintain inside the runtime scene code, use a Python generator as the source of truth and export a GLB into `public/assets`.
+
+- Generators live in `tools/assets/` and must run from the repository root.
+- Prefer the Python standard library when it is sufficient; do not make Blender or a local GPU a requirement for routine generation.
+- Output must use the same Y-up coordinates, world dimensions, and ground/pivot conventions as the corresponding runtime asset.
+- Keep gameplay systems, hit areas, animation, and moving parts in Three.js unless they are deliberately included in the exported asset.
+- Runtime loading must retain a procedural fallback until the generated GLB has been created and verified.
+- Generated binaries are build artifacts: regenerate them from the committed script rather than hand-editing the GLB.
+- Each generator must report output path, byte size, and triangle count. Validate the GLB container header and inspect it in the actual game scene before visual approval.
+
+First migrated component: the iron-mine mountain rock mass. The Python script builds the outer geological shell, inner tunnel surface, and closed rear mountain face as one reusable GLB. The entrance masonry, interior masonry lining, dirt floor, rails, cart, ore, and stockpile remain separate Three.js/gameplay components.
+
 ## 7. First benchmark: farming plot
 
 - Gameplay footprint: **2 × 2 grid cells**.
