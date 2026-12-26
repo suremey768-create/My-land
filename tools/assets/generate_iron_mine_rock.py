@@ -121,7 +121,7 @@ def export_glb(mesh,path):
     while len(chunk)%4: chunk+=b' '
     total=12+8+len(chunk)+8+len(binary); path.parent.mkdir(parents=True,exist_ok=True)
     with path.open('wb') as f:
-        f.write(struct.pack('<4sII',b'glTF',2,total)); f.write(struct.pack('<I4s',len(chunk),b'JSON')); f.write(chunk); f.write(struct.pack('<I4s',len(binary),b'BIN\\0')); f.write(binary)
+        f.write(struct.pack('<4sII',b'glTF',2,total)); f.write(struct.pack('<I4s',len(chunk),b'JSON')); f.write(chunk); f.write(struct.pack('<I4s',len(binary),b'BIN\0')); f.write(binary)
     print(f'Generated {path.relative_to(ROOT)}: {path.stat().st_size:,} bytes, {len(ind)//3:,} triangles')
 
 if __name__=='__main__': export_glb(build(),OUTPUT)
