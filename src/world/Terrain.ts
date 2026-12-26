@@ -226,6 +226,9 @@ export function addTerrain(scene: THREE.Scene): void {
     color: 0xffffff,
     roughness: 1,
     metalness: 0,
+    // Keep the ground visible even if a future ShapeGeometry edit reverses
+    // the contour winding; the terrain must never disappear into the sky.
+    side: THREE.DoubleSide,
   });
   const top = new THREE.Mesh(topGeometry, grass);
   top.position.y = 0.006;
