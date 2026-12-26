@@ -619,57 +619,48 @@ export function createIronOreMine(): THREE.Group {
   backGeometry.setIndex(backFaces);
   backGeometry.computeVertexNormals();
 
-  // Rounded rear cap: continue directly from the final outer-shell boundary.
-  // Its first ring reuses the exact shell coordinates, eliminating the old seam.
+  // Natural rear rock face: close the mountain as a broad, irregular cliff
+  // surface instead of tapering the whole mass into a rounded capsule.
+  // The upper boundary reuses the final outer-shell profile exactly; an
+  // uneven lower contour gives the rear face a grounded, broken rock outline.
   const rearCapVertices: number[] = [];
   const rearCapFaces: number[] = [];
   const lastSliceIndex = slices.length - 1;
-  // Keep the rear mass compact and irregular instead of stretching it into
-  // a long, evenly tapered capsule. Unequal horizontal/vertical contraction
-  // and a shifted centre break the sausage-like silhouette from rear views.
-  const rearRings = [
-    { z: -2.94, scaleX: 1.00, scaleY: 1.00 },
-    { z: -3.02, scaleX: 0.96, scaleY: 0.92 },
-    { z: -3.11, scaleX: 0.83, scaleY: 0.87 },
-    { z: -3.19, scaleX: 0.68, scaleY: 0.73 },
-    { z: -3.25, scaleX: 0.49, scaleY: 0.56 },
-    { z: -3.29, scaleX: 0.27, scaleY: 0.35 },
+  const rearContour: THREE.Vector2[] = [];
+  const rearBoundaryZ: number[] = [];
+
+  for (let i = 0; i < outer.length; i++) {
+    const [x, y, z] = outerVertex(lastSliceIndex, i);
+    rearContour.push(new THREE.Vector2(x, y));
+    rearBoundaryZ.push(z);
+  }
+
+  const leftEdge = rearContour[0];
+  const rightEdge = rearContour[rearContour.length - 1];
+  const lowerContour: Array<readonly [number, number, number]> = [
+    [rightEdge.x * 0.78, -0.13, -0.035],
+    [rightEdge.x * 0.36, -0.205, 0.018],
+    [-0.12, -0.17, -0.028],
+    [leftEdge.x * 0.48, -0.235, 0.025],
+    [leftEdge.x * 0.82, -0.12, -0.012],
   ];
-  const rearCenterX = -0.16;
-  const rearCenterY = 1.08;
-  const ringCount = outer.length;
-  for (let ring = 0; ring < rearRings.length; ring++) {
-    const spec = rearRings[ring];
-    for (let i = 0; i < ringCount; i++) {
-      const [baseX, baseY, baseZ] = outerVertex(lastSliceIndex, i);
-      const t = i / Math.max(1, ringCount - 1);
-      const angle = t * Math.PI;
-      const irregularity = ring === 0 ? 0 : 0.026 * Math.sin(angle * 2.4 + ring * 0.9)
-        + 0.014 * Math.sin(angle * 5.1 - ring * 0.6);
-      const ridge = ring === 0 ? 0 : 0.010 * Math.sin(i * 1.7 + ring);
-      rearCapVertices.push(
-        rearCenterX + (baseX - rearCenterX) * spec.scaleX + irregularity * (t < 0.5 ? 0.65 : 1.0),
-        rearCenterY + (baseY - rearCenterY) * spec.scaleY + ridge + irregularity * 0.55,
-        baseZ + (spec.z - slices[lastSliceIndex].z) + irregularity * 0.42,
-      );
-    }
+  for (const [x, y, depth] of lowerContour) {
+    rearContour.push(new THREE.Vector2(x, y));
+    rearBoundaryZ.push(-3.00 + depth);
   }
-  for (let ring = 0; ring < rearRings.length - 1; ring++) {
-    const a = ring * ringCount;
-    const b = (ring + 1) * ringCount;
-    for (let i = 0; i < ringCount - 1; i++) {
-      rearCapFaces.push(a + i, b + i, b + i + 1, a + i, b + i + 1, a + i + 1);
-    }
-    // Close the lower edge so the rear cap is a continuous rock mass.
-    rearCapFaces.push(a + ringCount - 1, b + ringCount - 1, b, a + ringCount - 1, b, a);
+
+  const rearTriangles = THREE.ShapeUtils.triangulateShape(rearContour, []);
+  for (let i = 0; i < rearContour.length; i++) {
+    const point = rearContour[i];
+    const edgeDepth = rearBoundaryZ[i];
+    const broadRelief = 0.035 * Math.sin(point.x * 2.7 + point.y * 1.8)
+      + 0.022 * Math.sin(point.x * 5.3 - point.y * 3.1);
+    rearCapVertices.push(point.x, point.y, edgeDepth + broadRelief);
   }
-  const rearTip = rearCapVertices.length / 3;
-  rearCapVertices.push(-0.20, rearCenterY + 0.02, -3.34);
-  const lastRing = (rearRings.length - 1) * ringCount;
-  for (let i = 0; i < ringCount - 1; i++) {
-    rearCapFaces.push(lastRing + i, rearTip, lastRing + i + 1);
+  for (const triangle of rearTriangles) {
+    rearCapFaces.push(triangle[0], triangle[1], triangle[2]);
   }
-  rearCapFaces.push(lastRing + ringCount - 1, rearTip, lastRing);
+
   const rearCapGeometry = new THREE.BufferGeometry();
   rearCapGeometry.setAttribute('position', new THREE.Float32BufferAttribute(rearCapVertices, 3));
   rearCapGeometry.setIndex(rearCapFaces);
@@ -770,39 +761,7 @@ export function createIronOreMine(): THREE.Group {
     }
   }
 
-  // Continue the same masonry finish across the rear-facing end of the tunnel.
-  // This cap sits on the outside face of the closed tunnel back, so a camera
-  // orbiting behind the mountain sees stonework rather than the bare rock plug.
-  // The fan is split into slightly inset stone faces with narrow mortar gaps.
-  const rearLiningCenter: readonly [number, number] = [-0.18, 0.88];
-  const rearLiningZ = -3.158;
-  for (let p = 0; p < inner.length; p++) {
-    const next = (p + 1) % inner.length;
-    const a = inner[p];
-    const b = inner[next];
-    const centerX = (rearLiningCenter[0] + a[0] + b[0]) / 3;
-    const centerY = (rearLiningCenter[1] + a[1] + b[1]) / 3;
-    const gap = 0.035;
-    const start = liningPositions.length / 3;
-    const inset = (x: number, y: number): readonly [number, number, number] => [
-      centerX + (x - centerX) * (1 - gap),
-      centerY + (y - centerY) * (1 - gap),
-      rearLiningZ,
-    ];
-    liningPositions.push(
-      ...inset(rearLiningCenter[0], rearLiningCenter[1]),
-      ...inset(a[0], a[1]),
-      ...inset(b[0], b[1]),
-    );
-    liningIndices.push(start, start + 1, start + 2);
-    liningGroups.push({
-      start: liningIndices.length - 3,
-      count: 3,
-      materialIndex: (p + Math.floor(p / 5)) % stoneMaterials.length,
-    });
-  }
-
-  const tunnelLiningGeometry = new THREE.BufferGeometry();
+  // The rear exterior is natural rock, not masonry. Masonry remains limited\n  // to the tunnel's fitted interior walls and arched ceiling.\n\n  const tunnelLiningGeometry = new THREE.BufferGeometry();
   tunnelLiningGeometry.setAttribute('position', new THREE.Float32BufferAttribute(liningPositions, 3));
   tunnelLiningGeometry.setIndex(liningIndices);
   for (const group of liningGroups) {
