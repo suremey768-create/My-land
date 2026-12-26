@@ -770,6 +770,38 @@ export function createIronOreMine(): THREE.Group {
     }
   }
 
+  // Continue the same masonry finish across the rear-facing end of the tunnel.
+  // This cap sits on the outside face of the closed tunnel back, so a camera
+  // orbiting behind the mountain sees stonework rather than the bare rock plug.
+  // The fan is split into slightly inset stone faces with narrow mortar gaps.
+  const rearLiningCenter: readonly [number, number] = [-0.18, 0.88];
+  const rearLiningZ = -3.158;
+  for (let p = 0; p < inner.length; p++) {
+    const next = (p + 1) % inner.length;
+    const a = inner[p];
+    const b = inner[next];
+    const centerX = (rearLiningCenter[0] + a[0] + b[0]) / 3;
+    const centerY = (rearLiningCenter[1] + a[1] + b[1]) / 3;
+    const gap = 0.035;
+    const start = liningPositions.length / 3;
+    const inset = (x: number, y: number): readonly [number, number, number] => [
+      centerX + (x - centerX) * (1 - gap),
+      centerY + (y - centerY) * (1 - gap),
+      rearLiningZ,
+    ];
+    liningPositions.push(
+      ...inset(rearLiningCenter[0], rearLiningCenter[1]),
+      ...inset(a[0], a[1]),
+      ...inset(b[0], b[1]),
+    );
+    liningIndices.push(start, start + 1, start + 2);
+    liningGroups.push({
+      start: liningIndices.length - 3,
+      count: 3,
+      materialIndex: (p + Math.floor(p / 5)) % stoneMaterials.length,
+    });
+  }
+
   const tunnelLiningGeometry = new THREE.BufferGeometry();
   tunnelLiningGeometry.setAttribute('position', new THREE.Float32BufferAttribute(liningPositions, 3));
   tunnelLiningGeometry.setIndex(liningIndices);
