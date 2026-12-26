@@ -569,16 +569,24 @@ export function createIronOreMine(): THREE.Group {
     [0.94, 1.78], [1.02, 1.36], [1.02, 0],
   ];
   const outer: Array<readonly [number, number]> = [
-    [-1.94, 0], [-1.85, 0.72], [-1.69, 1.55], [-1.39, 2.14],
-    [-0.84, 2.48], [-0.30, 2.68], [0.42, 2.61], [1.10, 2.36],
-    [1.48, 1.87], [1.64, 0.83], [1.79, 0],
+    [-1.86, 0], [-1.78, 0.57], [-1.56, 1.48], [-1.48, 2.06],
+    [-0.98, 2.43], [-0.42, 2.66], [0.25, 2.48], [0.96, 2.39],
+    [1.39, 1.73], [1.73, 0.94], [1.72, 0],
   ];
   const slices = [
-    { z: 0.12, height: 0.94, width: 0.96 },
-    { z: -0.34, height: 1.00, width: 1.00 },
-    { z: -0.92, height: 1.03, width: 0.98 },
-    { z: -1.48, height: 0.98, width: 0.96 },
-    { z: -1.98, height: 0.94, width: 0.92 },
+    { z: 0.12, height: 0.96, width: 0.98 },
+    { z: -0.34, height: 1.02, width: 1.00 },
+    { z: -0.92, height: 0.98, width: 0.97 },
+    { z: -1.48, height: 1.03, width: 0.95 },
+    { z: -1.98, height: 0.96, width: 0.93 },
+  ];
+  // Uneven geological ridges, deliberately different on either side.
+  const relief = [
+    [0, 0.04, -0.05, 0.06, -0.03, 0.02, -0.05, 0.04, -0.02, 0.05, 0],
+    [0, -0.06, 0.09, -0.04, 0.08, -0.03, 0.04, -0.07, 0.08, -0.03, 0],
+    [0, 0.08, -0.06, 0.10, -0.07, 0.06, -0.04, 0.09, -0.08, 0.04, 0],
+    [0, -0.03, 0.07, -0.08, 0.04, -0.06, 0.10, -0.03, 0.06, -0.07, 0],
+    [0, 0.05, -0.03, 0.06, -0.04, 0.03, -0.06, 0.05, -0.03, 0.02, 0],
   ];
   const vertices: number[] = [];
   const faces: number[] = [];
@@ -588,9 +596,9 @@ export function createIronOreMine(): THREE.Group {
     for (let i = 0; i < count; i++) {
       const [x, y] = outer[i];
       const ground = i === 0 || i === count - 1;
-      const ripple = ground ? 0 : 0.07 * Math.sin(i * 2.1 + s * 1.7);
-      const shift = ground ? 0 : 0.11 * Math.sin(i * 1.3 + s * 1.9);
-      const rear = s === slices.length - 1 ? 0.06 * Math.sin(i * 1.8) : 0;
+      const ripple = relief[s][i];
+      const shift = ground ? 0 : relief[s][i] * 0.8 + (s - 2) * 0.025;
+      const rear = s === slices.length - 1 ? 0.10 * Math.sin(i * 1.8) : 0;
       vertices.push(x * slice.width + shift, ground ? -0.035 : y * slice.height + ripple, slice.z + rear);
     }
     for (const [x, y] of inner) vertices.push(x, y, slice.z);
