@@ -718,6 +718,82 @@ export function createIronOreMine(): THREE.Group {
   unifiedRock.receiveShadow = false;
   mine.add(unifiedRock);
 
+  // MODULE 01g — fitted masonry lining for the tunnel interior.
+  // The rock shell remains the structural mountain mass; this inset lining
+  // restores the visible side walls and arched ceiling without closing the
+  // portal or reducing the rail corridor.
+  const liningPositions: number[] = [];
+  const liningIndices: number[] = [];
+  const liningGroups: Array<{ start: number; count: number; materialIndex: number }> = [];
+  const liningCenterY = 1.205;
+  const liningInset = 0.965;
+  const liningPoint = (profileIndex: number, sliceIndex: number, zOffset: number): readonly [number, number, number] => {
+    const [x, y] = inner[profileIndex];
+    const slice = slices[sliceIndex];
+    return [
+      x * slice.width * liningInset,
+      liningCenterY + (y * slice.height - liningCenterY) * liningInset,
+      slice.z + zOffset,
+    ];
+  };
+
+  // Each small quad is an individual stone face. Narrow gaps reveal the darker
+  // rock behind them as mortar joints, avoiding a single smooth concrete tube.
+  for (let s = 0; s < slices.length - 1; s++) {
+    for (let p = 0; p < inner.length - 1; p++) {
+      const start = liningPositions.length / 3;
+      const profileGap = 0.045;
+      const zGap = 0.014;
+      const [ax, ay] = inner[p];
+      const [bx, by] = inner[p + 1];
+      const midpointX = (ax + bx) * 0.5;
+      const midpointY = (ay + by) * 0.5;
+      const insetPoint = (x: number, y: number, z: number, sliceIndex: number): readonly [number, number, number] => {
+        const slice = slices[sliceIndex];
+        const scaledX = x * slice.width;
+        const scaledY = y * slice.height;
+        return [
+          scaledX * liningInset,
+          liningCenterY + (scaledY - liningCenterY) * liningInset,
+          z,
+        ];
+      };
+      const a = insetPoint(ax + (bx - ax) * profileGap, ay + (by - ay) * profileGap,
+        slices[s].z + zGap, s);
+      const b = insetPoint(bx - (bx - ax) * profileGap, by - (by - ay) * profileGap,
+        slices[s].z + zGap, s);
+      const c = insetPoint(bx - (bx - ax) * profileGap, by - (by - ay) * profileGap,
+        slices[s + 1].z - zGap, s + 1);
+      const d = insetPoint(ax + (bx - ax) * profileGap, ay + (by - ay) * profileGap,
+        slices[s + 1].z - zGap, s + 1);
+      liningPositions.push(...a, ...b, ...c, ...d);
+      liningIndices.push(start, start + 1, start + 2, start, start + 2, start + 3);
+      liningGroups.push({
+        start: liningIndices.length - 6,
+        count: 6,
+        materialIndex: (s + Math.floor(p / 3) + (p % 4 === 0 ? 1 : 0)) % stoneMaterials.length,
+      });
+    }
+  }
+
+  const tunnelLiningGeometry = new THREE.BufferGeometry();
+  tunnelLiningGeometry.setAttribute('position', new THREE.Float32BufferAttribute(liningPositions, 3));
+  tunnelLiningGeometry.setIndex(liningIndices);
+  for (const group of liningGroups) {
+    tunnelLiningGeometry.addGroup(group.start, group.count, group.materialIndex);
+  }
+  tunnelLiningGeometry.computeVertexNormals();
+  const tunnelLining = new THREE.Mesh(
+    tunnelLiningGeometry,
+    stoneMaterials.map((material) => material.clone()),
+  );
+  tunnelLining.name = 'mine-tunnel-interior-masonry-lining';
+  tunnelLining.userData.module = 'tunnel-interior-lining';
+  tunnelLining.userData.coveredSurfaces = ['left-wall', 'arched-ceiling', 'right-wall'];
+  tunnelLining.castShadow = true;
+  tunnelLining.receiveShadow = true;
+  mine.add(tunnelLining);
+
   for (const geometry of sourceGeometries) geometry.dispose();
 
   // MODULE 01e — left-side exterior ground and rubble.
