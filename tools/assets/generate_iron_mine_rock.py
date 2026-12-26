@@ -83,17 +83,23 @@ def build():
     return m
 
 def export_glb(mesh,path):
-    # Duplicate vertices per face for deterministic flat geological facets and vertex colors.
-    pos=[]; nor=[]; col=[]; ind=[]
+    # Keep shared vertices and indexed triangles: compact enough for mobile,
+    # while vertex normals are averaged across the deliberately softened rock.
+    normals=[[0.0,0.0,0.0] for _ in range(len(mesh.positions)//3)]
     for k in range(0,len(mesh.indices),3):
         ids=mesh.indices[k:k+3]
-        a=[mesh.positions[ids[0]*3+j] for j in range(3)]
-        b=[mesh.positions[ids[1]*3+j] for j in range(3)]
-        c=[mesh.positions[ids[2]*3+j] for j in range(3)]
-        n=norm(a,b,c); base=len(pos)//3
+        a=mesh.positions[ids[0]*3:ids[0]*3+3]
+        b=mesh.positions[ids[1]*3:ids[1]*3+3]
+        c=mesh.positions[ids[2]*3:ids[2]*3+3]
+        u=[b[i]-a[i] for i in range(3)]; v=[c[i]-a[i] for i in range(3)]
+        n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]
         for idx in ids:
-            pos.extend(mesh.positions[idx*3:idx*3+3]); nor.extend(n); col.extend(mesh.colors[idx*4:idx*4+4])
-        ind.extend((base,base+1,base+2))
+            for axis in range(3): normals[idx][axis]+=n[axis]
+    flat_normals=[]
+    for n in normals:
+        length=math.sqrt(sum(v*v for v in n)) or 1.0
+        flat_normals.extend(v/length for v in n)
+    pos=mesh.positions; col=mesh.colors; ind=mesh.indices
     binary=bytearray()
     def align():
         while len(binary)%4: binary.append(0)
@@ -106,7 +112,7 @@ def export_glb(mesh,path):
         for v in values: binary.extend(struct.pack('<I',v))
         return off,len(binary)-off
     views=[]; accessors=[]
-    for values,typ,target,component in [(pos,'VEC3',34962,5126),(nor,'VEC3',34962,5126),(col,'VEC4',34962,5126),(ind,'SCALAR',34963,5125)]:
+    for values,typ,target,component in [(pos,'VEC3',34962,5126),(flat_normals,'VEC3',34962,5126),(col,'VEC4',34962,5126),(ind,'SCALAR',34963,5125)]:
         off,size=(pack_uints(values) if component==5125 else pack_floats(values))
         views.append({'buffer':0,'byteOffset':off,'byteLength':size,'target':target})
         acc={'bufferView':len(views)-1,'componentType':component,'count':len(values)//(1 if typ=='SCALAR' else int(typ[-1])),'type':typ}
