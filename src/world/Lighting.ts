@@ -17,6 +17,9 @@ export function addWorldLighting(scene: THREE.Scene): void {
   sun.position.set(-7, 14, 8);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
+  // Reduce dotted self-shadow artifacts on low-poly terrain and rock meshes.
+  sun.shadow.bias = -0.00015;
+  sun.shadow.normalBias = 0.025;
   sun.shadow.camera.left = -14;
   sun.shadow.camera.right = 14;
   sun.shadow.camera.top = 14;
