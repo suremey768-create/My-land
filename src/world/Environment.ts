@@ -619,50 +619,50 @@ export function createIronOreMine(): THREE.Group {
   backGeometry.setIndex(backFaces);
   backGeometry.computeVertexNormals();
 
-  // Natural rear rock face: close the mountain as a broad, irregular cliff
-  // surface instead of tapering the whole mass into a rounded capsule.
-  // The upper boundary reuses the final outer-shell profile exactly; an
-  // uneven lower contour gives the rear face a grounded, broken rock outline.
+  // Compact irregular rear cap. Keep the cap as a ring-built mesh:
+  // this avoids the fragile triangulation path used by the experimental cliff face.
   const rearCapVertices: number[] = [];
   const rearCapFaces: number[] = [];
   const lastSliceIndex = slices.length - 1;
-  const rearContour: THREE.Vector2[] = [];
-  const rearBoundaryZ: number[] = [];
-  const rearRelief: number[] = [];
-
-  for (let i = 0; i < outer.length; i++) {
-    const [x, y, z] = outerVertex(lastSliceIndex, i);
-    rearContour.push(new THREE.Vector2(x, y));
-    rearBoundaryZ.push(z);
-    // Keep the shared shell boundary exact to avoid a visible crack.
-    rearRelief.push(0);
-  }
-
-  const leftEdge = rearContour[0];
-  const rightEdge = rearContour[rearContour.length - 1];
-  const lowerContour: Array<readonly [number, number, number]> = [
-    [rightEdge.x * 0.78, -0.13, -0.035],
-    [rightEdge.x * 0.36, -0.205, 0.018],
-    [-0.12, -0.17, -0.028],
-    [leftEdge.x * 0.48, -0.235, 0.025],
-    [leftEdge.x * 0.82, -0.12, -0.012],
+  const rearRings = [
+    { z: -2.94, scaleX: 1.00, scaleY: 1.00 },
+    { z: -3.02, scaleX: 0.96, scaleY: 0.92 },
+    { z: -3.11, scaleX: 0.83, scaleY: 0.87 },
+    { z: -3.19, scaleX: 0.68, scaleY: 0.73 },
+    { z: -3.25, scaleX: 0.49, scaleY: 0.56 },
+    { z: -3.29, scaleX: 0.27, scaleY: 0.35 },
   ];
-  for (const [x, y, depth] of lowerContour) {
-    rearContour.push(new THREE.Vector2(x, y));
-    rearBoundaryZ.push(-3.00 + depth);
-    rearRelief.push(
-      0.035 * Math.sin(x * 2.7 + y * 1.8)
-      + 0.022 * Math.sin(x * 5.3 - y * 3.1),
-    );
+  const rearCenterX = -0.16;
+  const rearCenterY = 1.08;
+  const ringCount = outer.length;
+  for (let ring = 0; ring < rearRings.length; ring++) {
+    const spec = rearRings[ring];
+    for (let i = 0; i < ringCount; i++) {
+      const [baseX, baseY] = outerVertex(lastSliceIndex, i);
+      const t = i / Math.max(1, ringCount - 1);
+      const angle = t * Math.PI;
+      const irregularity = ring === 0 ? 0 : 0.026 * Math.sin(angle * 2.4 + ring * 0.9)
+        + 0.014 * Math.sin(angle * 5.1 - ring * 0.6);
+      const ridge = ring === 0 ? 0 : 0.010 * Math.sin(i * 1.7 + ring);
+      rearCapVertices.push(
+        rearCenterX + (baseX - rearCenterX) * spec.scaleX + irregularity * (t < 0.5 ? 0.65 : 1.0),
+        rearCenterY + (baseY - rearCenterY) * spec.scaleY + ridge + irregularity * 0.55,
+        spec.z + 0.10 * Math.sin(i * 1.8) * (1 - spec.scaleX) + irregularity * 0.42,
+      );
+    }
   }
-
-  const rearTriangles = THREE.ShapeUtils.triangulateShape(rearContour, []);
-  for (let i = 0; i < rearContour.length; i++) {
-    const point = rearContour[i];
-    rearCapVertices.push(point.x, point.y, rearBoundaryZ[i] + rearRelief[i]);
+  for (let ring = 0; ring < rearRings.length - 1; ring++) {
+    const a = ring * ringCount;
+    const b = (ring + 1) * ringCount;
+    for (let i = 0; i < ringCount - 1; i++) {
+      rearCapFaces.push(a + i, b + i, b + i + 1, a + i, b + i + 1, a + i + 1);
+    }
   }
-  for (const triangle of rearTriangles) {
-    rearCapFaces.push(triangle[0], triangle[1], triangle[2]);
+  const rearTip = rearCapVertices.length / 3;
+  rearCapVertices.push(-0.20, rearCenterY + 0.02, -3.34);
+  const lastRearRing = (rearRings.length - 1) * ringCount;
+  for (let i = 0; i < ringCount - 1; i++) {
+    rearCapFaces.push(lastRearRing + i, rearTip, lastRearRing + i + 1);
   }
 
   const rearCapGeometry = new THREE.BufferGeometry();
