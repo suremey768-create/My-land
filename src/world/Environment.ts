@@ -628,11 +628,14 @@ export function createIronOreMine(): THREE.Group {
   const lastSliceIndex = slices.length - 1;
   const rearContour: THREE.Vector2[] = [];
   const rearBoundaryZ: number[] = [];
+  const rearRelief: number[] = [];
 
   for (let i = 0; i < outer.length; i++) {
     const [x, y, z] = outerVertex(lastSliceIndex, i);
     rearContour.push(new THREE.Vector2(x, y));
     rearBoundaryZ.push(z);
+    // Keep the shared shell boundary exact to avoid a visible crack.
+    rearRelief.push(0);
   }
 
   const leftEdge = rearContour[0];
@@ -647,15 +650,16 @@ export function createIronOreMine(): THREE.Group {
   for (const [x, y, depth] of lowerContour) {
     rearContour.push(new THREE.Vector2(x, y));
     rearBoundaryZ.push(-3.00 + depth);
+    rearRelief.push(
+      0.035 * Math.sin(x * 2.7 + y * 1.8)
+      + 0.022 * Math.sin(x * 5.3 - y * 3.1),
+    );
   }
 
   const rearTriangles = THREE.ShapeUtils.triangulateShape(rearContour, []);
   for (let i = 0; i < rearContour.length; i++) {
     const point = rearContour[i];
-    const edgeDepth = rearBoundaryZ[i];
-    const broadRelief = 0.035 * Math.sin(point.x * 2.7 + point.y * 1.8)
-      + 0.022 * Math.sin(point.x * 5.3 - point.y * 3.1);
-    rearCapVertices.push(point.x, point.y, edgeDepth + broadRelief);
+    rearCapVertices.push(point.x, point.y, rearBoundaryZ[i] + rearRelief[i]);
   }
   for (const triangle of rearTriangles) {
     rearCapFaces.push(triangle[0], triangle[1], triangle[2]);
