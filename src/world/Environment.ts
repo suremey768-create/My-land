@@ -618,15 +618,29 @@ export function createIronOreMine(): THREE.Group {
   const vertices: number[] = [];
   const faces: number[] = [];
   const count = inner.length;
+  const outerVertex = (sliceIndex: number, pointIndex: number): readonly [number, number, number] => {
+    const slice = slices[sliceIndex];
+    const [x, y] = outer[pointIndex];
+    const ground = pointIndex === 0 || pointIndex === count - 1;
+    const ripple = relief[sliceIndex][pointIndex];
+    const shift = ground ? 0 : ripple * 0.8 + (sliceIndex - 2) * 0.025;
+    // Small, deterministic geological variation breaks the overly smooth surface
+    // without reintroducing large, artificial boulders or sharp spikes.
+    const surfaceNoise = (
+      0.018 * Math.sin(pointIndex * 1.7 + sliceIndex * 1.13)
+      + 0.008 * Math.sin(pointIndex * 4.1 - sliceIndex * 0.8)
+    ) * (ground ? 0.25 : 1);
+    const rear = sliceIndex === slices.length - 1 ? 0.10 * Math.sin(pointIndex * 1.8) : 0;
+    return [
+      x * slice.width + shift,
+      ground ? -0.035 : y * slice.height + ripple + surfaceNoise * 0.65,
+      slice.z + rear + surfaceNoise,
+    ];
+  };
   for (let s = 0; s < slices.length; s++) {
     const slice = slices[s];
     for (let i = 0; i < count; i++) {
-      const [x, y] = outer[i];
-      const ground = i === 0 || i === count - 1;
-      const ripple = relief[s][i];
-      const shift = ground ? 0 : relief[s][i] * 0.8 + (s - 2) * 0.025;
-      const rear = s === slices.length - 1 ? 0.10 * Math.sin(i * 1.8) : 0;
-      vertices.push(x * slice.width + shift, ground ? -0.035 : y * slice.height + ripple, slice.z + rear);
+      vertices.push(...outerVertex(s, i));
     }
     for (const [x, y] of inner) vertices.push(x, y, slice.z);
   }
@@ -662,25 +676,44 @@ export function createIronOreMine(): THREE.Group {
   shell.receiveShadow = false;
   rockShell.add(shell);
 
-  // A recessed, uneven rock face closes the tunnel at the deeper rear boundary.
-  // The front four shell slices remain untouched so existing dark rock markings
-  // around the entrance and side faces are not buried by this rear extension.
+  // A shallow, multi-ring rock face closes the tunnel at its rear. The gradual
+  // contraction makes the end read as a rounded rock wall rather than a flat plug.
   const backVertices: number[] = [];
   const backFaces: number[] = [];
   const rim = inner;
-  for (const [x, y] of rim) backVertices.push(x, y, -2.94);
-  for (let i = 0; i < rim.length; i++) {
-    const [x, y] = rim[i];
-    backVertices.push(x * 0.52 - 0.10, 0.94 + (y - 0.94) * 0.53,
-      -3.00 + 0.055 * Math.sin(i * 2.3) + 0.025 * Math.cos(i * 1.4));
+  const backCenter = new THREE.Vector2(-0.18, 0.88);
+  const backRings = [
+    { scale: 1.00, z: -2.94 },
+    { scale: 0.76, z: -3.015 },
+    { scale: 0.48, z: -3.075 },
+    { scale: 0.20, z: -3.115 },
+  ];
+  const backCount = rim.length;
+  for (let ring = 0; ring < backRings.length; ring++) {
+    const spec = backRings[ring];
+    for (let i = 0; i < backCount; i++) {
+      const [x, y] = rim[i];
+      const wobble = ring === 0 ? 0 : 0.012 * Math.sin(i * 1.9 + ring * 0.7);
+      backVertices.push(
+        backCenter.x + (x - backCenter.x) * spec.scale,
+        backCenter.y + (y - backCenter.y) * spec.scale + wobble,
+        spec.z + (ring === 0 ? 0 : 0.012 * Math.sin(i * 2.1 + ring)),
+      );
+    }
   }
-  backVertices.push(-0.18, 0.88, -3.05);
-  const n = rim.length;
-  for (let i = 0; i < n - 1; i++) {
-    backFaces.push(i, i + 1, n + i, i + 1, n + i + 1, n + i);
-    backFaces.push(n + i, n + i + 1, 2 * n);
+  for (let ring = 0; ring < backRings.length - 1; ring++) {
+    const a = ring * backCount;
+    const b = (ring + 1) * backCount;
+    for (let i = 0; i < backCount - 1; i++) {
+      backFaces.push(a + i, b + i, b + i + 1, a + i, b + i + 1, a + i + 1);
+    }
   }
-  backFaces.push(n - 1, 0, 2 * n - 1, 0, n, 2 * n - 1, 2 * n - 1, n, 2 * n);
+  const backTip = backVertices.length / 3;
+  backVertices.push(backCenter.x, backCenter.y, -3.14);
+  const lastBackRing = (backRings.length - 1) * backCount;
+  for (let i = 0; i < backCount - 1; i++) {
+    backFaces.push(lastBackRing + i, backTip, lastBackRing + i + 1);
+  }
   const backGeometry = new THREE.BufferGeometry();
   backGeometry.setAttribute('position', new THREE.Float32BufferAttribute(backVertices, 3));
   backGeometry.setIndex(backFaces);
@@ -692,34 +725,32 @@ export function createIronOreMine(): THREE.Group {
   back.receiveShadow = false;
   rockShell.add(back);
 
-  // Rounded rear cap: continue the outer mountain shell past the tunnel end
-  // and taper the full rock silhouette into a buried rounded crown.
+  // Rounded rear cap: continue directly from the final outer-shell boundary.
+  // Its first ring reuses the exact shell coordinates, eliminating the old seam.
   const rearCapVertices: number[] = [];
   const rearCapFaces: number[] = [];
-  const lastSlice = slices[slices.length - 1];
-  const lastRelief = relief[relief.length - 1];
+  const lastSliceIndex = slices.length - 1;
   const rearRings = [
     { z: -2.94, scale: 1.00 },
-    { z: -3.18, scale: 0.82 },
-    { z: -3.40, scale: 0.55 },
-    { z: -3.57, scale: 0.25 },
+    { z: -3.04, scale: 0.96 },
+    { z: -3.19, scale: 0.84 },
+    { z: -3.36, scale: 0.66 },
+    { z: -3.51, scale: 0.44 },
+    { z: -3.61, scale: 0.22 },
+    { z: -3.66, scale: 0.08 },
   ];
   const rearCenterY = 1.18;
   const ringCount = outer.length;
   for (let ring = 0; ring < rearRings.length; ring++) {
     const spec = rearRings[ring];
     for (let i = 0; i < ringCount; i++) {
-      const [x, y] = outer[i];
-      const ground = i === 0 || i === ringCount - 1;
-      const shift = ground ? 0 : lastRelief[i] * 0.8 + (slices.length - 1 - 2) * 0.025;
-      const baseX = x * lastSlice.width + shift;
-      const baseY = ground ? -0.035 : y * lastSlice.height + lastRelief[i];
+      const [baseX, baseY, baseZ] = outerVertex(lastSliceIndex, i);
       const taper = spec.scale;
-      const subtleRidge = (ring === 0 ? 0 : 0.018 * Math.sin(i * 1.7 + ring));
+      const subtleRidge = ring === 0 ? 0 : 0.012 * Math.sin(i * 1.7 + ring);
       rearCapVertices.push(
         baseX * taper,
         rearCenterY + (baseY - rearCenterY) * taper + subtleRidge,
-        spec.z + 0.025 * Math.sin(i * 1.35 + ring * 0.8),
+        baseZ + (spec.z - slices[lastSliceIndex].z) + subtleRidge * 0.35,
       );
     }
   }
@@ -733,7 +764,7 @@ export function createIronOreMine(): THREE.Group {
     rearCapFaces.push(a + ringCount - 1, b + ringCount - 1, b, a + ringCount - 1, b, a);
   }
   const rearTip = rearCapVertices.length / 3;
-  rearCapVertices.push(-0.02, rearCenterY, -3.68);
+  rearCapVertices.push(-0.02, rearCenterY, -3.70);
   const lastRing = (rearRings.length - 1) * ringCount;
   for (let i = 0; i < ringCount - 1; i++) {
     rearCapFaces.push(lastRing + i, rearTip, lastRing + i + 1);
@@ -773,10 +804,14 @@ export function createIronOreMine(): THREE.Group {
     [0.62, 1.92], [-0.12, 1.94], [-0.82, 1.88], [-1.48, 1.78],
     [-1.68, 1.34], [-1.62, 0.72], [-1.68, 0.02], [-1.62, -0.72],
   ];
-  mineFloorShape.moveTo(mineFloorOutline[0][0], -mineFloorOutline[0][1]);
-  for (let i = 1; i < mineFloorOutline.length; i++) {
-    mineFloorShape.lineTo(mineFloorOutline[i][0], -mineFloorOutline[i][1]);
-  }
+  const floorOutlineCurve = new THREE.CatmullRomCurve3(
+    mineFloorOutline.map(([x, z]) => new THREE.Vector3(x, -z, 0)),
+    true,
+    'centripetal',
+  );
+  mineFloorShape.setFromPoints(
+    floorOutlineCurve.getPoints(80).map((point) => new THREE.Vector2(point.x, point.y)),
+  );
   mineFloorShape.closePath();
 
   const mineFloor = new THREE.Mesh(
