@@ -214,6 +214,7 @@ if (showPlotVariants) {
 }
 let placement: ReturnType<typeof createAssetPlacementController> | undefined;
 let environmentEditor: ReturnType<typeof createEnvironmentEditor> | undefined;
+let ironMine: ReturnType<typeof createIronMineWorldSystem> | undefined;
 let onCanvasTap = (_x: number, _y: number): void => {};
 const cameraController = createCameraController(
   container,
@@ -242,9 +243,31 @@ cameraRotateButton.addEventListener('click', () => {
   cameraRotateButton.setAttribute('aria-label', enabled ? 'پایان چرخش دوربین' : 'فعال‌سازی چرخش آزاد دوربین');
 });
 container.appendChild(cameraRotateButton);
-environmentEditor = createEnvironmentEditor(scene, camera, renderer.domElement);
-const ironMine = createIronMineWorldSystem(scene);
+
+// Start rendering before optional gameplay/editor systems are initialized.
+// A failure in any later subsystem must not leave only the green scene background.
 const animationClock = new THREE.Clock();
+function animate(): void {
+  requestAnimationFrame(animate);
+  const deltaSeconds = animationClock.getDelta();
+  cameraController.update();
+  placement?.update();
+  environmentEditor?.update();
+  ironMine?.update(deltaSeconds);
+  renderer.render(scene, camera);
+}
+animate();
+
+try {
+  environmentEditor = createEnvironmentEditor(scene, camera, renderer.domElement);
+} catch (error) {
+  console.error('Environment editor initialization failed; keeping the world renderer active.', error);
+}
+try {
+  ironMine = createIronMineWorldSystem(scene);
+} catch (error) {
+  console.error('Iron mine initialization failed; keeping the world renderer active.', error);
+}
 const selection = createPlotSelection(renderer.domElement, camera, farmingPlots, ironMine);
 
 const defaultAssetState: AssetState = {
@@ -362,8 +385,8 @@ INITIAL_PLOTS.forEach(({ id }) => {
   farmingPlots.setPlotVisible(id, asset?.location.type !== 'storage');
 });
 const mineAsset = assetState.assets.find((item) => item.id === 'mine-1');
-ironMine.setVisible(mineAsset?.location.type === 'world');
-if (mineAsset?.location.type === 'world') ironMine.setGridPosition(mineAsset.location.gridPosition);
+ironMine?.setVisible(mineAsset?.location.type === 'world');
+if (mineAsset?.location.type === 'world') ironMine?.setGridPosition(mineAsset.location.gridPosition);
 
 placement = createAssetPlacementController({
   canvas: renderer.domElement,
@@ -381,8 +404,8 @@ placement = createAssetPlacementController({
       farmingPlots.setPlotGridPosition(Number(match[1]), position);
       farmingPlots.setPlotVisible(Number(match[1]), true);
     } else if (assetId === 'mine-1') {
-      ironMine.setGridPosition(position);
-      ironMine.setVisible(true);
+      ironMine?.setGridPosition(position);
+      ironMine?.setVisible(true);
     }
   },
   storeAsset: (assetId) => {
@@ -391,7 +414,7 @@ placement = createAssetPlacementController({
     setAssetState(result.state);
     const match = /^plot-(\d+)$/.exec(assetId);
     if (match) farmingPlots.setPlotVisible(Number(match[1]), false);
-    if (assetId === 'mine-1') ironMine.setVisible(false);
+    if (assetId === 'mine-1') ironMine?.setVisible(false);
     selection.setSelectedPlot(null);
     renderStoredPlots();
     renderStoredMines();
@@ -415,16 +438,5 @@ function resize(): void {
 }
 new ResizeObserver(resize).observe(container);
 resize();
-
-function animate(): void {
-  requestAnimationFrame(animate);
-  const deltaSeconds = animationClock.getDelta();
-  cameraController.update();
-  placement?.update();
-  environmentEditor?.update();
-  ironMine.update(deltaSeconds);
-  renderer.render(scene, camera);
-}
-animate();
 
 window.addEventListener('beforeunload', () => renderer.dispose());
