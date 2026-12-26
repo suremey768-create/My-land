@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { GRID_CONFIG, type GridPosition } from '../core/GridSystem';
 import { createIronOreMine } from './Environment';
 
@@ -22,6 +23,38 @@ export function createIronMineWorldSystem(scene: THREE.Scene): IronMineWorldSyst
   const model = createIronOreMine();
   model.scale.setScalar(0.78);
   model.userData.worldAssetId = MINE_ID;
+
+  // Prefer the Python-authored GLB rock mass. The procedural mesh remains a
+  // safe fallback until the generated asset exists or if loading fails.
+  const rockAssetLoader = new GLTFLoader();
+  rockAssetLoader.load(
+    '/assets/mines/iron_mine_rock_mass.glb',
+    (gltf) => {
+      const fallbackRock = model.getObjectByName('mine-rock-mass-unified');
+      if (!fallbackRock) {
+        console.warn('Mine GLB loaded, but the procedural rock fallback was not found.');
+        return;
+      }
+      const importedRock = gltf.scene;
+      importedRock.name = 'mine-rock-mass-python-glb';
+      importedRock.traverse((object) => {
+        if (object instanceof THREE.Mesh) {
+          object.castShadow = true;
+          object.receiveShadow = false;
+        }
+      });
+      model.remove(fallbackRock);
+      model.add(importedRock);
+      fallbackRock.traverse((object) => {
+        if (object instanceof THREE.Mesh) object.geometry.dispose();
+      });
+    },
+    undefined,
+    (error) => {
+      console.warn('Python mine rock GLB unavailable; keeping procedural fallback.', error);
+    },
+  );
+
   // The 5x5 footprint is centered on the mine model.
   root.add(model);
 
