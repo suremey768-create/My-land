@@ -575,11 +575,6 @@ export function createIronOreMine(): THREE.Group {
   const shellMaterial = new THREE.MeshStandardMaterial({
     color: '#77766b', roughness: 1, flatShading: false, side: THREE.DoubleSide,
   });
-  const shell = new THREE.Mesh(shellGeometry, shellMaterial);
-  shell.name = 'mine-rock-shell-continuous';
-  shell.castShadow = true;
-  // Avoid shadow-map acne on this triangulated, self-overlapping rock shell.
-  shell.receiveShadow = false;
 
   // A shallow, multi-ring rock face closes the tunnel at its rear. The gradual
   // contraction makes the end read as a rounded rock wall rather than a flat plug.
@@ -623,11 +618,6 @@ export function createIronOreMine(): THREE.Group {
   backGeometry.setAttribute('position', new THREE.Float32BufferAttribute(backVertices, 3));
   backGeometry.setIndex(backFaces);
   backGeometry.computeVertexNormals();
-  const back = new THREE.Mesh(backGeometry, shellMaterial);
-  back.name = 'mine-rock-back-closure';
-  back.userData.tunnelBack = true;
-  back.castShadow = true;
-  back.receiveShadow = false;
 
   // Rounded rear cap: continue directly from the final outer-shell boundary.
   // Its first ring reuses the exact shell coordinates, eliminating the old seam.
@@ -678,10 +668,6 @@ export function createIronOreMine(): THREE.Group {
   rearCapGeometry.setAttribute('position', new THREE.Float32BufferAttribute(rearCapVertices, 3));
   rearCapGeometry.setIndex(rearCapFaces);
   rearCapGeometry.computeVertexNormals();
-  const rearCap = new THREE.Mesh(rearCapGeometry, shellMaterial);
-  rearCap.name = 'mine-rock-rounded-rear-cap';
-  rearCap.castShadow = true;
-  rearCap.receiveShadow = false;
 
   // Weld the outer shell, the tunnel's closed rear face, and the rounded
   // mountain back into one indexed surface. Shared boundary vertices are
