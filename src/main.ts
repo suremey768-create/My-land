@@ -223,6 +223,8 @@ const cameraController = createCameraController(
   () => !placement?.isActive() && !placement?.isHolding() && (environmentEditor?.canPan() ?? true),
 );
 const { camera } = cameraController;
+// Size the drawing buffer before the first animation frame.
+resize();
 const cameraRotateButton = document.createElement('button');
 cameraRotateButton.type = 'button';
 cameraRotateButton.className = 'camera-rotate-toggle';
