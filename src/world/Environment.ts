@@ -578,7 +578,9 @@ export function createIronOreMine(): THREE.Group {
     { z: -0.34, height: 1.02, width: 1.00 },
     { z: -0.92, height: 0.98, width: 0.97 },
     { z: -1.48, height: 1.03, width: 0.95 },
-    { z: -1.98, height: 0.96, width: 0.93 },
+    // Keep the front and side relief unchanged; build a larger, deeper rear mass.
+    { z: -2.12, height: 1.02, width: 1.04 },
+    { z: -2.42, height: 1.10, width: 1.13 },
   ];
   // Uneven geological ridges, deliberately different on either side.
   const relief = [
@@ -586,7 +588,8 @@ export function createIronOreMine(): THREE.Group {
     [0, -0.06, 0.09, -0.04, 0.08, -0.03, 0.04, -0.07, 0.08, -0.03, 0],
     [0, 0.08, -0.06, 0.10, -0.07, 0.06, -0.04, 0.09, -0.08, 0.04, 0],
     [0, -0.03, 0.07, -0.08, 0.04, -0.06, 0.10, -0.03, 0.06, -0.07, 0],
-    [0, 0.05, -0.03, 0.06, -0.04, 0.03, -0.06, 0.05, -0.03, 0.02, 0],
+    [0, 0.08, -0.06, 0.11, -0.08, 0.05, -0.09, 0.10, -0.05, 0.07, 0],
+    [0, -0.07, 0.12, -0.04, 0.10, -0.08, 0.06, -0.11, 0.09, -0.05, 0],
   ];
   const vertices: number[] = [];
   const faces: number[] = [];
@@ -634,18 +637,19 @@ export function createIronOreMine(): THREE.Group {
   shell.receiveShadow = true;
   rockShell.add(shell);
 
-  // A recessed, uneven rock face closes the tunnel. Its outer rim meets
-  // the shell; the offset center and intermediate rings break up the flat back.
+  // A recessed, uneven rock face closes the tunnel at the deeper rear boundary.
+  // The front four shell slices remain untouched so existing dark rock markings
+  // around the entrance and side faces are not buried by this rear extension.
   const backVertices: number[] = [];
   const backFaces: number[] = [];
   const rim = inner;
-  for (const [x, y] of rim) backVertices.push(x, y, -1.98);
+  for (const [x, y] of rim) backVertices.push(x, y, -2.42);
   for (let i = 0; i < rim.length; i++) {
     const [x, y] = rim[i];
     backVertices.push(x * 0.52 - 0.10, 0.94 + (y - 0.94) * 0.53,
-      -2.025 + 0.025 * Math.sin(i * 2.3));
+      -2.49 + 0.055 * Math.sin(i * 2.3) + 0.025 * Math.cos(i * 1.4));
   }
-  backVertices.push(-0.12, 0.94, -2.04);
+  backVertices.push(-0.18, 0.88, -2.54);
   const n = rim.length;
   for (let i = 0; i < n - 1; i++) {
     backFaces.push(i, i + 1, n + i, i + 1, n + i + 1, n + i);
