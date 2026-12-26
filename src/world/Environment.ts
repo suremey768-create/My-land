@@ -569,16 +569,16 @@ export function createIronOreMine(): THREE.Group {
     [0.94, 1.78], [1.02, 1.36], [1.02, 0],
   ];
   const outer: Array<readonly [number, number]> = [
-    [-2.34, 0], [-2.23, 1.12], [-2.03, 1.98], [-1.64, 2.55],
-    [-0.89, 2.96], [-0.12, 3.14], [0.66, 3.05], [1.37, 2.69],
-    [1.86, 2.10], [2.08, 1.18], [2.12, 0],
+    [-1.94, 0], [-1.85, 0.72], [-1.69, 1.55], [-1.39, 2.14],
+    [-0.84, 2.48], [-0.30, 2.68], [0.42, 2.61], [1.10, 2.36],
+    [1.48, 1.87], [1.64, 0.83], [1.79, 0],
   ];
   const slices = [
-    { z: 0.12, height: 0.91, width: 0.92 },
-    { z: -0.34, height: 1.04, width: 1.00 },
-    { z: -0.92, height: 1.10, width: 1.02 },
-    { z: -1.48, height: 1.04, width: 1.00 },
-    { z: -1.98, height: 0.91, width: 0.94 },
+    { z: 0.12, height: 0.94, width: 0.96 },
+    { z: -0.34, height: 1.00, width: 1.00 },
+    { z: -0.92, height: 1.03, width: 0.98 },
+    { z: -1.48, height: 0.98, width: 0.96 },
+    { z: -1.98, height: 0.94, width: 0.92 },
   ];
   const vertices: number[] = [];
   const faces: number[] = [];
@@ -589,7 +589,9 @@ export function createIronOreMine(): THREE.Group {
       const [x, y] = outer[i];
       const ground = i === 0 || i === count - 1;
       const ripple = ground ? 0 : 0.07 * Math.sin(i * 2.1 + s * 1.7);
-      vertices.push(x * slice.width, ground ? -0.035 : y * slice.height + ripple, slice.z);
+      const shift = ground ? 0 : 0.11 * Math.sin(i * 1.3 + s * 1.9);
+      const rear = s === slices.length - 1 ? 0.06 * Math.sin(i * 1.8) : 0;
+      vertices.push(x * slice.width + shift, ground ? -0.035 : y * slice.height + ripple, slice.z + rear);
     }
     for (const [x, y] of inner) vertices.push(x, y, slice.z);
   }
@@ -624,10 +626,34 @@ export function createIronOreMine(): THREE.Group {
   shell.receiveShadow = true;
   rockShell.add(shell);
 
-  // Close the far end behind the tunnel, without placing a wall at its mouth.
-  const back = addPart(rockShell, 'mine-rock-back-closure',
-    new THREE.BoxGeometry(2.15, 2.43, 0.10), shellMaterial, [0, 1.20, -1.99]);
+  // A recessed, uneven rock face closes the tunnel. Its outer rim meets
+  // the shell; the offset center and intermediate rings break up the flat back.
+  const backVertices: number[] = [];
+  const backFaces: number[] = [];
+  const rim = inner;
+  for (const [x, y] of rim) backVertices.push(x, y, -1.98);
+  for (let i = 0; i < rim.length; i++) {
+    const [x, y] = rim[i];
+    backVertices.push(x * 0.52 - 0.10, 0.94 + (y - 0.94) * 0.53,
+      -2.025 + 0.025 * Math.sin(i * 2.3));
+  }
+  backVertices.push(-0.12, 0.94, -2.04);
+  const n = rim.length;
+  for (let i = 0; i < n - 1; i++) {
+    backFaces.push(i, i + 1, n + i, i + 1, n + i + 1, n + i);
+    backFaces.push(n + i, n + i + 1, 2 * n);
+  }
+  backFaces.push(n - 1, 0, 2 * n - 1, 0, n, 2 * n - 1, 2 * n - 1, n, 2 * n);
+  const backGeometry = new THREE.BufferGeometry();
+  backGeometry.setAttribute('position', new THREE.Float32BufferAttribute(backVertices, 3));
+  backGeometry.setIndex(backFaces);
+  backGeometry.computeVertexNormals();
+  const back = new THREE.Mesh(backGeometry, shellMaterial);
+  back.name = 'mine-rock-back-closure';
   back.userData.tunnelBack = true;
+  back.castShadow = true;
+  back.receiveShadow = true;
+  rockShell.add(back);
 
   // MODULE 01e — left-side exterior ground and rubble.
   // Keep the full rail corridor and the right-hand ore stockpile zone unobstructed.
